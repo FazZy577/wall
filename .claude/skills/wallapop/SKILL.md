@@ -54,7 +54,7 @@ Tarea recibida: $ARGUMENTS
   PYTHONDONTWRITEBYTECODE=1 .venv/Scripts/python.exe -m pytest -o addopts="" --strict-markers --strict-config -p no:cacheprovider -m "not live" <tests>
 - Itera con tests dirigidos. La suite completa (3-8 min) se ejecuta en baseline y en validación.
 - El .venv tiene una instalación editable que apunta al repo principal. En worktrees, exporta PYTHONPATH=<worktree>\src y VERIFICA el origen del import.
-- core.autocrlf=true y el repo mezcla LF y CRLF: crea los worktrees con git -c core.autocrlf=false worktree add, y elimínalos al final (worktree remove + prune).
+- Finales de línea: resuelto en 1D con .gitattributes (text=auto eol=lf); todo checkout sale en LF. Crea los worktrees con git worktree add normal y elimínalos al final (worktree remove + prune).
 - Comandos git de solo lectura con GIT_OPTIONAL_LOCKS=0.
 - mypy src (strict): 0 errores. ruff check src tests: baseline de 7 UP017 en tests. No ejecutes ruff format global; formatea solo los ficheros nuevos.
 - Commits, solo cuando se pidan: mensaje escrito en un fichero y git commit -F <fichero>, con comillas rectas. Las comillas tipográficas en la terminal ya generaron ficheros basura (timated_price, "covery)…").

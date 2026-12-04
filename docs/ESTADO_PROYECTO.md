@@ -1,6 +1,6 @@
 # Estado del proyecto wallapop-arbitrage
 
-Última actualización: 2026-12-04, tras el sub-bloque 1C (commits y push).
+Última actualización: 2026-12-04, tras el sub-bloque 1D (finales de línea).
 Este documento es la fuente de verdad del estado actual. Se lee al empezar
 cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 
@@ -48,7 +48,7 @@ cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 - Sin commit ni push salvo petición explícita.
 
 ## 3. Estado git
-Verificado con `git` el 2026-12-04, tras 1C.
+Verificado con `git` el 2026-12-04, tras 1D.
 - Rama `feat/multiplatform-support`, subida a `origin/feat/multiplatform-support`.
   `main` sin tocar (`f76897a`, igual que `origin/main`).
 - **Todo el trabajo está commiteado y subido.** Commits del sub-bloque 1C sobre
@@ -64,10 +64,15 @@ Verificado con `git` el 2026-12-04, tras 1C.
   | `174a332` | chore(tooling): add Claude Code project setup and ignore local files | 3 204 |
   | `feed375` | chore: remove stray timated_price file | 3 204 |
   | `c950084` | docs: add correction plan, audit and project state | 3 204 |
-  | (este) | docs: update project state after 1C | 3 204 |
+  | `2bd7d9c` | docs: update project state after 1C | 3 204 |
   - `266efc6` junta identidad (C2.1-C3.2) y lotes (C4.1, 1B-1, 1B-2): el
     registro de enrutado del orquestador usa `unresolved_items` de
     `candidate_classification.py`, así que por separado no quedan en verde.
+- Commits del sub-bloque 1D:
+  | Commit | Mensaje | Suite |
+  |---|---|---|
+  | `bb04564` | chore: normalize line endings with .gitattributes | 3 204 (árbol principal, clon limpio y worktree normal) |
+  | (este) | docs: record line ending normalization | 3 204 |
 - **Stash eliminado** tras el push. Era `54eeb9386f05a6f79a725348c5e4f8c7a4598173`
   (base `26bfdbb`, equivalente al contenido de `b4cb6c5` más
   `CORRECTION_PLAN.md` y el fichero basura `covery)…`). Exportado y comprobado en
@@ -85,6 +90,8 @@ Verificado con `git` el 2026-12-04, tras 1C.
   - `pre-1B3b` (423): tras 1B-3.
   - `pre-1C` (427, más `HEAD`, `status.txt` y `stash/`): todo el trabajo sin
     commitear justo antes de 1C.
+  - `pre-1D` (341): árbol limpio en `2bd7d9c`, con los bytes del disco previos
+    a la normalización (CRLF y mixtos incluidos) en `tree_raw/`.
 
 ## 4. Historial
 Números de suite: `pytest -m "not live"` (4 deseleccionados `live`).
@@ -138,6 +145,25 @@ limitaciones actuales en este documento, `.gitignore` con `.superpowers/` y
 caracteres invisibles en `src/` y `tests/`. 9 commits temáticos, cada uno en
 verde en su worktree; push a `origin/feat/multiplatform-support` y stash
 eliminado. Suite final: 0 fallos / 3 204. mypy 0, ruff 7.
+*Corrección (1D):* la entrega de 1C dijo "skills de terceros sin modificar"
+comparando solo el disco (CRLF) con la copia de instalación. En el repo quedaron
+en LF porque `autocrlf=true` convirtió al hacer `git add`. En 1D se descargó
+cada skill de upstream en su commit fijado: los 68 ficheros del repo coinciden
+**byte a byte** con upstream (todos LF allí). El CRLF lo añadió el checkout de
+Windows al instalarlas; el repo guarda exactamente el original.
+
+**1D**, finales de línea. Copia `pre-1D`. Diagnóstico: el índice ya estaba todo
+en LF (336 `i/lf` y un vacío); la mezcla solo existía en el disco (196 `w/crlf`,
+15 `w/mixed`) por `autocrlf=true`. `test_catalog_build_tool` fallaba en un
+checkout CRLF porque `check_runtime_catalog` compara los bytes LF que genera
+`build_catalog.py` con un `game_catalog.json` escrito como CRLF (reproducido en
+un worktree normal). Sin código que arreglar (no hubo commit A).
+`.gitattributes` con `* text=auto eol=lf`, sin exenciones; `--renormalize` no
+cambió ningún blob (commit `bb04564` = solo `.gitattributes`). Árbol principal
+refrescado (`rm --cached` + `reset --hard`): 337 `w/lf`, `.venv` e ignorados
+intactos. Clon limpio y worktree normal, sin trucos: todo `w/lf`, 3 204 verdes.
+`.git-blame-ignore-revs` y `.claude/skills/THIRD_PARTY.md` (origen, commit y
+licencia de cada skill de terceros).
 
 ## 5. Decisiones de producto
 - **Tipos de fragmento** (`SaleFragmentKind`): `KNOWN_ITEM`, `NOISE`,
@@ -203,9 +229,9 @@ eliminado. Suite final: 0 fallos / 3 204. mypy 0, ruff 7.
   La suite completa tarda 3-10 min.
 - El `.venv` tiene instalación editable que apunta al repo principal. En
   worktrees: `PYTHONPATH=<worktree>\src` y verificar el origen del import.
-- `core.autocrlf=true` y el repo mezcla LF y CRLF: worktrees con
-  `git -c core.autocrlf=false worktree add`; compara contenido ignorando CR. No
-  hay `.gitattributes` (se añade en 1D).
+- Finales de línea: resuelto en 1D con `.gitattributes` (`text=auto eol=lf`).
+  Todo checkout sale en LF con cualquier `core.autocrlf`; los worktrees y clones
+  se crean con `git worktree add` / `git clone` normales.
 - Comandos git de solo lectura con `GIT_OPTIONAL_LOCKS=0`.
 - `mypy src` (strict): 0. `ruff check src tests`: baseline de 7 `UP017` en
   `test_default_outlier_removal.py:64`,
@@ -248,16 +274,13 @@ Ninguno de estos puntos produce un BUY falso salvo que se indique.
   `covery)…` se fue con el stash):
   `src/infrastructure/marketplaces/wallapop/client.py` (cliente httpx legado, 403); paquetes vacíos `src/shared/`, `src/domain/value_objects/`,
   `src/infrastructure/repositories/`, `src/infrastructure/detectors/resources/`.
-- Falta `.gitattributes` (LF/CRLF mezclados): sub-bloque 1D. Origen: entorno.
-  (`.superpowers/` ya está en `.gitignore` desde 1C.)
 
 ## 9. Plan de bloques
-1C limpieza y commits (hecho) → 1D finales de línea → 2 costes reales → 3 extractor tolerante y lote
+1C limpieza y commits (hecho) → 1D finales de línea (hecho) → 2 costes reales → 3 extractor tolerante y lote
 incompleto → 4 analizar URL → 5 búsqueda de lotes → 6 velocidad → 7 precio
 realista → 8 desconocidos / IA.
 
-**Siguiente: 1D** (`.gitattributes` y unificar los finales de línea LF/CRLF).
-Después, el bloque 2 (costes reales: envío y comisión de Wallapop).
+**Siguiente: bloque 2** (costes reales: envío y comisión de Wallapop).
 
 ## 10. Correcciones al documento de contexto antiguo
 - **El clasificador con IA nunca existió.** Sin rastro de `anthropic`, LLM ni

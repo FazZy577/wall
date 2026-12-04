@@ -1,0 +1,6 @@
+# Commits that only change line endings; git blame skips them with:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# 1D: chore: normalize line endings with .gitattributes. It added .gitattributes
+# and changed no other blob (the index was already LF), so blame lines are not
+# affected today; it is listed so future renormalizations stay consistent.
+bb045649e3ff95a21eacd83019e772814e9f1378
