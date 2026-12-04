@@ -68,3 +68,7 @@ storage-state.json
 .openclaude/
 response.txt
 validation_report.json
+
+# Claude Code / superpowers local files
+.superpowers/
+.claude/settings.local.json
