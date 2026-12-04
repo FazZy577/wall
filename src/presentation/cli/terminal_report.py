@@ -18,6 +18,7 @@ from application.interfaces.search_orchestrator import (
 )
 from application.interfaces.search_plan_generator import SearchPlanGenerationResult
 from domain.entities.game_valuation import GameValuation
+from domain.entities.lot_opportunity import LotReasonCode
 from domain.interfaces.arbitrage_opportunity_detector import (
     ArbitrageOpportunity,
     Recommendation,
@@ -40,6 +41,15 @@ __all__ = ("render_terminal_report",)
 def _one_line(value: str) -> str:
     printable = "".join(character if character.isprintable() else " " for character in value)
     return " ".join(printable.split()) or "N/A"
+
+
+_FRAGMENT_LIMIT = 80
+
+
+def _fragment(value: str) -> str:
+    """Seller-written text: control characters neutralized, shortened for the terminal."""
+    text = _one_line(value)
+    return text if len(text) <= _FRAGMENT_LIMIT else f"{text[: _FRAGMENT_LIMIT - 3]}..."
 
 
 def _safe_error_message(value: str | None) -> str:
@@ -197,9 +207,21 @@ def _render_lot_result(
             f"   Detected games: {result.total_detected_games}",
             f"   Valued games: {result.successfully_valued_games}",
             f"   Valuation failures: {result.failed_games}",
-            f"   Complete valuation: {'Yes' if result.is_complete else 'No'}",
         )
     )
+    if result.unknown_extras:
+        lines.extend(
+            (
+                "   Complete valuation: No (unknown content pending)",
+                f"   Known games valued: {result.successfully_valued_games}/"
+                f"{result.total_detected_games}",
+                f"   Unknown content: {result.unknown_extra_count} item(s) valued at "
+                f"{_money(Decimal('0'), listing.currency)}",
+            )
+        )
+        lines.extend(f"   - {_fragment(extra)}" for extra in result.unknown_extras)
+    else:
+        lines.append(f"   Complete valuation: {'Yes' if result.is_complete else 'No'}")
     if result.detected_games:
         lines.append("   Detected game identities:")
         for game in result.detected_games:
@@ -226,7 +248,17 @@ def _render_lot_result(
             f"   Net margin: {_percentage(opportunity.net_profit_margin_percentage)}",
             f"   Net ROI: {_percentage(opportunity.net_roi_percentage)}",
             f"   Aggregate confidence: {opportunity.aggregate_confidence_score:.2f}",
-            f"   Recommendation: {opportunity.recommendation.value.upper()}",
+        )
+    )
+    recommendation = opportunity.recommendation.value.upper()
+    if opportunity.reason is LotReasonCode.UNKNOWN_CONTENT_CAPPED:
+        lines.append(f"   Recommendation: {recommendation} (capped: unknown content)")
+        if opportunity.buy_blocked_by_unknown_content:
+            lines.append("   Would be BUY without unknown content - review manually")
+    else:
+        lines.append(f"   Recommendation: {recommendation}")
+    lines.extend(
+        (
             f"   Reason code: {opportunity.reason.value}",
             f"   Opportunity score: {opportunity.opportunity_score:.2f}",
         )

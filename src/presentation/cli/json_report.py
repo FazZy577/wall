@@ -8,6 +8,7 @@ import os
 import re
 import stat
 import tempfile
+import unicodedata
 from collections.abc import Mapping
 from contextlib import suppress
 from datetime import UTC, datetime
@@ -226,6 +227,7 @@ def _lot_opportunity_mapping(opportunity: LotOpportunity) -> dict[str, JsonValue
         "reason_code": opportunity.reason.value,
         "opportunity_score": _finite(opportunity.opportunity_score),
         "currency": opportunity.currency,
+        "buy_blocked_by_unknown_content": opportunity.buy_blocked_by_unknown_content,
     }
 
 
@@ -243,6 +245,11 @@ def _lot_mapping(result: LotScanResult) -> dict[str, JsonValue]:
         "valued_games": result.successfully_valued_games,
         "valuation_failures": result.failed_games,
         "is_complete": result.is_complete,
+        "valuation_complete": result.valuation_complete,
+        # Seller-written fragments, kept verbatim; invisible characters are escaped
+        # losslessly when the report is written (see _escape_invisible).
+        "unknown_extras": list(result.unknown_extras),
+        "unknown_extra_count": result.unknown_extra_count,
         "game_valuations": _json_list(
             [_valuation_mapping(item) for item in result.game_valuations]
         ),
@@ -457,6 +464,38 @@ def build_json_report(
     }
 
 
+def _is_invisible(character: str) -> bool:
+    """Characters json.dumps leaves raw that can act on a terminal or hide text."""
+    return (
+        character == "\x7f"
+        or "\x80" <= character <= "\x9f"
+        or character in "\u2028\u2029"
+        # Cf: format (bidi, zero-width, BOM); Cs: lone surrogates, unencodable in UTF-8.
+        or unicodedata.category(character) in {"Cf", "Cs"}
+    )
+
+
+def _json_escape(character: str) -> str:
+    code = ord(character)
+    if code <= 0xFFFF:
+        return f"\\u{code:04x}"
+    code -= 0x10000  # astral format characters need a surrogate pair
+    return f"\\u{0xD800 + (code >> 10):04x}\\u{0xDC00 + (code & 0x3FF):04x}"
+
+
+def _escape_invisible(serialized: str) -> str:
+    """Escape DEL, C1, Unicode format (Cf) and line/paragraph separators losslessly.
+
+    Outside strings, json.dumps only emits ASCII structure and whitespace, so
+    these characters can only occur inside strings, where \\uXXXX decodes back
+    to exactly the same text. Other non-ASCII text (ñ, emoji) stays readable.
+    """
+    return "".join(
+        _json_escape(character) if _is_invisible(character) else character
+        for character in serialized
+    )
+
+
 def write_json_report(
     report: Mapping[str, JsonValue],
     path: Path,
@@ -469,11 +508,13 @@ def write_json_report(
     _validate_destination_arguments(path, overwrite)
 
     try:
-        serialized = json.dumps(
-            dict(report),
-            ensure_ascii=False,
-            indent=2,
-            allow_nan=False,
+        serialized = _escape_invisible(
+            json.dumps(
+                dict(report),
+                ensure_ascii=False,
+                indent=2,
+                allow_nan=False,
+            )
         ) + "\n"
     except (TypeError, ValueError) as error:
         raise JsonReportWriteError(
