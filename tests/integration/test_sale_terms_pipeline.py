@@ -86,8 +86,18 @@ def estimate(game):
 )
 def test_unresolved_terms_block_routing(detector, description):
     result = classify(detector, listing("Lote GTA V + RDR2 PS4", description))
-    assert result.disposition is CandidateDisposition.AMBIGUOUS
-    assert not result.included_games
+    if description in UNKNOWN_EXTRA_DESCRIPTIONS:
+        # 1B-2: extra content beyond two known games is a 0 EUR extra (lot capped
+        # at MAYBE by the analyzer), kept apart from blocking unresolved items.
+        assert result.disposition is CandidateDisposition.ELIGIBLE_LOT
+        assert result.unresolved_items == ()
+        assert result.unknown_extras == (description,)
+    else:
+        assert result.disposition is CandidateDisposition.AMBIGUOUS
+        assert not result.included_games
+
+
+UNKNOWN_EXTRA_DESCRIPTIONS = frozenset({"Incluye otro juego", "Incluye 3 juegos"})
 
 
 def test_two_mentions_without_bundle_evidence_are_not_a_lot(detector):

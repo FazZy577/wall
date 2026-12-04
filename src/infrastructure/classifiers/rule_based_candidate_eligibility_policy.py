@@ -10,7 +10,7 @@ from domain.entities.candidate_classification import (
     CandidateDisposition,
 )
 from domain.entities.candidate_listing import CandidateListing
-from domain.entities.detected_game import DetectedGame, Platform
+from domain.entities.detected_game import DetectedGame, DetectionMethod, Platform
 from domain.entities.game_identity import GameIdentity
 from domain.entities.game_record import IdentityStatus, MediaFormat
 from domain.entities.sale_terms import assess_sale_terms
@@ -105,6 +105,37 @@ _ADDITIONAL_CONTENT_NEGATION_PATTERNS: Final[tuple[re.Pattern[str], ...]] = tupl
         r"\b(?:no incluye|sin) (?:el )?(?:dlcs?|season pass|pase de temporada|contenido adicional|contenido descargable|extras|expansion)\b",
         r"\b(?:dlcs?|season pass|pase de temporada|contenido adicional|contenido descargable|extras|expansion) no incluid[oa]s?\b",
     )
+)
+
+_DIGITAL_PRODUCT_PATTERN = re.compile(
+    r"\bdigital(?:es)?\b|\b(?:codigos?|claves?)\s+(?:(?:de|para)\s+)?(?:descarga|activacion)\b|"
+    r"\b(?:download|activation)\s+codes?\b|\b(?:download only|solo descarga)\b|"
+    r"\b(?:psn|xbox live|steam)\s+(?:codes?|keys?)\b|"
+    r"\b(?:codigos?|claves?|codes?|keys?)\s+(?:psn|xbox live|steam)\b|"
+    r"\b(?P<account>cuentas?|accounts?)\b"
+)
+_DIGITAL_NEGATION_PREFIX = re.compile(
+    r"\b(?:no(?: es| son| vendo| se vende)?|sin|ni)\s+"
+    r"(?:(?:un(?:os)?|unas?|el|la|los|las|juegos?|copias?|version(?:es)?|formatos?|productos?|codigos?|claves?)\s+)*$"
+)
+_DIGITAL_NON_PRODUCT_PREFIX = re.compile(r"\b(?:pago|factura|recibo|ticket|firma)\s+$")
+_DIGITAL_ENGLISH_CONTEXT_PREFIX = re.compile(
+    r"\b(?:no|without|not selling|looking for|also selling)\s+"
+    r"(?:(?:a|an|the|any|psn|xbox|live|steam)\s+)*$"
+)
+_DIGITAL_ENGLISH_CONTEXT_SUFFIX = re.compile(
+    r"^(?:not included|not for sale|sold separately|available separately)\b"
+)
+_ACCOUNT_PRODUCT_PREFIX = re.compile(
+    r"\b(?:vendo|incluye|entrego|se entrega|juego(?: en)?|acceso(?: al juego)? (?:por|mediante|con))\s+"
+    r"(?:(?:una|la|mi)\s+)?$|"
+    r"\b(?:psn|steam|xbox live|sell|selling|includes?|game)\s+(?:(?:a|an|the)\s+)?$"
+)
+_ACCOUNT_PRODUCT_SUFFIX = re.compile(
+    r"^(?:(?:de|del|con|para)\s+)?(?:(?:el|un)\s+)?"
+    r"(?:juego|psn|playstation|xbox|steam|principal|primaria|secundaria|compartida|digital|"
+    r"que permite acceder|que permite jugar|que da acceso)\b|"
+    r"^(?:(?:with|for|of)\s+)?(?:(?:the|a)\s+)?(?:game|psn|steam|xbox live)\b"
 )
 
 # Context is evaluated in short, independently normalised clauses.  These
@@ -246,6 +277,11 @@ class RuleBasedCandidateEligibilityPolicy(ICandidateEligibilityPolicy):
                 CandidateClassificationReason.ACCESSORY_OR_CONTROLLER,
                 (),
             )
+        if self._has_included_digital_product(listing, games):
+            return CandidateClassification(
+                CandidateDisposition.IGNORED,
+                CandidateClassificationReason.UNSUPPORTED_FORMAT, (),
+            )
         if games:
             self._validate_game_identities(games)
             included_games, has_unresolved, has_contextual = self._included_games(
@@ -287,11 +323,23 @@ class RuleBasedCandidateEligibilityPolicy(ICandidateEligibilityPolicy):
             )
             return CandidateClassification(disposition, reason, ())
         terms = assess_sale_terms(listing, included_games)
+        if terms.only_unknown_extras_pending and not has_unresolved:
+            # Known games are valued; unidentified extras are worth 0 EUR and the
+            # analyzer caps the lot at MAYBE (see UNKNOWN_CONTENT_RECOMMENDATION_CAP).
+            return CandidateClassification(
+                CandidateDisposition.ELIGIBLE_LOT,
+                CandidateClassificationReason.ELIGIBLE_MULTI_GAME_LOT,
+                included_games,
+                terms.quantities,
+                unknown_extras=terms.unknown_extras,
+                unknown_extra_count=terms.unknown_extra_count,
+            )
         if not terms.resolved or has_unresolved:
             return CandidateClassification(
                 CandidateDisposition.AMBIGUOUS,
                 CandidateClassificationReason.UNRESOLVED_SALE_TERMS,
                 (),
+                unresolved_items=terms.unresolved_items,
             )
         if terms.total_units == 1:
             return CandidateClassification(
@@ -305,6 +353,55 @@ class RuleBasedCandidateEligibilityPolicy(ICandidateEligibilityPolicy):
             included_games,
             terms.quantities,
         )
+
+    @classmethod
+    def _has_included_digital_product(
+        cls, listing: CandidateListing, games: tuple[DetectedGame, ...],
+    ) -> bool:
+        reliable_games = tuple(game for game in games if game.detection_method is not DetectionMethod.FUZZY_MATCH)
+        platform_matcher = PlatformLexicalMatcher()
+        # Keep a bare account label attached to its title instead of splitting
+        # "Elden Ring PS5 (cuenta)" into an unrelated account clause.
+        title = re.sub(r"\(\s*(cuentas?|accounts?)\s*\)", r" \1", listing.title, flags=re.IGNORECASE)
+        for text in (title, listing.description):
+            for clause in _normalise_clauses(text, reliable_games):
+                # Confirmed names are product names, not format evidence (e.g. Digital Devil Saga).
+                spans = {span for game in reliable_games for span in cls._game_occurrences(game, clause)}
+                merged: list[tuple[int, int]] = []
+                for start, end in sorted(spans):
+                    if merged and start < merged[-1][1]:
+                        merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
+                    else:
+                        merged.append((start, end))
+                for start, end in reversed(merged):
+                    clause = clause[:start] + "juego" + clause[end:]
+                # A contrast starts a new assertion: "no incluye código, pero es digital".
+                for assertion in re.split(r"\b(?:pero|sino|sin embargo|but|however)\b", clause):
+                    for match in _DIGITAL_PRODUCT_PATTERN.finditer(assertion):
+                        before, after = assertion[:match.start()], assertion[match.end():].strip()
+                        if (_DIGITAL_NEGATION_PREFIX.search(before)
+                                or _DIGITAL_NON_PRODUCT_PREFIX.search(before)
+                                or _DIGITAL_ENGLISH_CONTEXT_PREFIX.search(before)
+                                or _DIGITAL_ENGLISH_CONTEXT_SUFFIX.match(after)
+                                or _is_contextual_occurrence(assertion, match.start(), match.end())):
+                            continue
+                        if match.group("account"):
+                            # "El juego cuenta con ..." uses a verb, not an account.
+                            # Continue scanning so a later download code still excludes it.
+                            if re.search(r"\bjuego\s+$", before) and re.match(r"^con\b", after):
+                                continue
+                            # A platform may remain after replacing a canonical name/alias.
+                            account_before = before.rstrip()
+                            mentions = platform_matcher.find_mentions(account_before)
+                            if mentions and mentions[-1].end == len(account_before):
+                                account_before = account_before[:mentions[-1].start].rstrip()
+                            if not (
+                                _ACCOUNT_PRODUCT_PREFIX.search(account_before + " ")
+                                or _ACCOUNT_PRODUCT_SUFFIX.match(after)
+                            ):
+                                continue
+                        return True
+        return False
 
     @staticmethod
     def _validate_game_identities(games: tuple[DetectedGame, ...]) -> None:

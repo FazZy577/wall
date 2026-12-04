@@ -1102,6 +1102,7 @@ async def test_orchestrator_does_not_close_dependencies_or_expose_ranker(
         "catalog_discovery_recorder",
         "observation_recorder",
         "unknown_game_resolver",
+        "identity_needs_resolution",
     ]
     assert all(closer.call_count == 0 for closer in closers)
 

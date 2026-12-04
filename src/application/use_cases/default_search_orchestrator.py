@@ -3,6 +3,7 @@
 import logging
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
@@ -85,8 +86,10 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
         catalog_discovery_recorder: ICatalogDiscoveryRecorder | None = None,
         observation_recorder: IListingObservationRecorder | None = None,
         unknown_game_resolver: IUnknownGameResolver | None = None,
+        identity_needs_resolution: Callable[[CandidateListing, tuple[DetectedGame, ...]], bool] | None = None,
     ) -> None:
         self.unknown_game_resolver = unknown_game_resolver
+        self.identity_needs_resolution = identity_needs_resolution
         self.candidate_search = candidate_search
         self.observation_recorder = (
             observation_recorder if observation_recorder is not None
@@ -101,6 +104,12 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
             if catalog_discovery_recorder is None
             else catalog_discovery_recorder
         )
+
+    def _identity_is_partial(self, listing: CandidateListing, games: tuple[DetectedGame, ...]) -> bool:
+        if self.identity_needs_resolution is not None:
+            return self.identity_needs_resolution(listing, games)
+        return (self.unknown_game_resolver is not None
+                and self.unknown_game_resolver.needs_resolution(listing, games))
 
     async def execute(self, plan: SearchPlan) -> SearchOrchestrationResult:
         """Execute one plan sequentially with execution-local state."""
@@ -299,9 +308,8 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
                 continue
 
             partial_local_identity = (
-                self.unknown_game_resolver is not None
-                and classification.disposition is CandidateDisposition.ELIGIBLE_INDIVIDUAL
-                and self.unknown_game_resolver.needs_resolution(listing, detected_candidate.detected_games)
+                classification.disposition is CandidateDisposition.ELIGIBLE_INDIVIDUAL
+                and self._identity_is_partial(listing, classification.included_games)
             )
             if partial_local_identity:
                 # A known title can be only the prefix of a newly released sequel.
@@ -310,7 +318,8 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
                     CandidateDisposition.AMBIGUOUS,
                     CandidateClassificationReason.UNCONFIRMED_IDENTITY, (),
                 )
-            if self.unknown_game_resolver is not None and (
+            pending_content = bool(classification.unresolved_items)
+            if self.unknown_game_resolver is not None and not pending_content and (
                 classification.reason is CandidateClassificationReason.NO_INCLUDED_GAME
                 or classification.disposition is CandidateDisposition.AMBIGUOUS
             ):
@@ -319,6 +328,12 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
                         refreshed = tuple(self.game_detector.detect_games(ListingText(listing.title, listing.description)))
                         classification = self.candidate_eligibility_policy.classify(listing, refreshed)
                         detected_candidate = DetectedCandidate(listing=listing, detected_games=refreshed)
+                        if (classification.disposition is CandidateDisposition.ELIGIBLE_INDIVIDUAL
+                                and self._identity_is_partial(listing, classification.included_games)):
+                            classification = CandidateClassification(
+                                CandidateDisposition.AMBIGUOUS,
+                                CandidateClassificationReason.UNCONFIRMED_IDENTITY, (),
+                            )
                 except Exception as error:
                     routing_failures.append(CandidateRoutingFailure(
                         listing_id=listing.listing_id,
@@ -349,6 +364,7 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
                         listing_title=listing.title,
                         disposition=classification.disposition,
                         reason=classification.reason,
+                        unresolved_items=classification.unresolved_items,
                     )
                 )
             elif classification.disposition is CandidateDisposition.AMBIGUOUS:
@@ -358,6 +374,7 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
                         listing_title=listing.title,
                         disposition=classification.disposition,
                         reason=classification.reason,
+                        unresolved_items=classification.unresolved_items,
                     )
                 )
             elif classification.disposition is CandidateDisposition.ELIGIBLE_INDIVIDUAL:

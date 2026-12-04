@@ -46,12 +46,14 @@ def test_reasons_have_stable_values() -> None:
         "contextual_reference_only",
         "unresolved_sale_terms",
         "unconfirmed_identity",
+        "unsupported_format",
     ]
 
 
 @pytest.mark.parametrize(
     ("disposition", "reason", "games"),
     [
+        (CandidateDisposition.IGNORED, CandidateClassificationReason.UNSUPPORTED_FORMAT, ()),
         (
             CandidateDisposition.ELIGIBLE_INDIVIDUAL,
             CandidateClassificationReason.ELIGIBLE_SINGLE_GAME,
@@ -216,8 +218,15 @@ def test_same_name_on_different_platforms_is_not_duplicate() -> None:
     assert len(classification.included_games) == 2
 
 
-def test_classification_has_no_listing_or_free_text_fields() -> None:
+def test_classification_only_adds_structured_pending_content() -> None:
     field_names = set(CandidateClassification.__dataclass_fields__)
-    assert field_names == {"disposition", "reason", "included_games", "quantities"}
+    # 1B-2 adds the structured unknown extras of an eligible lot (no free text either).
+    assert field_names == {
+        "disposition", "reason", "included_games", "quantities", "unresolved_items",
+        "unknown_extras", "unknown_extra_count",
+    }
+    assert CandidateClassification.__dataclass_fields__["unresolved_items"].default == ()
+    assert CandidateClassification.__dataclass_fields__["unknown_extras"].default == ()
+    assert CandidateClassification.__dataclass_fields__["unknown_extra_count"].default == 0
     for name in ("listing_id", "raw_listing", "text", "description", "explanation"):
         assert not hasattr(CandidateClassification, name)

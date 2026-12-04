@@ -3,6 +3,7 @@
 import ast
 import importlib
 import inspect
+from collections.abc import Callable
 from pathlib import Path
 from typing import get_args, get_type_hints
 from unittest.mock import AsyncMock, Mock
@@ -42,7 +43,8 @@ from application.use_cases.default_search_orchestrator import (
 from application.use_cases.default_search_plan_generator import (
     DefaultSearchPlanGenerator,
 )
-from domain.entities.detected_game import Platform
+from domain.entities.candidate_listing import CandidateListing
+from domain.entities.detected_game import DetectedGame, Platform
 from domain.entities.game_catalog_entry import GameCatalogEntry
 from domain.entities.resale_economics import EconomicBreakdown, ResaleEconomicPolicy
 from domain.interfaces.arbitrage_opportunity_detector import IArbitrageOpportunityDetector
@@ -235,6 +237,7 @@ def test_search_orchestrator_injects_only_application_and_domain_ports() -> None
         "catalog_discovery_recorder",
         "observation_recorder",
         "unknown_game_resolver",
+        "identity_needs_resolution",
     ]
     assert hints["candidate_search"] is ICandidateSearch
     assert hints["game_detector"] is IGameDetector
@@ -245,7 +248,9 @@ def test_search_orchestrator_injects_only_application_and_domain_ports() -> None
         ICatalogDiscoveryRecorder,
         type(None),
     }
-    required_parameters = tuple(parameters.values())[:-3]
+    assert hints["identity_needs_resolution"] == Callable[[CandidateListing, tuple[DetectedGame, ...]], bool] | None
+    assert parameters["identity_needs_resolution"].default is None
+    required_parameters = tuple(parameters.values())[:-4]
     assert all(
         parameter.default is inspect.Parameter.empty
         for parameter in required_parameters

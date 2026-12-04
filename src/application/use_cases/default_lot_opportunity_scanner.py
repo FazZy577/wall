@@ -25,7 +25,7 @@ from domain.entities.candidate_listing import CandidateListing
 from domain.entities.detected_game import DetectedGame
 from domain.entities.game_valuation import GameValuation
 from domain.entities.lot_opportunity import LotOpportunity
-from domain.entities.sale_terms import assess_sale_terms
+from domain.entities.sale_terms import PriceBasis, SaleTerms, assess_sale_terms
 from domain.interfaces.game_detector import IGameDetector, ListingText
 from domain.interfaces.lot_opportunity_analyzer import ILotOpportunityAnalyzer
 from domain.interfaces.market_price_estimator import IMarketPriceEstimator
@@ -127,16 +127,20 @@ class DefaultLotOpportunityScanner(ILotOpportunityScanner):
         game_valuations: list[GameValuation] = []
         failures: list[GameValuationFailure] = []
         terms = assess_sale_terms(listing, tuple(detected_games))
-        if not terms.resolved or (
+        # Unidentified extras alone do not stop valuation of the known games;
+        # the analyzer caps such a lot at MAYBE.
+        valuable = terms.resolved or terms.only_unknown_extras_pending
+        if not valuable or (
             candidate.quantities and candidate.quantities != terms.quantities
         ):
             return self._build_result(
                 listing, None, [], [], total_detected_games, detected_games, start_time,
-                FailureInfo(
+                None if terms.unresolved_items and terms.price_basis is PriceBasis.TOTAL else FailureInfo(
                     listing_id=listing.listing_id,
                     stage=PipelineStage.LOT_ANALYSIS,
                     reason="Unresolved sale content, quantities or total price",
                 ),
+                terms=terms,
             )
 
         if not detected_games:
@@ -206,6 +210,7 @@ class DefaultLotOpportunityScanner(ILotOpportunityScanner):
             detected_games=detected_games,
             start_time=start_time,
             analysis_failure=analysis_failure,
+            terms=terms,
         )
 
     @staticmethod
@@ -361,12 +366,16 @@ class DefaultLotOpportunityScanner(ILotOpportunityScanner):
         detected_games: list[DetectedGame],
         start_time: float,
         analysis_failure: FailureInfo | None = None,
+        *,
+        terms: SaleTerms,
     ) -> LotScanResult:
         """Build the LotScanResult from collected data."""
         successfully_valued = len(game_valuations)
         failed = len(failures)
+        extras_only = terms.only_unknown_extras_pending
         is_complete = (
-            total_detected_games > 0
+            terms.content_resolved
+            and total_detected_games > 0
             and successfully_valued == total_detected_games
         )
         processing_time = time.time() - start_time
@@ -384,4 +393,9 @@ class DefaultLotOpportunityScanner(ILotOpportunityScanner):
             created_at=datetime.now(UTC),
             detected_games=detected_games,
             analysis_failure=analysis_failure,
+            content_resolved=terms.content_resolved,
+            # Extras are reported apart; unresolved_items keeps meaning blocking content.
+            unresolved_items=() if extras_only else terms.unresolved_items,
+            unknown_extras=terms.unknown_extras if extras_only else (),
+            unknown_extra_count=terms.unknown_extra_count if extras_only else 0,
         )

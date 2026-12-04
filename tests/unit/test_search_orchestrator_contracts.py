@@ -364,7 +364,7 @@ def test_candidate_routing_record_rejects_incompatible_semantics(
         )
 
 
-def test_candidate_routing_record_contains_only_safe_scalar_context() -> None:
+def test_candidate_routing_record_contains_context_and_pending_fragments() -> None:
     field_names = {field.name for field in fields(CandidateRoutingRecord)}
 
     assert field_names == {
@@ -372,6 +372,7 @@ def test_candidate_routing_record_contains_only_safe_scalar_context() -> None:
         "listing_title",
         "disposition",
         "reason",
+        "unresolved_items",
     }
     assert not field_names.intersection(
         {

@@ -2,10 +2,12 @@
 
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import StrEnum
+from typing import Final
 
+from domain.entities import sale_text_lexicon as lexicon
 from domain.entities.candidate_listing import CandidateListing
 from domain.entities.detected_game import DetectedGame
 
@@ -16,11 +18,110 @@ class PriceBasis(StrEnum):
     UNRESOLVED = "unresolved"
 
 
+class SaleFragmentKind(StrEnum):
+    """What one clause of the item list says about the contents of the sale."""
+
+    KNOWN_ITEM = "known_item"
+    NOISE = "noise"
+    COUNT_CLAIM = "count_claim"
+    CONTEXT_REFERENCE = "context_reference"
+    UNKNOWN_EXTRA = "unknown_extra"
+    COUNT_CONFLICT = "count_conflict"
+    IDENTITY_CONFLICT = "identity_conflict"
+    CONDITION_RISK = "condition_risk"
+    EXCLUSION = "exclusion"
+
+
+BLOCKING_FRAGMENT_KINDS: Final = frozenset(
+    {
+        SaleFragmentKind.UNKNOWN_EXTRA,
+        SaleFragmentKind.COUNT_CONFLICT,
+        SaleFragmentKind.IDENTITY_CONFLICT,
+        SaleFragmentKind.CONDITION_RISK,
+        SaleFragmentKind.EXCLUSION,
+    }
+)
+# When one clause shows several kinds, the most restrictive (first) wins.
+_PRECEDENCE: Final = (
+    SaleFragmentKind.EXCLUSION,
+    SaleFragmentKind.CONDITION_RISK,
+    SaleFragmentKind.IDENTITY_CONFLICT,
+    SaleFragmentKind.COUNT_CONFLICT,
+    SaleFragmentKind.UNKNOWN_EXTRA,
+    SaleFragmentKind.CONTEXT_REFERENCE,
+    SaleFragmentKind.KNOWN_ITEM,
+    SaleFragmentKind.COUNT_CLAIM,
+    SaleFragmentKind.NOISE,
+)
+_RANK: Final = {kind: rank for rank, kind in enumerate(_PRECEDENCE)}
+
+
+@dataclass(frozen=True, slots=True)
+class SaleFragment:
+    """One original clause of the item list and its typed reading."""
+
+    text: str
+    kind: SaleFragmentKind
+    games: tuple[DetectedGame, ...] = ()
+    declared_count: int | None = None
+    unknown_extra_count: int = 0
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.text, str) or not self.text.strip():
+            raise ValueError("fragment text must be a non-empty original clause")
+        if not isinstance(self.kind, SaleFragmentKind):
+            raise ValueError("fragment kind must be SaleFragmentKind")
+        if type(self.games) is not tuple or any(
+            not isinstance(game, DetectedGame) for game in self.games
+        ):
+            raise ValueError("fragment games must be a tuple of DetectedGame")
+        if self.declared_count is not None and (
+            type(self.declared_count) is not int or self.declared_count < 0
+        ):
+            raise ValueError("declared_count must be a non-negative int")
+        if type(self.unknown_extra_count) is not int or self.unknown_extra_count < 0:
+            raise ValueError("unknown_extra_count must be a non-negative int")
+        if self.unknown_extra_count and self.kind is not SaleFragmentKind.UNKNOWN_EXTRA:
+            raise ValueError("only unknown extra fragments can count unknown items")
+
+    @property
+    def blocking(self) -> bool:
+        return self.kind in BLOCKING_FRAGMENT_KINDS
+
+
 @dataclass(frozen=True)
 class SaleTerms:
+    """Sale evidence. With fragments, unresolved_items is derived from them.
+
+    ``content_resolved`` given by the caller carries quantity evidence found
+    outside the item list; any blocking fragment always makes it False.
+    """
+
     quantities: tuple[int, ...]
     price_basis: PriceBasis
     content_resolved: bool
+    unresolved_items: tuple[str, ...] = ()
+    fragments: tuple[SaleFragment, ...] = ()
+    # Quantity evidence as given, before blocking fragments force content_resolved.
+    quantity_evidence_resolved: bool = field(init=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "quantity_evidence_resolved", self.content_resolved)
+        if not isinstance(self.unresolved_items, tuple) or any(
+            not isinstance(item, str) or not item.strip() for item in self.unresolved_items
+        ):
+            raise ValueError("unresolved_items must be a tuple of non-empty original fragments")
+        if type(self.fragments) is not tuple or any(
+            not isinstance(fragment, SaleFragment) for fragment in self.fragments
+        ):
+            raise ValueError("fragments must be a tuple of SaleFragment")
+        if self.fragments:
+            derived = tuple(fragment.text for fragment in self.blocking_fragments)
+            if self.unresolved_items and self.unresolved_items != derived:
+                raise ValueError("unresolved_items must be the blocking fragments")
+            object.__setattr__(self, "unresolved_items", derived)
+        if self.unresolved_items:
+            object.__setattr__(self, "content_resolved", False)
 
     @property
     def total_units(self) -> int:
@@ -30,31 +131,76 @@ class SaleTerms:
     def resolved(self) -> bool:
         return self.content_resolved and self.price_basis is PriceBasis.TOTAL
 
+    @property
+    def blocking_fragments(self) -> tuple[SaleFragment, ...]:
+        return tuple(fragment for fragment in self.fragments if fragment.blocking)
+
+    @property
+    def unknown_extras(self) -> tuple[str, ...]:
+        """Original clauses naming content that could not be identified."""
+        return tuple(
+            fragment.text
+            for fragment in self.fragments
+            if fragment.kind is SaleFragmentKind.UNKNOWN_EXTRA
+        )
+
+    @property
+    def only_unknown_extras_pending(self) -> bool:
+        """A lot of two or more known titles, total price, whose only pending content is extras.
+
+        Such a lot may be valued on its known games, but never above
+        ``UNKNOWN_CONTENT_RECOMMENDATION_CAP``. Any other blocking kind keeps it unresolved.
+        """
+        blocking = self.blocking_fragments
+        return (
+            self.price_basis is PriceBasis.TOTAL
+            and self.quantity_evidence_resolved
+            and len(self.quantities) >= 2
+            and bool(blocking)
+            and all(fragment.kind is SaleFragmentKind.UNKNOWN_EXTRA for fragment in blocking)
+        )
+
+    @property
+    def declared_counts(self) -> tuple[int, ...]:
+        return tuple(
+            fragment.declared_count
+            for fragment in self.fragments
+            if fragment.declared_count is not None
+        )
+
+    @property
+    def declared_count(self) -> int | None:
+        """The single declared number of games, or None if absent or inconsistent."""
+        counts = set(self.declared_counts)
+        return next(iter(counts)) if len(counts) == 1 else None
+
+    @property
+    def unknown_extra_count(self) -> int:
+        """Lower bound of unidentified items: listed ones or a larger declared total."""
+        listed = sum(fragment.unknown_extra_count for fragment in self.fragments)
+        declared_excess = max(
+            (count - self.total_units for count in self.declared_counts), default=0
+        )
+        return max(listed, declared_excess)
+
+
+def _fold(text: str) -> str:
+    """Casefold and remove accents, keeping punctuation."""
+    text = unicodedata.normalize("NFKD", text.casefold())
+    return "".join(char for char in text if not unicodedata.combining(char))
+
 
 def _normalize(text: str) -> str:
-    text = unicodedata.normalize("NFKD", text.casefold())
-    return " ".join(
-        re.sub(
-            r"[^a-z0-9]", " ", "".join(char for char in text if not unicodedata.combining(char))
-        ).split()
-    )
+    return " ".join(re.sub(r"[^a-z0-9]", " ", _fold(text)).split())
 
 
-_NUMBERS = {
-    "un": 1,
-    "una": 1,
-    "uno": 1,
-    "dos": 2,
-    "tres": 3,
-    "cuatro": 4,
-    "cinco": 5,
-    "seis": 6,
-    "siete": 7,
-    "ocho": 8,
-    "nueve": 9,
-    "diez": 10,
-}
-_NUMBER = r"(?:\d+|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)"
+def _sequence(text: str) -> str:
+    """Normalize like ``_normalize`` but keep list separators as ``+`` tokens."""
+    return " ".join(re.sub(r"[^a-z0-9+]", " ", re.sub(r"[+,/&|]", " + ", _fold(text))).split())
+
+
+_NUMBERS = lexicon.NUMBER_WORDS
+_NUMBER = lexicon.NUMBER
 _UNIT_PRICE = re.compile(
     r"\b(?:cada uno|cada una|cada juego|cada copia|cada unidad|"
     r"por unidad|por juego|por copia|precio unitario|unidad a|each)\b"
@@ -64,14 +210,11 @@ _UNCERTAIN_PRICE = re.compile(
     r"precio orientativo|precio simbolico|precio por separado|"
     r"precios individuales|a elegir|por separado)\b"
 )
-_TOGETHER = re.compile(
-    r"\b(?:lote|lot|pack|bundle|juntos|juntas|ambos|ambas|"
-    r"incluye|contiene|todo por|precio total|en total)\b"
-)
-_CONTEXT = re.compile(
-    r"\b(?:busco|buscando|cambio por|tambien vendo|no incluye|"
-    r"no viene con|compatible con|referencia a)\b"
-)
+_TOGETHER = lexicon.TOGETHER
+_CONTEXT = lexicon.CONTEXT
+_CLAUSE_SPLIT = re.compile(r"[;\n]|(?<!\d)\.(?!\d)")
+_LIST_MARKER = re.compile(r"^\s*(?:[-*•]\s*|\d+[.)]\s+)")
+_MONEY = re.compile(r"\b\d+(?:[.,]\d{1,2})?\s*(?:€|euros?\b|eur\b)", re.IGNORECASE)
 
 
 def _count(value: str) -> int:
@@ -165,57 +308,268 @@ def assess_sale_terms(listing: CandidateListing, games: tuple[DetectedGame, ...]
         or re.search(rf"\b{_NUMBER}\s+(?:juegos|games)\b", text)
     ):
         resolved = False
-    # Quantities stated for the whole bundle must match its resolved contents.
-    for section in (listing.title, listing.description):
-        for raw_clause in re.split(r"[.;\n]", section):
-            clause = _normalize(raw_clause)
-            if _CONTEXT.search(clause):
-                continue
-            for match in re.finditer(rf"\b({_NUMBER})\s+juegos\b", clause):
-                if _count(match.group(1)) != units:
-                    resolved = False
-            if re.search(
-                r"\b(?:otros? juegos?|mas juegos|varias copias|varias unidades|etc)\b", clause
-            ):
-                resolved = False
     # Unassigned copy counts must not silently become one copy of each title.
     declared_copies = re.findall(rf"\b({_NUMBER})\s+(?:copias|unidades|ejemplares)\b", text)
     unassigned_multiplier = re.search(r"\b(?:x\s*\d+|\d+\s*x)\b", text)
     if (declared_copies or unassigned_multiplier) and all(q == 1 for q in quantities):
         resolved = False
-    # Inspect explicit item lists for unmatched content. Known names are removed
-    # before sale vocabulary, so there is no whitelist of supported game titles.
-    for section in (listing.title, listing.description):
-        for clause in re.split(r"[.;\n]", section):
-            normalized = _normalize(clause)
-            if _CONTEXT.search(normalized):
-                continue
-            if not (_TOGETHER.search(normalized) or "+" in clause):
-                continue
-            remaining = normalized
-            for name in sorted(names, key=len, reverse=True):
-                remaining = re.sub(rf"\b{re.escape(name)}\b", "knownitem", remaining)
-            if "knownitem" not in remaining:
-                if re.match(r"^(?:incluye|contiene)\b", remaining) and not re.fullmatch(
-                    r"(?:incluye|contiene) (?:la |el )?(?:caja|manual|caja y manual)", remaining
-                ):
-                    resolved = False
-                continue
-            for game in games:
-                remaining = re.sub(
-                    rf"\b{re.escape(_normalize(game.platform.value))}\b", "", remaining
-                )
-                short_platform = _normalize(game.platform.value.removeprefix("Nintendo "))
-                remaining = re.sub(rf"\b{re.escape(short_platform)}\b", "", remaining)
-            remaining = re.sub(r"\b(?:nintendo|playstation|play station)\b", "", remaining)
-            remaining = re.sub(
-                rf"\b(?:{_NUMBER}|x\d+|\d+x|knownitem|lote|lot|pack|bundle|juegos|juego|"
-                r"incluye|contiene|vendo|venta|de|del|el|la|los|las|y|para|en|con|"
-                r"copias|unidades|ejemplares|juntos|juntas|ambos|ambas|todo|todos|por|"
-                r"total|precio|euros|euro|eur|completo|completos|buen|perfecto|estado)\b",
-                "",
-                remaining,
+    # Item-list clauses become typed fragments; the other clauses only carry
+    # quantity evidence (a stated number of games, "otros juegos"), checked there.
+    fragments, outside_list_resolved = _ItemListReader(games, units).read(listing)
+    resolved = resolved and outside_list_resolved
+    return SaleTerms(tuple(quantities), price_basis, resolved, (), fragments)
+
+
+_OUTSIDE_LIST_COUNT = re.compile(rf"\b({_NUMBER})\s+juegos\b")
+_OUTSIDE_LIST_OPEN_ENDED = re.compile(
+    r"\b(?:otros? juegos?|mas juegos|varias copias|varias unidades|etc)\b"
+)
+
+
+_KNOWN = "knownitem"
+_PART_SEPARATORS: Final = frozenset({"+", "y", "e", "and"})
+_BOX_OR_MANUAL_ONLY = re.compile(r"(?:incluye|contiene) (?:la |el )?(?:caja|manual|caja y manual)")
+
+
+def _name_pattern(name: str) -> re.Pattern[str]:
+    """Match a normalized name as whole words, tolerating list separators between them."""
+    words = r"(?: \+)? ".join(re.escape(word) for word in name.split())
+    return re.compile(rf"(?<![a-z0-9]){words}(?![a-z0-9])")
+
+
+def _game_names(game: DetectedGame) -> tuple[str, ...]:
+    names = {_normalize(game.matched_text), _normalize(game.canonical_name)} - {""}
+    return tuple(sorted(names, key=lambda name: (-len(name), name)))
+
+
+class _ItemListReader:
+    """Read the item list of a sale (lot lines, '+' lists, 'incluye' lines) as fragments.
+
+    Clauses outside the item list are not fragments; their quantity evidence is
+    judged by ``assess_sale_terms`` as before. Each fragment keeps its original
+    text, so unresolved content is reported exactly as the seller wrote it.
+    """
+
+    def __init__(self, games: tuple[DetectedGame, ...], units: int) -> None:
+        self._units = units
+        self._names = tuple((game, _game_names(game)) for game in games)
+        all_names = sorted(
+            {name for _, names in self._names for name in names}, key=lambda name: (-len(name), name)
+        )
+        self._patterns = {name: _name_pattern(name) for name in all_names}
+        platforms = sorted(
+            {
+                _normalize(value)
+                for game in games
+                for value in (game.platform.value, game.platform.value.removeprefix("Nintendo "))
+            }
+            - {""},
+            key=lambda value: (-len(value), value),
+        )
+        self._platforms = (
+            re.compile(r"\b(?:" + "|".join(re.escape(value) for value in platforms) + r")\b")
+            if platforms
+            else None
+        )
+        platform_words = {word for platform in platforms for word in platform.split()}
+        # Distinctive name words for partial references; platforms and numbers are not.
+        self._words = tuple(
+            (
+                game,
+                frozenset(
+                    word
+                    for name in names
+                    for word in name.split()
+                    if word not in platform_words and not word.isdecimal()
+                ),
             )
-            if remaining.strip():
-                resolved = False
-    return SaleTerms(tuple(quantities), price_basis, resolved)
+            for game, names in self._names
+        )
+
+    def read(self, listing: CandidateListing) -> tuple[tuple[SaleFragment, ...], bool]:
+        """Return the item-list fragments and the quantity evidence outside the list."""
+        fragments: list[SaleFragment] = []
+        outside_list_resolved = True
+        lot_context = False
+        item_list_seen = False
+        for section in (listing.title, listing.description):
+            for clause in _CLAUSE_SPLIT.split(section):
+                sequence = _sequence(_MONEY.sub("", _LIST_MARKER.sub("", clause)))
+                normalized = " ".join(sequence.replace("+", " ").split())
+                if not normalized:
+                    continue
+                text = clause.strip()
+                referenced = self._referenced(sequence)
+                listed = bool(_TOGETHER.search(normalized) or "+" in clause)
+                context = _CONTEXT.match(normalized)
+                if context or (lexicon.SOLD_SEPARATELY.search(normalized) and not referenced):
+                    # Once an item list exists ("lote", "+", "juntos"), context about it counts.
+                    if lot_context or item_list_seen or (listed and referenced):
+                        fragments.append(
+                            self._context_fragment(text, normalized[context.end():])
+                            if context
+                            else SaleFragment(text, SaleFragmentKind.CONTEXT_REFERENCE)
+                        )
+                    elif not context:
+                        outside_list_resolved &= self._outside_list_resolved(normalized)
+                    continue
+                lot_context = lot_context or bool(lexicon.LOT_CONTEXT.search(normalized))
+                includes = bool(lexicon.INCLUDES.match(normalized))
+                if not (lot_context or (listed and (referenced or includes))):
+                    outside_list_resolved &= self._outside_list_resolved(normalized)
+                    continue
+                item_list_seen = True
+                if not lot_context and not referenced:
+                    # Outside a lot, "incluye X" without a known name is extra content
+                    # unless it only lists the box or the manual.
+                    if _BOX_OR_MANUAL_ONLY.fullmatch(normalized):
+                        fragments.append(SaleFragment(text, SaleFragmentKind.NOISE))
+                    else:
+                        fragments.append(
+                            SaleFragment(text, SaleFragmentKind.UNKNOWN_EXTRA, unknown_extra_count=1)
+                        )
+                    continue
+                fragments.append(self._item_fragment(text, sequence, normalized, referenced))
+        return tuple(fragments), outside_list_resolved
+
+    def _outside_list_resolved(self, normalized: str) -> bool:
+        """A stated game count or open-ended wording outside the item list."""
+        if _CONTEXT.search(normalized):
+            return True
+        if _OUTSIDE_LIST_OPEN_ENDED.search(normalized):
+            return False
+        return all(
+            _count(match.group(1)) == self._units
+            for match in _OUTSIDE_LIST_COUNT.finditer(normalized)
+        )
+
+    def _referenced(self, sequence: str) -> tuple[DetectedGame, ...]:
+        return tuple(
+            game
+            for game, names in self._names
+            if any(self._patterns[name].search(sequence) for name in names)
+        )
+
+    def _touches_lot(self, text: str) -> tuple[DetectedGame, ...]:
+        """Games named in full or partially ("el GTA", "el RDR", "el Red Dead").
+
+        A distinctive word of at least three letters that starts any word of a
+        game's names counts as a reference. Over-matching only blocks a lot.
+        """
+        words = [
+            word
+            for word in text.split()
+            if len(word) >= 3
+            and word not in lexicon.GENERIC_NAME_LEADS
+            and word not in lexicon.NOISE_WORDS
+        ]
+        return tuple(
+            game
+            for (game, names), (_, name_words) in zip(self._names, self._words, strict=True)
+            if any(self._patterns[name].search(text) for name in names)
+            or any(name_word.startswith(word) for word in words for name_word in name_words)
+        )
+
+    def _context_fragment(self, text: str, subject: str) -> SaleFragment:
+        touched = self._touches_lot(subject)
+        if touched:
+            return SaleFragment(text, SaleFragmentKind.EXCLUSION, touched)
+        return SaleFragment(text, SaleFragmentKind.CONTEXT_REFERENCE)
+
+    def _item_fragment(
+        self,
+        text: str,
+        sequence: str,
+        normalized: str,
+        referenced: tuple[DetectedGame, ...],
+    ) -> SaleFragment:
+        kinds: list[SaleFragmentKind] = [SaleFragmentKind.NOISE]
+        contextual_suffix = _CONTEXT.search(normalized)
+        own_text = normalized[: contextual_suffix.start()] if contextual_suffix else normalized
+        if lexicon.CONDITION_RISK.search(own_text):
+            kinds.append(SaleFragmentKind.CONDITION_RISK)
+        work = sequence
+        for pattern in self._patterns.values():  # longest names first
+            work = pattern.sub(_KNOWN, work)
+        if self._platforms is not None:
+            work = self._platforms.sub(" ", work)
+        work = " ".join(lexicon.PLATFORM_BRANDS.sub(" ", work).split())
+        # A contextual suffix ("- no incluye caja") keeps the identity before it.
+        head = _CONTEXT.split(work, maxsplit=1)[0]
+        if contextual_suffix and self._touches_lot(normalized[contextual_suffix.end():]):
+            kinds.append(SaleFragmentKind.EXCLUSION)
+        declared = [
+            _count(match.group(1) or match.group(2))
+            for match in lexicon.COUNT_CLAIM.finditer(head)
+        ]
+        for count in declared:
+            if count == self._units:
+                kinds.append(SaleFragmentKind.COUNT_CLAIM)
+            elif count > self._units:
+                kinds.append(SaleFragmentKind.UNKNOWN_EXTRA)
+            else:
+                kinds.append(SaleFragmentKind.COUNT_CONFLICT)
+        if len(set(declared)) > 1 or lexicon.UNCERTAIN_COPIES.search(head):
+            kinds.append(SaleFragmentKind.COUNT_CONFLICT)
+        work = lexicon.COUNT_CLAIM.sub(" ", lexicon.POSITIVE_SIN_PHRASES.sub(" ", head))
+        work = lexicon.UNIT_QUANTITY.sub(" ", work)
+        work = lexicon.LEADING_MULTIPLIER.sub(" ", work)
+        work = " ".join(lexicon.TRAILING_MULTIPLIER.sub(" ", work).split())
+        unknown_parts = 0
+        if not lexicon.LOT_HEADING.fullmatch(work.replace(" + ", " ")):
+            for part in self._parts(work):
+                part_kind = self._part_kind(part)
+                kinds.append(part_kind)
+                unknown_parts += part_kind is SaleFragmentKind.UNKNOWN_EXTRA
+        kind = min(kinds, key=_RANK.__getitem__)
+        return SaleFragment(
+            text,
+            kind,
+            referenced,
+            declared[0] if declared else None,
+            unknown_parts if kind is SaleFragmentKind.UNKNOWN_EXTRA else 0,
+        )
+
+    @staticmethod
+    def _parts(work: str) -> list[list[str]]:
+        parts: list[list[str]] = [[]]
+        for word in work.split():
+            if word in _PART_SEPARATORS:
+                parts.append([])
+            else:
+                parts[-1].append(word)
+        return [part for part in parts if part]
+
+    @staticmethod
+    def _without_logistics(words: list[str]) -> list[str]:
+        """Drop delivery wording and a place it introduces ("en Madrid").
+
+        Any other word after the delivery wording is kept, so a product named
+        there ("entrega en mano FIFA 19") is still read as content.
+        """
+        part = " ".join(words)
+        delivery = lexicon.DELIVERY.search(part)
+        if delivery is None or _KNOWN in part[delivery.start():]:
+            return words
+        kept: list[str] = []
+        after_preposition = False
+        for word in lexicon.DELIVERY.sub(" ", part[delivery.start():]).split():
+            if word in lexicon.DELIVERY_PLACE_PREPOSITIONS:
+                after_preposition = True
+            elif word == "toda" and after_preposition:
+                continue
+            elif word in lexicon.NOISE_WORDS or word in lexicon.DELIVERY_CONNECTORS:
+                after_preposition = False
+            elif after_preposition:
+                after_preposition = False  # the place itself
+            else:
+                kept.append(word)
+        return part[: delivery.start()].split() + kept
+
+    @classmethod
+    def _part_kind(cls, words: list[str]) -> SaleFragmentKind:
+        words = cls._without_logistics(words)
+        residual = [word for word in words if word != _KNOWN and word not in lexicon.NOISE_WORDS]
+        if _KNOWN in words:
+            return SaleFragmentKind.IDENTITY_CONFLICT if residual else SaleFragmentKind.KNOWN_ITEM
+        return SaleFragmentKind.UNKNOWN_EXTRA if residual else SaleFragmentKind.NOISE

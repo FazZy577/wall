@@ -14,6 +14,7 @@ from domain.entities.detected_game import DetectedGame, DetectionMethod
 from domain.entities.game_record import ReleaseIdentity
 from domain.interfaces.candidate_eligibility_policy import ICandidateEligibilityPolicy
 from infrastructure.detectors.fuzzy_game_detector import FuzzyGameDetector
+from infrastructure.matching.candidate_identity import needs_identity_resolution
 from infrastructure.matching.platform_lexical_matcher import PlatformLexicalMatcher
 from infrastructure.metadata.query import extract_metadata_query, unsupported_metadata_listing
 
@@ -43,15 +44,7 @@ class VerifiedMetadataResolver(IUnknownGameResolver):
         return tuple(failures)
 
     def needs_resolution(self, listing: CandidateListing, games: tuple[DetectedGame, ...]) -> bool:
-        extracted = extract_metadata_query(listing)
-        if extracted is None or len(games) != 1:
-            return False
-        query, _ = extracted
-        game = games[0]
-        return query not in {
-            self.matcher.normalize_text(game.canonical_name),
-            self.matcher.normalize_text(game.matched_text),
-        } or game.detection_method is DetectionMethod.FUZZY_MATCH
+        return needs_identity_resolution(listing, games)
 
     async def resolve(self, listing: CandidateListing) -> bool:
         extracted = extract_metadata_query(listing)

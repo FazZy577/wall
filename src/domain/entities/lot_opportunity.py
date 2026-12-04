@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
+from typing import Final
 
 from domain._decimal import require_decimal
 from domain.currency import CurrencyMismatchError
@@ -31,6 +32,21 @@ class LotReasonCode(StrEnum):
     NO_GAMES_DETECTED = "no_games_detected"
     INVALID_LOT_PRICE = "invalid_lot_price"
     UNRESOLVED_SALE_TERMS = "unresolved_sale_terms"
+    UNKNOWN_CONTENT_CAPPED = "unknown_content_capped"
+
+
+# Safety invariant, fixed in code and never configurable: a lot whose listing
+# mentions content that could not be identified can be at most MAYBE.
+UNKNOWN_CONTENT_RECOMMENDATION_CAP: Final = Recommendation.MAYBE
+_CAP_GUARDED_FIELDS: Final = frozenset(
+    {
+        "recommendation",
+        "reason",
+        "unknown_extras",
+        "unknown_extra_count",
+        "buy_blocked_by_unknown_content",
+    }
+)
 
 
 @dataclass
@@ -61,8 +77,51 @@ class LotOpportunity:
     opportunity_score: float
     created_at: datetime
     economic_breakdown: EconomicBreakdown
+    # Unidentified extra content: 0 EUR of revenue and costs; caps the decision.
+    unknown_extras: tuple[str, ...] = ()
+    unknown_extra_count: int = 0
+    # True when the lot would have been BUY without the unknown-content cap.
+    buy_blocked_by_unknown_content: bool = False
+
+    def __setattr__(self, name: str, value: object) -> None:
+        """Re-check the unknown-content cap when a guarded field is reassigned."""
+        if name not in _CAP_GUARDED_FIELDS or not getattr(self, "_cap_checked", False):
+            object.__setattr__(self, name, value)
+            return
+        previous = getattr(self, name)
+        object.__setattr__(self, name, value)
+        try:
+            self._check_unknown_content_cap()
+        except ValueError:
+            object.__setattr__(self, name, previous)
+            raise
+
+    def _check_unknown_content_cap(self) -> None:
+        if type(self.unknown_extras) is not tuple or any(
+            not isinstance(item, str) or not item.strip() for item in self.unknown_extras
+        ):
+            raise ValueError("unknown content fragments must be a tuple of non-empty text")
+        if type(self.unknown_extra_count) is not int or self.unknown_extra_count < 0:
+            raise ValueError("unknown content count must be a non-negative int")
+        has_extras = bool(self.unknown_extras)
+        if has_extras != (self.unknown_extra_count > 0):
+            raise ValueError("unknown content fragments and count must be given together")
+        if has_extras and self.recommendation is Recommendation.BUY:
+            raise ValueError("A lot with unknown content can never be BUY")
+        if has_extras and self.recommendation is Recommendation.MAYBE and (
+            self.reason is not LotReasonCode.UNKNOWN_CONTENT_CAPPED
+        ):
+            raise ValueError("A MAYBE lot with unknown content must say it is capped")
+        if self.reason is LotReasonCode.UNKNOWN_CONTENT_CAPPED and not has_extras:
+            raise ValueError("The unknown content cap requires unknown content")
+        if self.buy_blocked_by_unknown_content and (
+            not has_extras or self.recommendation is not UNKNOWN_CONTENT_RECOMMENDATION_CAP
+        ):
+            raise ValueError("A BUY blocked by unknown content must be capped at MAYBE")
 
     def __post_init__(self) -> None:
+        self._check_unknown_content_cap()
+        object.__setattr__(self, "_cap_checked", True)
         if not isinstance(self.game_valuations, tuple):
             self.game_valuations = tuple(self.game_valuations)
         require_decimal("lot_price", self.lot_price, non_negative=True)
@@ -129,6 +188,9 @@ class LotOpportunity:
         reason: LotReasonCode,
         opportunity_score: float,
         economic_breakdown: EconomicBreakdown,
+        unknown_extras: tuple[str, ...] = (),
+        unknown_extra_count: int = 0,
+        buy_blocked_by_unknown_content: bool = False,
     ) -> "LotOpportunity":
         """Create a LotOpportunity from individual game valuations.
 
@@ -176,4 +238,7 @@ class LotOpportunity:
             opportunity_score=opportunity_score,
             created_at=datetime.now(),
             economic_breakdown=economic_breakdown,
+            unknown_extras=unknown_extras,
+            unknown_extra_count=unknown_extra_count,
+            buy_blocked_by_unknown_content=buy_blocked_by_unknown_content,
         )

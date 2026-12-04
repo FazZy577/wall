@@ -15,7 +15,11 @@ from domain._decimal import require_decimal
 from domain.currency import CurrencyMismatchError, validate_currency_code
 from domain.entities.candidate_listing import CandidateListing
 from domain.entities.game_valuation import GameValuation
-from domain.entities.lot_opportunity import LotOpportunity, LotReasonCode
+from domain.entities.lot_opportunity import (
+    UNKNOWN_CONTENT_RECOMMENDATION_CAP,
+    LotOpportunity,
+    LotReasonCode,
+)
 from domain.entities.resale_economics import ResaleEconomicPolicy
 from domain.entities.sale_terms import PriceBasis, assess_sale_terms
 from domain.interfaces.arbitrage_opportunity_detector import Recommendation
@@ -144,9 +148,25 @@ class DefaultLotOpportunityAnalyzer(ILotOpportunityAnalyzer):
             min_net_profit=min_net_profit,
         )
 
-        unresolved = not terms.resolved or terms.quantities != tuple(v.quantity for v in game_valuations)
+        # Extras are derived from the listing text here, so no caller can hide them.
+        # Only with a complete valuation: an unvalued known game would otherwise
+        # read as an "extra" (the incomplete-lot rule stays as it was).
+        extras_only = (
+            terms.only_unknown_extras_pending
+            and len(game_valuations) == total_detected_games
+        )
+        unresolved = (
+            not (terms.resolved or extras_only)
+            or terms.quantities != tuple(v.quantity for v in game_valuations)
+        )
+        buy_blocked = False
         if unresolved and recommendation is not Recommendation.SKIP:
             recommendation, reason = Recommendation.SKIP, LotReasonCode.UNRESOLVED_SALE_TERMS
+        elif extras_only and recommendation is not Recommendation.SKIP:
+            # Safety invariant: unidentified content caps the lot at MAYBE, never BUY.
+            buy_blocked = recommendation is Recommendation.BUY
+            recommendation = UNKNOWN_CONTENT_RECOMMENDATION_CAP
+            reason = LotReasonCode.UNKNOWN_CONTENT_CAPPED
 
         # Calculate opportunity score
         opportunity_score = self._calculate_opportunity_score(
@@ -159,6 +179,7 @@ class DefaultLotOpportunityAnalyzer(ILotOpportunityAnalyzer):
 
         if unresolved and reason is LotReasonCode.UNRESOLVED_SALE_TERMS:
             opportunity_score = 0.0
+        carries_extras = extras_only and not unresolved
         return LotOpportunity.from_valuations(
             listing=listing,
             game_valuations=game_valuations,
@@ -166,6 +187,9 @@ class DefaultLotOpportunityAnalyzer(ILotOpportunityAnalyzer):
             reason=reason,
             opportunity_score=opportunity_score,
             economic_breakdown=economic_breakdown,
+            unknown_extras=terms.unknown_extras if carries_extras else (),
+            unknown_extra_count=terms.unknown_extra_count if carries_extras else 0,
+            buy_blocked_by_unknown_content=buy_blocked,
         )
 
     # ------------------------------------------------------------------

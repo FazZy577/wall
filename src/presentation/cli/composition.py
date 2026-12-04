@@ -66,6 +66,7 @@ from infrastructure.marketplaces.wallapop.adapter import (
 from infrastructure.marketplaces.wallapop.playwright_client import (
     WallapopPlaywrightClient,
 )
+from infrastructure.matching.candidate_identity import needs_identity_resolution
 from infrastructure.metadata.igdb import IgdbMetadataProvider
 from infrastructure.metadata.resolver import VerifiedMetadataResolver
 from infrastructure.metadata.scheduled_provider import ScheduledMetadataProvider
@@ -217,6 +218,7 @@ def build_operational_runtime(
         catalog_discovery_recorder=catalog_discovery_recorder,
         observation_recorder=observation_recorder,
         unknown_game_resolver=unknown_game_resolver,
+        identity_needs_resolution=needs_identity_resolution,
     )
 
     return OperationalRuntime(

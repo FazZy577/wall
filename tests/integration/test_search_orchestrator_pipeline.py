@@ -30,7 +30,7 @@ from domain.entities.candidate_listing import CandidateListing
 from domain.entities.detected_game import Platform
 from domain.entities.game_catalog_entry import GameCatalogEntry
 from domain.entities.resale_economics import ResaleEconomicPolicy
-from domain.interfaces.arbitrage_opportunity_detector import ArbitrageOpportunity
+from domain.interfaces.arbitrage_opportunity_detector import ArbitrageOpportunity, Recommendation
 from domain.interfaces.game_catalog import IGameCatalog
 from domain.interfaces.game_detector import IGameDetector, ListingText
 from domain.interfaces.marketplace_search import IMarketplaceSearch
@@ -94,9 +94,19 @@ async def test_uncertain_lot_never_reaches_valuation(description: str) -> None:
     pipeline = _build_pipeline(_responses_with_comparables({"uncertain": [raw]}))
     result = await pipeline.orchestrator.execute(SearchPlan((_query("uncertain"),)))
     assert result.individual_result is None
-    assert not result.lot_results
-    assert len(result.ambiguous_candidates) == 1
-    assert len(pipeline.marketplace.calls) == 1
+    if description == "Incluye 3 juegos":
+        # 1B-2: a declared count above the two known games means one unknown
+        # extra: the known games are valued and the lot can never be BUY.
+        assert not result.ambiguous_candidates
+        lot = result.lot_results[0]
+        assert lot.unknown_extras == ("Incluye 3 juegos",) and lot.unknown_extra_count == 1
+        assert lot.opportunity is not None
+        assert lot.opportunity.recommendation is not Recommendation.BUY
+        assert lot.opportunity.reference_market_value == Decimal("46")  # GTA V 20 + RDR2 26
+    else:
+        assert not result.lot_results
+        assert len(result.ambiguous_candidates) == 1
+        assert len(pipeline.marketplace.calls) == 1
 
 _LATITUDE = 40.4168
 _LONGITUDE = -3.7038

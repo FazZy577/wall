@@ -60,13 +60,18 @@ class LotScanResult:
         opportunity: LotOpportunity if analysis succeeded, None if failed
         game_valuations: Successfully obtained game valuations
         failures: Detailed information about each failed game valuation
-        total_detected_games: Total games detected in the listing
+        total_detected_games: Detected identities, not a count of advertised items
         successfully_valued_games: Number of games successfully valued
         failed_games: Number of games that failed valuation
-        is_complete: Whether all detected games were valued
+        is_complete: Content resolved and every detected identity valued
         processing_time: Time taken to process (seconds)
         created_at: Scan timestamp
         analysis_failure: Structured aggregate analyzer failure, if any
+        content_resolved: Whether the advertised composition is resolved, independently of valuation
+        unresolved_items: Immutable original fragments of pending blocking content
+        unknown_extras: Original fragments of unidentified extra content (0 EUR,
+            caps the lot at MAYBE); never counted as unvalued games
+        unknown_extra_count: Lower bound of unidentified extra items
     """
 
     listing: CandidateListing
@@ -81,6 +86,31 @@ class LotScanResult:
     created_at: datetime
     detected_games: list[DetectedGame] = field(default_factory=list)
     analysis_failure: FailureInfo | None = None
+    content_resolved: bool = True
+    unresolved_items: tuple[str, ...] = ()
+    unknown_extras: tuple[str, ...] = ()
+    unknown_extra_count: int = 0
+
+    def __post_init__(self) -> None:
+        if type(self.unresolved_items) is not tuple or any(
+            not isinstance(item, str) or not item.strip() for item in self.unresolved_items
+        ):
+            raise ValueError("unresolved_items must be a tuple of non-empty original fragments")
+        if type(self.unknown_extras) is not tuple or any(
+            not isinstance(item, str) or not item.strip() for item in self.unknown_extras
+        ):
+            raise ValueError("unknown_extras must be a tuple of non-empty original fragments")
+        if bool(self.unknown_extras) != (self.unknown_extra_count > 0):
+            raise ValueError("unknown_extras and unknown_extra_count must be given together")
+        if self.unresolved_items or self.unknown_extras:
+            self.content_resolved = False
+        if self.is_complete and not (self.content_resolved and self.valuation_complete):
+            raise ValueError("A complete lot requires resolved content and complete valuation")
+
+    @property
+    def valuation_complete(self) -> bool:
+        """Coverage of detected identities only; does not establish content resolution."""
+        return self.total_detected_games > 0 and self.successfully_valued_games == self.total_detected_games
 
     def explain(self) -> str:
         """Generate deterministic human-readable lot scan explanation."""

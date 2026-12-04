@@ -200,11 +200,17 @@ def _setup_pipeline_mocks(
 # ---------------------------------------------------------------------------
 
 
-def test_lot_scan_result_exposes_optional_analysis_failure_at_end() -> None:
+def test_lot_scan_result_preserves_analysis_failure_position_and_appends_content() -> None:
     result_fields = fields(LotScanResult)
 
-    assert result_fields[-1].name == "analysis_failure"
-    assert result_fields[-1].default is None
+    # 1B-2 appends the unknown extras after the content fields, keeping positions.
+    assert result_fields[-5].name == "analysis_failure"
+    assert result_fields[-5].default is None
+    assert [(item.name, item.default) for item in result_fields[-4:]] == [
+        ("content_resolved", True), ("unresolved_items", ()),
+        ("unknown_extras", ()), ("unknown_extra_count", 0),
+    ]
+    assert get_type_hints(LotScanResult)["unresolved_items"] == tuple[str, ...]
     assert get_type_hints(LotScanResult)["analysis_failure"] == FailureInfo | None
     assert PipelineStage.LOT_ANALYSIS.value == "lot_analysis"
     assert sum(stage is PipelineStage.LOT_ANALYSIS for stage in PipelineStage) == 1

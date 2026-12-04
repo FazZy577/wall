@@ -14,11 +14,9 @@ from infrastructure.classifiers.rule_based_candidate_eligibility_policy import (
     RuleBasedCandidateEligibilityPolicy,
 )
 from infrastructure.detectors.fuzzy_game_detector import FuzzyGameDetector
+from infrastructure.matching.candidate_identity import needs_identity_resolution
 from infrastructure.matching.platform_lexical_matcher import PlatformLexicalMatcher
 
-_NON_PHYSICAL = re.compile(
-    r"\b(?:digital|descarga|download|cuenta|account|codigo|code|psn|xbox live)\b"
-)
 _BUNDLE = re.compile(r"\b(?:lote|pack|coleccion|bundle|varios juegos|multiple games)\b")
 _OTHER_PRODUCT = re.compile(
     r"\b(?:funda|carcasa|cable|hdmi|soporte|dock|grip|protector|cargador|charger|dualsense)\b"
@@ -90,14 +88,17 @@ class RuleBasedComparableFilter(IComparableFilter):
         classification = self._eligibility.classify(candidate, games)
         if classification.disposition is not CandidateDisposition.ELIGIBLE_INDIVIDUAL:
             return False
+        if needs_identity_resolution(candidate, classification.included_games):
+            return False
         included = classification.included_games[0]
         if GameIdentity.from_game(included) != target_identity:
             return False
         if included.detection_method is DetectionMethod.FUZZY_MATCH:
             return False
 
-        # Product words within a resolved title (e.g. Code Vein) are not format
-        # evidence. Evaluate the remaining local text, including negations.
+        # Format is decided by candidate eligibility above, including negations
+        # and account context. Only additional comparable product restrictions
+        # remain here; protect resolved names such as Code Vein.
         names = {
             self._normalize_text(value)
             for value in (included.canonical_name, included.matched_text)
@@ -107,16 +108,13 @@ class RuleBasedComparableFilter(IComparableFilter):
                 clause = self._normalize_text(raw_clause)
                 for name in sorted(names, key=len, reverse=True):
                     clause = re.sub(rf"\b{re.escape(name)}\b", "", clause)
-                clause = re.sub(
-                    r"\b(?:no|sin) (?:es |incluye )?(?:digital|codigo|code|cuenta)\b", "", clause
-                )
                 if _CONTEXT.match(clause.strip()) and not re.search(
                     r"\b(?:pero|incluye|contiene)\b", clause
                 ):
                     continue
                 if any(
                     not self._eligibility._is_contextual_product(clause, match.start(), match.end())
-                    for pattern in (_NON_PHYSICAL, _BUNDLE, _OTHER_PRODUCT)
+                    for pattern in (_BUNDLE, _OTHER_PRODUCT)
                     for match in pattern.finditer(clause)
                 ):
                     return False

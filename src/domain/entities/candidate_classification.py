@@ -29,6 +29,7 @@ class CandidateClassificationReason(StrEnum):
     CONTEXTUAL_REFERENCE_ONLY = "contextual_reference_only"
     UNRESOLVED_SALE_TERMS = "unresolved_sale_terms"
     UNCONFIRMED_IDENTITY = "unconfirmed_identity"
+    UNSUPPORTED_FORMAT = "unsupported_format"
 
 
 _IGNORED_REASONS = frozenset(
@@ -38,6 +39,7 @@ _IGNORED_REASONS = frozenset(
         CandidateClassificationReason.ACCESSORY_OR_CONTROLLER,
         CandidateClassificationReason.UNSUPPORTED_EDITION,
         CandidateClassificationReason.CONTEXTUAL_REFERENCE_ONLY,
+        CandidateClassificationReason.UNSUPPORTED_FORMAT,
     }
 )
 _AMBIGUOUS_REASONS = frozenset(
@@ -64,12 +66,35 @@ class CandidateClassification:
     reason: CandidateClassificationReason
     included_games: tuple[DetectedGame, ...]
     quantities: tuple[int, ...] = ()
+    unresolved_items: tuple[str, ...] = ()
+    # Unidentified extra content of an eligible lot: worth 0 EUR, caps it at MAYBE.
+    # Kept apart from unresolved_items, which always means blocking content.
+    unknown_extras: tuple[str, ...] = ()
+    unknown_extra_count: int = 0
 
     @property
     def total_units(self) -> int:
         return sum(self.quantities)
 
     def __post_init__(self) -> None:
+        if type(self.unresolved_items) is not tuple or any(
+            not isinstance(item, str) or not item.strip() for item in self.unresolved_items
+        ):
+            raise ValueError("unresolved_items must be a tuple of non-empty original fragments")
+        if self.unresolved_items and self.disposition in {
+            CandidateDisposition.ELIGIBLE_INDIVIDUAL, CandidateDisposition.ELIGIBLE_LOT,
+        }:
+            raise ValueError("Eligible classifications cannot contain unresolved items")
+        if type(self.unknown_extras) is not tuple or any(
+            not isinstance(item, str) or not item.strip() for item in self.unknown_extras
+        ):
+            raise ValueError("unknown extras must be a tuple of non-empty original fragments")
+        if type(self.unknown_extra_count) is not int or self.unknown_extra_count < 0:
+            raise ValueError("unknown extras count must be a non-negative int")
+        if bool(self.unknown_extras) != (self.unknown_extra_count > 0):
+            raise ValueError("unknown extras and their count must be given together")
+        if self.unknown_extras and self.disposition is not CandidateDisposition.ELIGIBLE_LOT:
+            raise ValueError("Only an eligible lot can carry unknown extras")
         if not isinstance(self.disposition, CandidateDisposition):
             raise TypeError("disposition must be CandidateDisposition")
         if not isinstance(self.reason, CandidateClassificationReason):

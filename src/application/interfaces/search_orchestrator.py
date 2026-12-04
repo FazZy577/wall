@@ -135,6 +135,7 @@ class CandidateRoutingRecord:
     listing_title: str
     disposition: CandidateDisposition
     reason: CandidateClassificationReason
+    unresolved_items: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         validate_listing_id(self.listing_id)
@@ -151,7 +152,7 @@ class CandidateRoutingRecord:
             raise ValueError(
                 "CandidateRoutingRecord only accepts IGNORED or AMBIGUOUS"
             )
-        CandidateClassification(self.disposition, self.reason, ())
+        CandidateClassification(self.disposition, self.reason, (), unresolved_items=self.unresolved_items)
 
 
 @dataclass(frozen=True)
