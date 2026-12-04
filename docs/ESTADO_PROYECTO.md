@@ -1,6 +1,6 @@
 # Estado del proyecto wallapop-arbitrage
 
-Última actualización: 2026-12-04, tras el sub-bloque H2 (traspaso de sesión).
+Última actualización: 2026-12-04, tras el sub-bloque 1C (commits y push).
 Este documento es la fuente de verdad del estado actual. Se lee al empezar
 cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 
@@ -48,62 +48,43 @@ cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 - Sin commit ni push salvo petición explícita.
 
 ## 3. Estado git
-Verificado con `git` el 2026-12-04.
-- Rama `feat/multiplatform-support`, HEAD `b4cb6c5`
-  (*feat(discovery): add open discovery and persistent game identity*), igual
-  que `origin/feat/multiplatform-support`. Índice vacío.
-- **Nada de lo hecho desde la auditoría está commiteado.** Sin commitear,
-  agrupado por origen (atribución comprobada comparando contra las copias
-  pre-1B1/pre-1B2/pre-1B3/pre-1B3b):
-  - **Anterior a esta serie de sesiones** (trabajo C2.1–C4.1 de chats previos,
-    ya presente en la auditoría): modificados `search_orchestrator.py`
-    (interfaz), `default_search_orchestrator.py`, `rule_based_comparable_filter.py`,
-    `metadata/resolver.py`, `default_price_statistics.py`, `composition.py`,
-    `test_cli_entrypoint.py`, `test_application_architecture.py`,
-    `test_default_price_statistics.py`, `test_default_search_orchestrator.py`,
-    `test_search_orchestrator_contracts.py`, y primeras versiones de
-    `sale_terms.py`, `candidate_classification.py`,
-    `rule_based_candidate_eligibility_policy.py`, `lot_opportunity_scanner.py`,
-    `default_lot_opportunity_scanner.py`, `test_candidate_classification.py`,
-    `test_default_lot_opportunity_scanner.py`. Sin seguimiento:
-    `CORRECTION_PLAN.md`, `src/infrastructure/matching/candidate_identity.py`,
-    `tests/integration/test_candidate_complete_identity.py`,
-    `test_candidate_digital_format.py`, `test_comparable_complete_identity.py`,
-    `test_comparable_format_coherence.py`, `test_lot_unresolved_content.py`.
-  - **Auditoría**: `docs/audit/AUDITORIA_2026-12-03.md`.
-  - **1B-1**: `sale_terms.py`; nuevos `sale_text_lexicon.py` y
-    `tests/unit/test_sale_terms_fragment_kinds.py`.
-  - **0 / 0b**: `.claude/` (settings.json, skills) y `CLAUDE.md`.
-  - **1B-2**: `sale_terms.py`, `sale_text_lexicon.py`,
-    `candidate_classification.py`, `lot_opportunity.py`,
-    `rule_based_candidate_eligibility_policy.py`,
-    `default_lot_opportunity_analyzer.py`, `lot_opportunity_scanner.py`,
-    `default_lot_opportunity_scanner.py`; tests `test_lot_unresolved_content.py`,
-    `test_sale_terms_pipeline.py`, `test_search_orchestrator_pipeline.py`,
-    `test_candidate_classification.py`, `test_default_lot_opportunity_scanner.py`,
-    `test_sale_terms_fragment_kinds.py`; nuevos `test_lot_unknown_extras.py` y
-    `test_sale_noise_lexicon_audit.py`.
-  - **1B-3**: `terminal_report.py`, `json_report.py`; nuevos
-    `tests/unit/test_cli_report_unknown_extras.py` y este documento.
-  - **1B-3b**: `json_report.py`; nuevo
-    `tests/unit/test_json_report_invisible_escape.py`.
-  - **H2**: `CLAUDE.md`, `.claude/skills/wallapop/SKILL.md` y este documento.
-- **Stash** `stash@{0}` ("backup before splitting accumulated local changes",
-  2026-10-10): base `26bfdbb`. Sus cambios + sus ficheros sin seguimiento
-  (`^3`) equivalen al contenido de `b4cb6c5` (blobs comprobados), más dos
-  ficheros que no están en HEAD: `CORRECTION_PLAN.md` y un fichero basura
-  `covery)… add unknown-candidate recorder and AI classifier…`. No contiene
-  nada del trabajo actual. No se toca.
+Verificado con `git` el 2026-12-04, tras 1C.
+- Rama `feat/multiplatform-support`, subida a `origin/feat/multiplatform-support`.
+  `main` sin tocar (`f76897a`, igual que `origin/main`).
+- **Todo el trabajo está commiteado y subido.** Commits del sub-bloque 1C sobre
+  `b4cb6c5`, cada uno verificado en su propio worktree (suite completa, mypy 0,
+  ruff 7 `UP017`):
+  | Commit | Mensaje | Suite |
+  |---|---|---|
+  | `83644a0` | test(env): run CLI entrypoint tests with the installed environment | 2 588 |
+  | `73785de` | fix(stats): support percentiles with a single observation | 2 589 |
+  | `266efc6` | feat(lots): typed listing fragments, complete identity and capped extras | 3 182 |
+  | `0738315` | feat(report): show unknown lot content and escape invisible JSON text | 3 201 |
+  | `a130e38` | test: guard sources against literal invisible characters | 3 204 |
+  | `174a332` | chore(tooling): add Claude Code project setup and ignore local files | 3 204 |
+  | `feed375` | chore: remove stray timated_price file | 3 204 |
+  | `c950084` | docs: add correction plan, audit and project state | 3 204 |
+  | (este) | docs: update project state after 1C | 3 204 |
+  - `266efc6` junta identidad (C2.1-C3.2) y lotes (C4.1, 1B-1, 1B-2): el
+    registro de enrutado del orquestador usa `unresolved_items` de
+    `candidate_classification.py`, así que por separado no quedan en verde.
+- **Stash eliminado** tras el push. Era `54eeb9386f05a6f79a725348c5e4f8c7a4598173`
+  (base `26bfdbb`, equivalente al contenido de `b4cb6c5` más
+  `CORRECTION_PLAN.md` y el fichero basura `covery)…`). Exportado y comprobado en
+  `C:\Users\Vlad5\wall-backups\pre-1C\stash\` (`stash.patch`, los 31 ficheros de
+  `^3`, `STASH_COMMIT`, `PARENTS`, `SHA256SUMS`). Recuperable además con
+  `git fsck` mientras el objeto no se purgue.
 - **Copias de seguridad** fuera del repo, en `C:\Users\Vlad5\wall-backups\`.
   Cada una tiene `<nombre>.patch` (`git diff HEAD --binary`), `untracked/`
   (ficheros sin seguimiento), `tree_raw/` (copia del árbol de trabajo) y
-  `SHA256SUMS` (comprobado hoy: OK en las cuatro). Restauración verificada al
-  crearlas.
+  `SHA256SUMS`. Restauración verificada al crearlas.
   - `pre-1B1` (287 ficheros, además `modified_raw/`): estado tras la auditoría y
     1A, antes de tocar código.
   - `pre-1B2` (415): tras 1B-1, 0 y 0b.
   - `pre-1B3` (419): tras 1B-2.
   - `pre-1B3b` (423): tras 1B-3.
+  - `pre-1C` (427, más `HEAD`, `status.txt` y `stash/`): todo el trabajo sin
+    commitear justo antes de 1C.
 
 ## 4. Historial
 Números de suite: `pytest -m "not live"` (4 deseleccionados `live`).
@@ -150,6 +131,13 @@ byte a byte. Suite: 0 fallos / 3 201. mypy 0 (105 ficheros), ruff 7.
 
 **H2**, traspaso de sesión: este documento completo, `CLAUDE.md` (leerlo al
 empezar) y SKILL.md (actualizarlo al terminar). Solo documentación.
+
+**1C**, commits y push. Copia `pre-1C` y stash exportado. Correcciones previas:
+limitaciones actuales en este documento, `.gitignore` con `.superpowers/` y
+`.claude/settings.local.json`, `timated_price` borrado y test guardián de
+caracteres invisibles en `src/` y `tests/`. 9 commits temáticos, cada uno en
+verde en su worktree; push a `origin/feat/multiplatform-support` y stash
+eliminado. Suite final: 0 fallos / 3 204. mypy 0, ruff 7.
 
 ## 5. Decisiones de producto
 - **Tipos de fragmento** (`SaleFragmentKind`): `KNOWN_ITEM`, `NOISE`,
@@ -217,7 +205,7 @@ empezar) y SKILL.md (actualizarlo al terminar). Solo documentación.
   worktrees: `PYTHONPATH=<worktree>\src` y verificar el origen del import.
 - `core.autocrlf=true` y el repo mezcla LF y CRLF: worktrees con
   `git -c core.autocrlf=false worktree add`; compara contenido ignorando CR. No
-  hay `.gitattributes`.
+  hay `.gitattributes` (se añade en 1D).
 - Comandos git de solo lectura con `GIT_OPTIONAL_LOCKS=0`.
 - `mypy src` (strict): 0. `ruff check src tests`: baseline de 7 `UP017` en
   `test_default_outlier_removal.py:64`,
@@ -226,7 +214,7 @@ empezar) y SKILL.md (actualizarlo al terminar). Solo documentación.
 - Commits solo si se piden, con `git commit -F <fichero>` y comillas rectas.
   Las comillas tipográficas ya generaron basura (`timated_price`, `covery)…`).
 - Telemetría de superpowers desactivada (`SUPERPOWERS_DISABLE_TELEMETRY=1`).
-- No crear `.superpowers/` (hoy no existe).
+- No crear `.superpowers/` (hoy no existe; está en `.gitignore`).
 - Las herramientas Edit/Write pueden convertir `\uXXXX` en caracteres invisibles
   literales: en scripts, construir la barra con `chr(92)` y escanear el fuente.
 
@@ -256,26 +244,27 @@ Ninguno de estos puntos produce un BUY falso salvo que se indique.
   resultados parciales; B13 compatibilidad técnica (estadística con una
   observación, fechas con zona, `overwrite=false` concurrente); B14 ejemplos,
   distribución y documentación. Origen: `CORRECTION_PLAN.md`, auditoría.
-- Basura y código muerto (auditoría): `timated_price` en la raíz, versionado
-  desde `c7a5d6d` (salida de `grep` con colores); el fichero `covery)…` (solo en
-  el stash); `src/infrastructure/marketplaces/wallapop/client.py` (cliente httpx
-  legado, 403); paquetes vacíos `src/shared/`, `src/domain/value_objects/`,
+- Código muerto (auditoría; `timated_price` se borró en 1C y el fichero
+  `covery)…` se fue con el stash):
+  `src/infrastructure/marketplaces/wallapop/client.py` (cliente httpx legado, 403); paquetes vacíos `src/shared/`, `src/domain/value_objects/`,
   `src/infrastructure/repositories/`, `src/infrastructure/detectors/resources/`.
-- Falta `.gitattributes` (LF/CRLF mezclados) y `.superpowers/` no está en
-  `.gitignore`. Origen: sub-bloque 0 / entorno.
+- Falta `.gitattributes` (LF/CRLF mezclados): sub-bloque 1D. Origen: entorno.
+  (`.superpowers/` ya está en `.gitignore` desde 1C.)
 
 ## 9. Plan de bloques
-1C limpieza y commits → 2 costes reales → 3 extractor tolerante y lote
+1C limpieza y commits (hecho) → 1D finales de línea → 2 costes reales → 3 extractor tolerante y lote
 incompleto → 4 analizar URL → 5 búsqueda de lotes → 6 velocidad → 7 precio
 realista → 8 desconocidos / IA.
 
-**Siguiente: 1C.**
+**Siguiente: 1D** (`.gitattributes` y unificar los finales de línea LF/CRLF).
+Después, el bloque 2 (costes reales: envío y comisión de Wallapop).
 
 ## 10. Correcciones al documento de contexto antiguo
 - **El clasificador con IA nunca existió.** Sin rastro de `anthropic`, LLM ni
   clasificador con IA en commits, reflog, stash ni blobs inalcanzables (1A). Su
   único rastro es el fichero basura `covery)… add unknown-candidate recorder and
-  AI classifier…` del stash: un `git commit -m` con comillas tipográficas que la
+  AI classifier…` del stash (eliminado en 1C; exportado en
+  `wall-backups\pre-1C\stash\`): un `git commit -m` con comillas tipográficas que la
   shell convirtió en redirección a fichero. El clasificador real es por reglas y
   está conectado.
 - **No hay "P5"** ni "radar": el repo usa el plan B01–B14 de `CORRECTION_PLAN.md`
