@@ -101,4 +101,7 @@ class DefaultPriceStatistics(IPriceStatistics):
         Returns:
             Percentile value
         """
+        if len(data) == 1:
+            # Python 3.11/3.12 quantiles requires at least two observations.
+            return data[0]
         return statistics.quantiles(data, n=100)[int(percentile) - 1]

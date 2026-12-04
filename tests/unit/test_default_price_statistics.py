@@ -109,23 +109,30 @@ class TestEmptyDataset:
 class TestSinglePrice:
     """Test statistics with single observation."""
 
+    @pytest.mark.parametrize("price", [0.0, 15.37])
     def test_single_observation(
         self,
         statistics_calculator: DefaultPriceStatistics,
         sample_game: DetectedGame,
+        price: float,
     ) -> None:
         """Should calculate statistics for single price."""
-        dataset = create_dataset([15.0], sample_game)
+        dataset = create_dataset([price], sample_game)
 
         result = statistics_calculator.calculate(dataset)
 
         assert result.count == 1
-        assert result.min_price == 15.0
-        assert result.max_price == 15.0
-        assert result.mean_price == 15.0
-        assert result.median_price == 15.0
-        assert result.standard_deviation == 0.0
-        assert result.variance == 0.0
+        assert result.currency == "EUR"
+        for value in (
+            result.min_price, result.max_price, result.mean_price, result.median_price,
+            result.q1, result.q3, result.percentile_10, result.percentile_25,
+            result.percentile_75, result.percentile_90,
+        ):
+            assert isinstance(value, Decimal)
+            assert value == Decimal(str(price))
+        for value in (result.standard_deviation, result.variance, result.iqr):
+            assert isinstance(value, Decimal)
+            assert value == Decimal("0")
 
     def test_single_price_percentiles(
         self,
@@ -166,6 +173,12 @@ class TestTwoPrices:
         assert result.median_price == 15.0
         assert result.standard_deviation > 0.0
         assert result.variance > 0.0
+        # Preserve the existing exclusive interpolation for multiple observations.
+        assert result.q1 == result.percentile_25 == Decimal("7.5")
+        assert result.q3 == result.percentile_75 == Decimal("22.5")
+        assert result.percentile_10 == Decimal("3")
+        assert result.percentile_90 == Decimal("27")
+        assert result.iqr == Decimal("15")
 
     def test_two_equal_prices(
         self,
