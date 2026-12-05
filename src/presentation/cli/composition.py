@@ -28,6 +28,7 @@ from application.use_cases.default_search_plan_generator import (
     DefaultSearchPlanGenerator,
 )
 from domain.entities.resale_economics import (
+    AcquisitionCostModel,
     ResaleAbsoluteCosts,
     ResaleEconomicPolicy,
 )
@@ -135,9 +136,16 @@ def build_operational_runtime(
             quick_sale_discount_per_item=currency.quick_sale_discount_per_item,
             fixed_selling_cost_per_item=currency.fixed_selling_cost_per_item,
             acquisition_overhead=currency.acquisition_overhead,
+            acquisition_shipping_cost=currency.acquisition_shipping_cost,
         )
         for currency in config.economics.currencies
     }
+    # No [economics.acquisition] section: no Protection; per-currency shipping only.
+    acquisition = (
+        AcquisitionCostModel()
+        if config.economics.acquisition is None
+        else config.economics.acquisition.cost_model()
+    )
     individual_min_net_profit_by_currency = {
         currency.currency: currency.individual_min_net_profit
         for currency in config.economics.currencies
@@ -150,6 +158,7 @@ def build_operational_runtime(
         absolute_costs_by_currency=absolute_costs_by_currency,
         selling_fee_rate=config.economics.selling_fee_rate,
         safety_buffer_rate=config.economics.safety_buffer_rate,
+        acquisition=acquisition,
     )
     arbitrage_detector = DefaultArbitrageOpportunityDetector(
         economic_policy=economic_policy,
@@ -162,6 +171,8 @@ def build_operational_runtime(
     lot_analyzer = DefaultLotOpportunityAnalyzer(
         economic_policy=economic_policy,
         min_net_profit_by_currency=lot_min_net_profit_by_currency,
+        min_net_profit_margin_percent=config.economics.lot_min_net_profit_margin_percent,
+        min_aggregate_confidence_score=config.economics.lot_min_aggregate_confidence_score,
     )
     opportunity_ranker = DefaultOpportunityRanker()
 

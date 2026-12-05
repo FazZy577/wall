@@ -570,10 +570,15 @@ def test_economic_fields_have_no_neutral_defaults() -> None:
             "currencies",
         )
     )
-    assert all(
-        CurrencyEconomicsConfig.model_fields[name].is_required()
-        for name in CurrencyEconomicsConfig.model_fields
-    )
+    # 2B: acquisition_shipping_cost is the only optional currency field. Its
+    # default is 0 so pre-2B TOMLs load unchanged; every original field stays required.
+    optional = {
+        name
+        for name, field in CurrencyEconomicsConfig.model_fields.items()
+        if not field.is_required()
+    }
+    assert optional == {"acquisition_shipping_cost"}
+    assert CurrencyEconomicsConfig.model_fields["acquisition_shipping_cost"].default == Decimal("0")
 
 
 def test_output_defaults_and_path_conversion_do_not_touch_filesystem(

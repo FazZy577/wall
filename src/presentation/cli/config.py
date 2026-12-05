@@ -2,7 +2,7 @@
 
 import math
 from collections.abc import Sequence
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_DOWN, Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Literal, Self
 
@@ -10,6 +10,13 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validat
 
 from application.interfaces.search_plan_generator import SearchPlanGenerationStrategy
 from domain.entities.detected_game import Platform
+from domain.entities.resale_economics import AcquisitionCostModel, AcquisitionMode
+from domain.value_objects.buyer_protection import (
+    ROUNDING_MODES,
+    WALLAPOP_BUYER_PROTECTION_2026_12,
+    BuyerProtectionFeeTable,
+    ProtectionTier,
+)
 
 
 class _StrictFrozenConfigModel(BaseModel):
@@ -221,6 +228,9 @@ class CurrencyEconomicsConfig(_StrictFrozenConfigModel):
     acquisition_overhead: Decimal
     individual_min_net_profit: Decimal
     lot_min_net_profit: Decimal
+    # Lot shipping paid on a purchase; same per-currency pattern as the overhead.
+    # Only charged when [economics.acquisition] mode is "shipping" (or absent).
+    acquisition_shipping_cost: Decimal = Decimal("0")
 
     @field_validator("currency")
     @classmethod
@@ -242,6 +252,7 @@ class CurrencyEconomicsConfig(_StrictFrozenConfigModel):
         "acquisition_overhead",
         "individual_min_net_profit",
         "lot_min_net_profit",
+        "acquisition_shipping_cost",
         mode="before",
     )
     @classmethod
@@ -254,6 +265,7 @@ class CurrencyEconomicsConfig(_StrictFrozenConfigModel):
         "acquisition_overhead",
         "individual_min_net_profit",
         "lot_min_net_profit",
+        "acquisition_shipping_cost",
     )
     @classmethod
     def _require_non_negative_amount(
@@ -266,6 +278,77 @@ class CurrencyEconomicsConfig(_StrictFrozenConfigModel):
         return value
 
 
+class ProtectionTierConfig(_StrictFrozenConfigModel):
+    """One buyer Protection tier; the domain table validates the combination."""
+
+    upper_bound: Decimal
+    fixed_fee: Decimal | None = None
+    base_fee: Decimal | None = None
+    rate: Decimal | None = None
+
+    @field_validator("upper_bound", "fixed_fee", "base_fee", "rate", mode="before")
+    @classmethod
+    def _parse_decimal(cls, value: object, info: ValidationInfo) -> Decimal:
+        return _parse_decimal_string(value, info.field_name)
+
+
+class AcquisitionConfig(_StrictFrozenConfigModel):
+    """How lots are bought. Shipping costs live per currency; Protection is EUR only."""
+
+    mode: Literal["shipping", "in_person"]
+    protection_rounding: str | None = None
+    protection_tiers: tuple[ProtectionTierConfig, ...] | None = None
+
+    @field_validator("protection_tiers", mode="before")
+    @classmethod
+    def _snapshot_tiers(cls, value: object) -> tuple[Any, ...]:
+        if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
+            raise ValueError("protection_tiers must be a sequence of tables")
+        return tuple(value)
+
+    @model_validator(mode="after")
+    def _validate_protection(self) -> Self:
+        if self.protection_rounding is not None and self.protection_tiers is None:
+            raise ValueError("protection_rounding requires protection_tiers")
+        if self.mode == "in_person" and self.protection_tiers is not None:
+            raise ValueError("mode in_person has no buyer Protection: remove protection_tiers")
+        if self.protection_rounding is not None and (
+            self.protection_rounding not in ROUNDING_MODES
+        ):
+            raise ValueError(
+                "protection_rounding must be a decimal rounding mode such as ROUND_DOWN"
+            )
+        self.protection_table()
+        return self
+
+    def protection_table(self) -> BuyerProtectionFeeTable | None:
+        """The configured table, or the calibrated one when shipping has no tiers."""
+        if self.mode == "in_person":
+            return None
+        if self.protection_tiers is None:
+            return WALLAPOP_BUYER_PROTECTION_2026_12
+        try:
+            return BuyerProtectionFeeTable(
+                tiers=tuple(
+                    ProtectionTier(
+                        upper_bound=tier.upper_bound,
+                        fixed_fee=tier.fixed_fee,
+                        base_fee=tier.base_fee,
+                        rate=tier.rate,
+                    )
+                    for tier in self.protection_tiers
+                ),
+                rounding=self.protection_rounding or ROUND_DOWN,
+            )
+        except ValueError as error:
+            raise ValueError(f"protection_tiers: {error}") from error
+
+    def cost_model(self) -> AcquisitionCostModel:
+        return AcquisitionCostModel(
+            mode=AcquisitionMode(self.mode), protection=self.protection_table()
+        )
+
+
 class EconomicsConfig(_StrictFrozenConfigModel):
     """Global rates and per-currency operational economic configuration."""
 
@@ -274,16 +357,40 @@ class EconomicsConfig(_StrictFrozenConfigModel):
     individual_min_net_profit_margin_percent: Decimal
     individual_min_confidence_score: float
     currencies: tuple[CurrencyEconomicsConfig, ...]
+    # Lot thresholds (2B). Defaults are the former analyzer constants; the
+    # unknown-content MAYBE cap is deliberately NOT configurable.
+    lot_min_net_profit_margin_percent: Decimal = Decimal("25.0")
+    lot_min_aggregate_confidence_score: float = 0.50
+    # Absent: no buyer Protection (old behaviour); per-currency shipping still applies.
+    acquisition: AcquisitionConfig | None = None
 
     @field_validator(
         "selling_fee_rate",
         "safety_buffer_rate",
         "individual_min_net_profit_margin_percent",
+        "lot_min_net_profit_margin_percent",
         mode="before",
     )
     @classmethod
     def _parse_decimal(cls, value: object, info: ValidationInfo) -> Decimal:
         return _parse_decimal_string(value, info.field_name)
+
+    @field_validator("lot_min_net_profit_margin_percent")
+    @classmethod
+    def _validate_lot_margin_percent(cls, value: Decimal) -> Decimal:
+        if value < 0:
+            raise ValueError("lot_min_net_profit_margin_percent must be non-negative")
+        return value
+
+    @field_validator("lot_min_aggregate_confidence_score", mode="before")
+    @classmethod
+    def _validate_lot_confidence(cls, value: object) -> float:
+        return _validate_real_number(
+            value,
+            "lot_min_aggregate_confidence_score",
+            minimum=0.0,
+            maximum=1.0,
+        )
 
     @field_validator("selling_fee_rate", "safety_buffer_rate")
     @classmethod
@@ -336,6 +443,18 @@ class EconomicsConfig(_StrictFrozenConfigModel):
         if self.selling_fee_rate + self.safety_buffer_rate >= Decimal("1"):
             raise ValueError(
                 "selling_fee_rate + safety_buffer_rate must be less than 1"
+            )
+        return self
+
+    @model_validator(mode="after")
+    def _require_explicit_mode_for_shipping(self) -> Self:
+        # Without the section, shipping would be charged with no buyer Protection.
+        if self.acquisition is None and any(
+            currency.acquisition_shipping_cost > 0 for currency in self.currencies
+        ):
+            raise ValueError(
+                "acquisition_shipping_cost requires an economics.acquisition section "
+                'with mode = "shipping" or "in_person"'
             )
         return self
 

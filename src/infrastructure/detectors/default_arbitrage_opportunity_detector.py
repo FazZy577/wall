@@ -21,6 +21,7 @@ from domain.interfaces.arbitrage_opportunity_detector import (
     Recommendation,
 )
 from domain.interfaces.market_price_estimator import MarketPriceEstimate
+from domain.value_objects.buyer_protection import ProtectionUnavailableError
 
 
 class DefaultArbitrageOpportunityDetector(IArbitrageOpportunityDetector):
@@ -114,11 +115,22 @@ class DefaultArbitrageOpportunityDetector(IArbitrageOpportunityDetector):
         listing_price = listing.price
         market_price = market_estimate.estimated_price
 
-        economic_breakdown = self.economic_policy.calculate(
-            reference_item_prices=[market_price],
-            acquisition_price=listing_price,
-            currency=listing.currency,
-        )
+        # Caught here, where the decision is made: the policy only reports the fact,
+        # and a listing without buyer Protection must not abort the whole scan.
+        protection_unavailable = False
+        try:
+            economic_breakdown = self.economic_policy.calculate(
+                reference_item_prices=[market_price],
+                acquisition_price=listing_price,
+                currency=listing.currency,
+            )
+        except ProtectionUnavailableError:
+            protection_unavailable = True
+            economic_breakdown = self.economic_policy.calculate_without_protection(
+                reference_item_prices=[market_price],
+                acquisition_price=listing_price,
+                currency=listing.currency,
+            )
         min_net_profit = self._min_net_profit_for_currency(
             economic_breakdown.currency
         )
@@ -145,6 +157,9 @@ class DefaultArbitrageOpportunityDetector(IArbitrageOpportunityDetector):
 
         if (not terms.resolved or terms.total_units != 1) and recommendation is not Recommendation.SKIP:
             recommendation, reason = Recommendation.SKIP, ReasonCode.UNRESOLVED_SALE_TERMS
+            opportunity_score = 0.0
+        if protection_unavailable:
+            recommendation, reason = Recommendation.SKIP, ReasonCode.PROTECTION_UNAVAILABLE
             opportunity_score = 0.0
 
         # Build result

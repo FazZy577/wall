@@ -24,12 +24,13 @@ from domain.entities.resale_economics import ResaleEconomicPolicy
 from domain.entities.sale_terms import PriceBasis, assess_sale_terms
 from domain.interfaces.arbitrage_opportunity_detector import Recommendation
 from domain.interfaces.lot_opportunity_analyzer import ILotOpportunityAnalyzer
+from domain.value_objects.buyer_protection import ProtectionUnavailableError
 
 logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
-# Decision thresholds (private constants)
+# Default decision thresholds (configurable since 2B; the MAYBE cap is not)
 # ---------------------------------------------------------------------------
 
 _MIN_LOT_MARGIN_PERCENTAGE = Decimal("25.0")
@@ -69,6 +70,8 @@ class DefaultLotOpportunityAnalyzer(ILotOpportunityAnalyzer):
         self,
         economic_policy: ResaleEconomicPolicy,
         min_net_profit_by_currency: Mapping[str, Decimal] | None = None,
+        min_net_profit_margin_percent: Decimal | None = None,
+        min_aggregate_confidence_score: float | None = None,
     ) -> None:
         configured_thresholds = (
             self.DEFAULT_MIN_NET_PROFIT_BY_CURRENCY
@@ -83,10 +86,28 @@ class DefaultLotOpportunityAnalyzer(ILotOpportunityAnalyzer):
             )
             validated_thresholds[currency] = threshold
 
+        margin = (
+            _MIN_LOT_MARGIN_PERCENTAGE
+            if min_net_profit_margin_percent is None
+            else min_net_profit_margin_percent
+        )
+        require_decimal("min_net_profit_margin_percent", margin, non_negative=True)
+        confidence = (
+            _MIN_AGGREGATE_CONFIDENCE
+            if min_aggregate_confidence_score is None
+            else min_aggregate_confidence_score
+        )
+        if isinstance(confidence, bool) or not isinstance(confidence, (int, float)):
+            raise TypeError("min_aggregate_confidence_score must be a real number")
+        if not 0.0 <= confidence <= 1.0:
+            raise ValueError("min_aggregate_confidence_score must be between 0 and 1")
+
         self.economic_policy = economic_policy
         self.min_net_profit_by_currency: Mapping[str, Decimal] = MappingProxyType(
             validated_thresholds
         )
+        self.min_net_profit_margin_percent = margin
+        self.min_aggregate_confidence_score = float(confidence)
 
     def analyze(
         self,
@@ -119,16 +140,27 @@ class DefaultLotOpportunityAnalyzer(ILotOpportunityAnalyzer):
         if listing.price > 0 and terms.price_basis is not PriceBasis.TOTAL:
             raise ValueError("Unresolved total purchase price; valuation is not safe")
 
-        # Compute aggregate metrics
-        economic_breakdown = self.economic_policy.calculate(
-            reference_item_prices=[
-                valuation.estimated_market_value
-                for valuation in game_valuations
-                for _ in range(valuation.quantity)
-            ],
-            acquisition_price=listing.price,
-            currency=listing.currency,
-        )
+        # Compute aggregate metrics. ProtectionUnavailableError is caught here, where
+        # the decision is made: the policy reports it, the scan must go on.
+        reference_item_prices = [
+            valuation.estimated_market_value
+            for valuation in game_valuations
+            for _ in range(valuation.quantity)
+        ]
+        protection_unavailable = False
+        try:
+            economic_breakdown = self.economic_policy.calculate(
+                reference_item_prices=reference_item_prices,
+                acquisition_price=listing.price,
+                currency=listing.currency,
+            )
+        except ProtectionUnavailableError:
+            protection_unavailable = True
+            economic_breakdown = self.economic_policy.calculate_without_protection(
+                reference_item_prices=reference_item_prices,
+                acquisition_price=listing.price,
+                currency=listing.currency,
+            )
         net_profit = economic_breakdown.net_profit
         net_profit_margin = economic_breakdown.net_profit_margin_percentage
         aggregate_confidence = self._compute_aggregate_confidence(game_valuations)
@@ -179,6 +211,11 @@ class DefaultLotOpportunityAnalyzer(ILotOpportunityAnalyzer):
 
         if unresolved and reason is LotReasonCode.UNRESOLVED_SALE_TERMS:
             opportunity_score = 0.0
+        if protection_unavailable:
+            # Cannot be bought with shipping: SKIP whatever the economics said.
+            recommendation, reason = Recommendation.SKIP, LotReasonCode.PROTECTION_UNAVAILABLE
+            buy_blocked = False
+            opportunity_score = 0.0
         carries_extras = extras_only and not unresolved
         return LotOpportunity.from_valuations(
             listing=listing,
@@ -213,8 +250,8 @@ class DefaultLotOpportunityAnalyzer(ILotOpportunityAnalyzer):
     # Decision rules
     # ------------------------------------------------------------------
 
-    @staticmethod
     def _determine_recommendation_and_reason(
+        self,
         listing: CandidateListing,
         total_detected_games: int,
         valued_count: int,
@@ -249,7 +286,7 @@ class DefaultLotOpportunityAnalyzer(ILotOpportunityAnalyzer):
             return Recommendation.SKIP, LotReasonCode.INCOMPLETE_VALUATION
 
         # Rule 5: Low aggregate confidence
-        if aggregate_confidence < _MIN_AGGREGATE_CONFIDENCE:
+        if aggregate_confidence < self.min_aggregate_confidence_score:
             return Recommendation.SKIP, LotReasonCode.LOW_AGGREGATE_CONFIDENCE
 
         # Rule 6: Overpriced lot
@@ -263,8 +300,8 @@ class DefaultLotOpportunityAnalyzer(ILotOpportunityAnalyzer):
         # Rule 8: Clear BUY opportunity
         if (
             net_profit >= min_net_profit
-            and net_profit_margin >= _MIN_LOT_MARGIN_PERCENTAGE
-            and aggregate_confidence >= _MIN_AGGREGATE_CONFIDENCE
+            and net_profit_margin >= self.min_net_profit_margin_percent
+            and aggregate_confidence >= self.min_aggregate_confidence_score
         ):
             return Recommendation.BUY, LotReasonCode.UNDERVALUED_LOT
 

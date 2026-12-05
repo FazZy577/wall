@@ -27,18 +27,35 @@ canonical_name = "Red Dead Redemption 2"
 platform = "PS4"
 
 [economics]
-selling_fee_rate = "0.10"
+# Wallapop charges the seller nothing (with or without shipping).
+selling_fee_rate = "0.00"
 safety_buffer_rate = "0.05"
 individual_min_net_profit_margin_percent = "25.0"
 individual_min_confidence_score = 0.50
+# Lot decision thresholds (defaults shown). The MAYBE cap for unknown lot
+# content is fixed in code and cannot be configured.
+lot_min_net_profit_margin_percent = "25.0"
+lot_min_aggregate_confidence_score = 0.50
 
 [[economics.currencies]]
 currency = "EUR"
 quick_sale_discount_per_item = "1.50"
-fixed_selling_cost_per_item = "0.75"
-acquisition_overhead = "2.00"
+# Envelope per game sold (user's figure), applied to every game for prudence.
+fixed_selling_cost_per_item = "0.50"
+acquisition_overhead = "0.00"
+# Lot shipping paid when buying with shipping (user's flat figure, not by weight).
+acquisition_shipping_cost = "2.75"
 individual_min_net_profit = "10.00"
 lot_min_net_profit = "15.00"
+
+# Buying side. "shipping": price + buyer Protection (EUR only, Wallapop Spain's
+# tariff) + each currency's acquisition_shipping_cost. "in_person": neither.
+# Without protection_tiers the Protection calibrated on 2026-12-04 with readings
+# from the app is used (WALLAPOP_BUYER_PROTECTION_2026_12). To override it, add
+# protection_rounding = "ROUND_DOWN" and [[economics.acquisition.protection_tiers]]
+# tables with upper_bound and fixed_fee, or base_fee and rate (all as strings).
+[economics.acquisition]
+mode = "shipping"
 
 [output]
 terminal = true

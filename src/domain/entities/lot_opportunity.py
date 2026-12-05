@@ -33,6 +33,8 @@ class LotReasonCode(StrEnum):
     INVALID_LOT_PRICE = "invalid_lot_price"
     UNRESOLVED_SALE_TERMS = "unresolved_sale_terms"
     UNKNOWN_CONTENT_CAPPED = "unknown_content_capped"
+    # Above the last buyer Protection tier: the lot cannot be bought with shipping.
+    PROTECTION_UNAVAILABLE = "protection_unavailable"
 
 
 # Safety invariant, fixed in code and never configurable: a lot whose listing

@@ -4,10 +4,12 @@ import inspect
 from dataclasses import fields, replace
 from datetime import UTC, datetime
 from decimal import Decimal
+from typing import Final
 from unittest.mock import AsyncMock, Mock
 
 import pytest
 
+import domain.entities.lot_opportunity as lot_opportunity_module
 from application.interfaces.detected_candidate import DetectedCandidate
 from application.use_cases.default_lot_opportunity_scanner import DefaultLotOpportunityScanner
 from domain.entities.candidate_classification import (
@@ -320,9 +322,15 @@ def test_analyzer_reads_extras_from_the_listing_itself(detector):
 
 
 def test_cap_is_fixed_in_code_and_not_configurable():
+    # The cap is a Final domain constant; no constructor option can reach it.
     assert UNKNOWN_CONTENT_RECOMMENDATION_CAP is Recommendation.MAYBE
+    assert inspect.get_annotations(lot_opportunity_module)[
+        "UNKNOWN_CONTENT_RECOMMENDATION_CAP"
+    ] is Final
     parameters = set(inspect.signature(DefaultLotOpportunityAnalyzer).parameters)
-    assert parameters == {"economic_policy", "min_net_profit_by_currency"}
+    assert not {
+        name for name in parameters if "cap" in name or "unknown" in name or "extra" in name
+    }
     config_fields = (
         {field.name for field in fields(EconomicsConfig)}
         if hasattr(EconomicsConfig, "__dataclass_fields__")

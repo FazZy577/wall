@@ -39,6 +39,8 @@ class ReasonCode(StrEnum):
     LOW_EXPECTED_PROFIT = "low_expected_profit"
     INVALID_LISTING_PRICE = "invalid_listing_price"
     UNRESOLVED_SALE_TERMS = "unresolved_sale_terms"
+    # Above the last buyer Protection tier: it cannot be bought with shipping.
+    PROTECTION_UNAVAILABLE = "protection_unavailable"
 
 
 @dataclass
