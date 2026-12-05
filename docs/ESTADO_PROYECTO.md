@@ -1,6 +1,6 @@
 # Estado del proyecto wallapop-arbitrage
 
-Última actualización: 2026-12-04, tras el sub-bloque 1D (finales de línea).
+Última actualización: 2026-12-05, tras commitear y subir el bloque 2 (2A, 2B y 2C).
 Este documento es la fuente de verdad del estado actual. Se lee al empezar
 cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 
@@ -15,16 +15,24 @@ cada sesión y se actualiza al terminar cada sub-bloque aprobado.
   código de IA en el repo (ver sección 10).
 - Ningún lote con contenido pendiente o desconocido puede salir BUY: el tope
   MAYBE es fijo en código y no configurable.
-- El envío y la comisión real de Wallapop **aún NO se modelan**: llegan en el
-  bloque 2 (costes reales).
+- Costes reales (2B, en los TOML de ejemplo): el vendedor no paga comisión
+  (`selling_fee_rate = "0.00"`); vender cuesta el sobre, 0,50 € por juego;
+  comprar con envío cuesta precio + Protección Wallapop (solo EUR) + 2,75 € de
+  envío del lote. Sin `[economics.acquisition]` el cálculo es el de antes.
+  Desde 2C la terminal y el JSON muestran los supuestos de coste, avisan si la
+  configuración es neutra y desglosan compra y venta en cada oportunidad.
 
 ### Limitaciones actuales
 - Precio de mercado = mediana de los precios **PEDIDOS** en anuncios
   comparables (`DefaultMarketPriceEstimator`), no de precios de venta: es
   optimista.
-- Comisión plana configurable (`selling_fee_rate`, 0.10 en
-  `config.example.toml`), no la tarifa real.
-- Envíos no modelados (ni coste ni quién lo paga).
+- La Protección es una tabla calibrada con 5 lecturas (2026-12-04); Wallapop
+  puede cambiarla sin avisar (configurable en `[economics.acquisition]`).
+- El envío del lote es una cifra fija por moneda (2,75 € en EUR), no por peso.
+- No se modelan el tiempo del usuario ni la fiscalidad.
+- La terminal redondea el dinero a 2 decimales con el helper de siempre
+  (`f"{x:.2f}"`, mitad al par): 2,775 se ve 2,78 y 51,225 se ve 51,22. Los
+  valores internos y el JSON conservan todos los decimales.
 - No hay búsqueda dirigida de lotes: los lotes solo entran si aparecen en una
   búsqueda de título o de categoría.
 - Búsquedas en serie, sin caché de comparables compartida entre lotes e
@@ -48,7 +56,7 @@ cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 - Sin commit ni push salvo petición explícita.
 
 ## 3. Estado git
-Verificado con `git` el 2026-12-04, tras 1D.
+Verificado con `git` el 2026-12-05, tras el commit del bloque 2.
 - Rama `feat/multiplatform-support`, subida a `origin/feat/multiplatform-support`.
   `main` sin tocar (`f76897a`, igual que `origin/main`).
 - **Todo el trabajo está commiteado y subido.** Commits del sub-bloque 1C sobre
@@ -72,7 +80,17 @@ Verificado con `git` el 2026-12-04, tras 1D.
   | Commit | Mensaje | Suite |
   |---|---|---|
   | `bb04564` | chore: normalize line endings with .gitattributes | 3 204 (árbol principal, clon limpio y worktree normal) |
-  | (este) | docs: record line ending normalization | 3 204 |
+  | `20163ff` | docs: record line ending normalization | 3 204 |
+- Commits del bloque 2, cada uno verificado en su propio worktree normal
+  (suite completa, mypy 0, ruff 7 `UP017`):
+  | Commit | Mensaje | Suite |
+  |---|---|---|
+  | `188de29` | feat(domain): Wallapop buyer protection fee table calibrated from app readings | 3 282 |
+  | `282311b` | feat(economics): real Wallapop acquisition and selling costs, configurable lot thresholds | 3 361 |
+  | `ce6f60e` | feat(report): cost assumptions header and per-opportunity cost breakdown | 3 384 |
+  | (este) | docs: update project state after block 2 | 3 384 |
+  - Ningún fichero lo tocaron dos sub-bloques del bloque 2: cada uno va entero
+    en el commit de su tema. Copias `pre-2A`, `pre-2B`, `pre-2C` y `pre-2commit`.
 - **Stash eliminado** tras el push. Era `54eeb9386f05a6f79a725348c5e4f8c7a4598173`
   (base `26bfdbb`, equivalente al contenido de `b4cb6c5` más
   `CORRECTION_PLAN.md` y el fichero basura `covery)…`). Exportado y comprobado en
@@ -92,6 +110,10 @@ Verificado con `git` el 2026-12-04, tras 1D.
     commitear justo antes de 1C.
   - `pre-1D` (341): árbol limpio en `2bd7d9c`, con los bytes del disco previos
     a la normalización (CRLF y mixtos incluidos) en `tree_raw/`.
+  - `pre-2A` (344): árbol limpio en `20163ff`, antes de 2A.
+  - `pre-2B` (348): con 2A sin commitear, antes de 2B.
+  - `pre-2C` (352): con 2A y 2B sin commitear, antes de 2C.
+  - `pre-2commit` (360): con 2A, 2B y 2C sin commitear, antes de sus commits.
 
 ## 4. Historial
 Números de suite: `pytest -m "not live"` (4 deseleccionados `live`).
@@ -165,6 +187,58 @@ intactos. Clon limpio y worktree normal, sin trucos: todo `w/lf`, 3 204 verdes.
 `.git-blame-ignore-revs` y `.claude/skills/THIRD_PARTY.md` (origen, commit y
 licencia de cada skill de terceros).
 
+**2A**, tarifa de la Protección Wallapop (commit `188de29`). Objeto de dominio puro
+en `src/domain/value_objects/buyer_protection.py`: `ProtectionTier`,
+`BuyerProtectionFeeTable.fee_for(price)`, `ProtectionUnavailableError` y la
+constante `WALLAPOP_BUYER_PROTECTION_2026_12`. Decimal en todo, inmutable,
+validado al construirse, aritmética en un contexto decimal fijo. NO conectado
+todavía a `resale_economics.py` ni a la configuración (2B). 78 tests nuevos en
+`tests/unit/test_buyer_protection_fee.py` (rojo: 73 fallos con el esqueleto).
+Code-review: 3 nits corregidos (cuanto solo potencia de diez, contexto decimal
+fijo, `_raw_fee` privado). Suite: 0 fallos / 3 282. mypy 0 (106 ficheros),
+ruff 7.
+
+**2B**, costes reales en el cálculo (commit `282311b`). Dominio:
+`AcquisitionCostModel(mode, protection)` y `AcquisitionMode` (SHIPPING /
+IN_PERSON) en `ResaleEconomicPolicy.acquisition`; `acquisition_shipping_cost`
+por moneda en `ResaleAbsoluteCosts` (mismo patrón que `acquisition_overhead`);
+la Protección solo se cobra en EUR (`PROTECTION_CURRENCY`). `EconomicBreakdown`
+gana `protection_fee`, `acquisition_shipping_cost` y `protection_available`
+(aditivos). Coste de compra = precio + Protección + envío + overhead; punto de
+equilibrio, margen y ROI no cambian de fórmula. Por encima de 2 500 € los dos
+analizadores capturan `ProtectionUnavailableError` → SKIP con
+`PROTECTION_UNAVAILABLE`, puntuación 0 y desglose informativo marcado
+`protection_available=False`. Umbrales de lote configurables
+(`lot_min_net_profit_margin_percent` 25,0 y `lot_min_aggregate_confidence_score`
+0,50 por defecto); el tope MAYBE sigue fijo. Configuración:
+`[economics.acquisition]` con `mode`, y opcionalmente `protection_rounding` y
+`[[economics.acquisition.protection_tiers]]` (sin tramos → tabla calibrada).
+Un `acquisition_shipping_cost` distinto de 0 exige la sección (si no, se
+cobraría envío sin Protección). Valores por defecto neutros: un TOML antiguo da
+exactamente los mismos números. Oráculos exactos: lote de 30 € con 20+25+15 €
+→ 15,535 € y BUY (antes 12,925 € y MAYBE). 79 tests nuevos (incluido 1 del
+review) en `test_acquisition_costs.py` y `test_cli_acquisition_config.py`.
+Code-review: 1 importante corregido (envío sin sección), 2 nits aplazados.
+Suite: 0 fallos / 3 361. mypy 0 (106 ficheros), ruff 7.
+
+**2C**, informes con los costes reales (commit `ce6f60e`). Solo presentación.
+`CostAssumptions` (vista de solo lectura de `[economics]`) que `main.py` pasa a
+los dos informes. Terminal: bloque "COST ASSUMPTIONS" al principio (modo, tabla
+de Protección y redondeo, envío y sobrecoste por moneda, comisión, coste fijo,
+rebaja, colchón, umbrales) con "WARNING: neutral acquisition costs..." si no hay
+`[economics.acquisition]` ni envío; en cada oportunidad, líneas "Purchase: ..."
+y "Selling: ..." y, si falta la Protección, "Protection unavailable above 2500.00
+EUR: figures are informative only". JSON: `cost_assumptions` (con
+`neutral_acquisition_costs`) y, en cada oportunidad, `protection_fee`,
+`acquisition_shipping_cost`, `protection_available` y `total_acquisition_cost`;
+`schema_version` sigue en 2. Regresión contra la salida pre-2C guardada:
+solo cambian la cabecera y las dos líneas por oportunidad. Code-review: 1
+importante corregido (el detalle "(N x por juego)" podía contradecir el
+desglose), 1 nit corregido (texto "in person" solo si no hay Protección ni
+envío), 1 nit aplazado.
+Suite: 0 fallos / 3 384 (23 tests nuevos). mypy 0 (107 ficheros), ruff 7.
+
+
 ## 5. Decisiones de producto
 - **Tipos de fragmento** (`SaleFragmentKind`): `KNOWN_ITEM`, `NOISE`,
   `COUNT_CLAIM`, `CONTEXT_REFERENCE`, `UNKNOWN_EXTRA`, `COUNT_CONFLICT`,
@@ -188,6 +262,31 @@ licencia de cada skill de terceros).
 - **Escape del JSON** (1B-3b): `write_json_report` post-procesa la salida de
   `json.dumps` en un único punto (`_escape_invisible`), con `ensure_ascii=False`.
   La terminal sanea aparte con `_one_line` y corta fragmentos a 80 caracteres.
+- **Protección Wallapop** (2A): la paga el COMPRADOR que compra con envío (el
+  vendedor no paga comisión), así que es un coste de ADQUISICIÓN del lote. Tabla
+  calibrada `WALLAPOP_BUYER_PROTECTION_2026_12` con lecturas reales del resumen
+  de pago de la app, hechas por el usuario el **2026-12-04**: 10,00 → 1,69;
+  15,00 → 1,81; 35,00 → 3,31; 60,00 → 5,19; 150,00 → 11,94. Modelo que las
+  reproduce exactamente:
+  - precio ≤ 13,00 → 1,69 fijo (fuentes secundarias; confirmado por la lectura
+    de 10 €);
+  - 13,00 < precio ≤ 657,00 → 0,69 + 0,075 × precio, truncado a céntimos
+    (ROUND_DOWN);
+  - 657,00 < precio ≤ 2500,00 → 50,00 fijo (fuentes secundarias);
+  - precio > 2500,00 → sin Protección (`ProtectionUnavailableError`): no se
+    puede comprar con envío.
+  Discontinuidad conocida y conservada: de 13,01 a 13,33 € la fórmula da menos
+  de 1,69 (13,01 → 1,66); vuelve a 1,69 en 13,34. Wallapop puede cambiar la
+  tarifa sin avisar: desde 2B es configurable en el TOML.
+- **Costes reales** (2B, decididos con el usuario): Wallapop no cobra al
+  vendedor (comisión 0); vender cuesta el sobre, 0,50 €/juego (a todos, por
+  prudencia); comprar con envío = precio + Protección + 2,75 € de envío del lote
+  (fijo, no por peso), igual en la ruta individual y en la de lote; en mano
+  (`in_person`) sin Protección ni envío. Se mantienen la rebaja de venta rápida
+  (1,50 €/juego) y el colchón del 5 %. La Protección solo se aplica a EUR
+  (tarifa de Wallapop España). No se modelan tiempo ni fiscalidad.
+- **Compra por encima de 2 500 €**: SKIP con `protection_unavailable`, nunca una
+  excepción hacia fuera del analizador.
 
 ## 6. Recorrido de un anuncio de lote
 1. `src/presentation/cli/main.py` `main()` → `composition.py`
@@ -272,15 +371,24 @@ Ninguno de estos puntos produce un BUY falso salvo que se indique.
   distribución y documentación. Origen: `CORRECTION_PLAN.md`, auditoría.
 - Código muerto (auditoría; `timated_price` se borró en 1C y el fichero
   `covery)…` se fue con el stash):
-  `src/infrastructure/marketplaces/wallapop/client.py` (cliente httpx legado, 403); paquetes vacíos `src/shared/`, `src/domain/value_objects/`,
+  `src/infrastructure/marketplaces/wallapop/client.py` (cliente httpx legado, 403); paquetes vacíos `src/shared/`,
   `src/infrastructure/repositories/`, `src/infrastructure/detectors/resources/`.
+- 2B, code-review (nits): `calculate_without_protection` marca siempre
+  `protection_available=False` aunque no aplique tarifa (solo lo llaman los
+  analizadores tras `ProtectionUnavailableError`); el respaldo try/except está
+  duplicado en los dos analizadores.
+- 2C, code-review (nit): la suma de la línea "Purchase" (`purchase_total`)
+  suma cuatro campos con nombre; si el dominio añade otro componente al coste
+  de compra, habría que añadirlo también allí (un test la compara hoy con
+  `total_acquisition_cost`).
 
 ## 9. Plan de bloques
 1C limpieza y commits (hecho) → 1D finales de línea (hecho) → 2 costes reales → 3 extractor tolerante y lote
 incompleto → 4 analizar URL → 5 búsqueda de lotes → 6 velocidad → 7 precio
 realista → 8 desconocidos / IA.
 
-**Siguiente: bloque 2** (costes reales: envío y comisión de Wallapop).
+**Bloque 2 hecho, commiteado y subido** (2A, 2B y 2C).
+**Siguiente: prueba real con Wallapop (sub-bloque R1)**; después, el bloque 3.
 
 ## 10. Correcciones al documento de contexto antiguo
 - **El clasificador con IA nunca existió.** Sin rastro de `anthropic`, LLM ni
