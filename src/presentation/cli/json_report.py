@@ -31,7 +31,9 @@ from application.interfaces.search_orchestrator import (
 from application.interfaces.search_plan_generator import SearchPlanGenerationResult
 from domain.entities.game_valuation import GameValuation
 from domain.entities.lot_opportunity import LotOpportunity
+from domain.entities.resale_economics import EconomicBreakdown
 from domain.interfaces.arbitrage_opportunity_detector import ArbitrageOpportunity
+from presentation.cli.cost_assumptions import CostAssumptions
 
 _JsonScalar: TypeAlias = None | bool | int | float | str
 JsonValue: TypeAlias = _JsonScalar | list["JsonValue"] | dict[str, "JsonValue"]
@@ -199,6 +201,64 @@ def _opportunity_mapping(opportunity: ArbitrageOpportunity) -> dict[str, JsonVal
         "reason_code": opportunity.reason.value,
         "opportunity_score": _finite(opportunity.opportunity_score),
         "currency": opportunity.currency,
+        **_acquisition_cost_fields(opportunity.economic_breakdown),
+    }
+
+
+def _acquisition_cost_fields(breakdown: EconomicBreakdown) -> dict[str, JsonValue]:
+    """Additive 2C fields, copied from the domain breakdown (money as text)."""
+    return {
+        "protection_fee": str(breakdown.protection_fee),
+        "acquisition_shipping_cost": str(breakdown.acquisition_shipping_cost),
+        "protection_available": breakdown.protection_available,
+        "total_acquisition_cost": str(breakdown.total_acquisition_cost),
+    }
+
+
+def _cost_assumptions_mapping(assumptions: CostAssumptions) -> dict[str, JsonValue]:
+    protection = assumptions.protection
+    return {
+        "acquisition_mode": assumptions.acquisition_mode,
+        "neutral_acquisition_costs": assumptions.neutral_acquisition_costs,
+        "protection": (
+            None
+            if protection is None
+            else {
+                "table": protection.table,
+                "label": protection.label,
+                "currency": protection.currency,
+                "rounding": protection.rounding,
+                "maximum_price": str(protection.maximum_price),
+            }
+        ),
+        "selling_fee_rate": str(assumptions.selling_fee_rate),
+        "safety_buffer_rate": str(assumptions.safety_buffer_rate),
+        "individual_buy_thresholds": {
+            "min_net_profit_margin_percent": str(
+                assumptions.individual_min_net_profit_margin_percent
+            ),
+            "min_confidence_score": _finite(assumptions.individual_min_confidence_score),
+        },
+        "lot_buy_thresholds": {
+            "min_net_profit_margin_percent": str(assumptions.lot_min_net_profit_margin_percent),
+            "min_aggregate_confidence_score": _finite(
+                assumptions.lot_min_aggregate_confidence_score
+            ),
+        },
+        "currencies": _json_list(
+            [
+                {
+                    "currency": entry.currency,
+                    "quick_sale_discount_per_item": str(entry.quick_sale_discount_per_item),
+                    "fixed_selling_cost_per_item": str(entry.fixed_selling_cost_per_item),
+                    "acquisition_overhead": str(entry.acquisition_overhead),
+                    "acquisition_shipping_cost": str(entry.acquisition_shipping_cost),
+                    "individual_min_net_profit": str(entry.individual_min_net_profit),
+                    "lot_min_net_profit": str(entry.lot_min_net_profit),
+                }
+                for entry in assumptions.currencies
+            ]
+        ),
     }
 
 
@@ -228,6 +288,7 @@ def _lot_opportunity_mapping(opportunity: LotOpportunity) -> dict[str, JsonValue
         "opportunity_score": _finite(opportunity.opportunity_score),
         "currency": opportunity.currency,
         "buy_blocked_by_unknown_content": opportunity.buy_blocked_by_unknown_content,
+        **_acquisition_cost_fields(opportunity.economic_breakdown),
     }
 
 
@@ -336,12 +397,15 @@ def _lot_failure_mapping(
 def build_json_report(
     generation: SearchPlanGenerationResult,
     execution: SearchOrchestrationResult,
+    cost_assumptions: CostAssumptions | None = None,
 ) -> dict[str, JsonValue]:
     """Build an explicit, deterministic JSON-safe report mapping."""
     if not isinstance(generation, SearchPlanGenerationResult):
         raise TypeError("generation must be SearchPlanGenerationResult")
     if not isinstance(execution, SearchOrchestrationResult):
         raise TypeError("execution must be SearchOrchestrationResult")
+    if cost_assumptions is not None and not isinstance(cost_assumptions, CostAssumptions):
+        raise TypeError("cost_assumptions must be CostAssumptions or None")
 
     individual_opportunities = (
         execution.individual_result.opportunities
@@ -408,6 +472,12 @@ def build_json_report(
     lot_failures_json = _json_list(lot_failures)
     return {
         "schema_version": 2,
+        # Additive (2C); null when the caller did not pass the configuration.
+        "cost_assumptions": (
+            _cost_assumptions_mapping(cost_assumptions)
+            if cost_assumptions is not None
+            else None
+        ),
         "generation": {
             "targets_received": generation.targets_received,
             "queries_generated": generation.queries_generated,

@@ -19,10 +19,12 @@ from application.interfaces.search_orchestrator import (
 from application.interfaces.search_plan_generator import SearchPlanGenerationResult
 from domain.entities.game_valuation import GameValuation
 from domain.entities.lot_opportunity import LotReasonCode
+from domain.entities.resale_economics import EconomicBreakdown
 from domain.interfaces.arbitrage_opportunity_detector import (
     ArbitrageOpportunity,
     Recommendation,
 )
+from presentation.cli.cost_assumptions import CostAssumptions, purchase_total
 
 _SENSITIVE_MARKERS = (
     "authorization",
@@ -71,6 +73,115 @@ def _money(value: Decimal, currency: str) -> str:
 
 def _percentage(value: Decimal) -> str:
     return f"{value:.2f}%"
+
+
+def _amount(value: Decimal) -> str:
+    """Money without the currency, same rounding as _money."""
+    return f"{value:.2f}"
+
+
+_NEUTRAL_WARNING = (
+    "WARNING: neutral acquisition costs: no Protection and no lot shipping; "
+    "check [economics.acquisition]"
+)
+
+
+def _render_cost_assumptions(lines: list[str], assumptions: CostAssumptions) -> None:
+    lines.append("COST ASSUMPTIONS")
+    if assumptions.neutral_acquisition_costs:
+        lines.append(_NEUTRAL_WARNING)
+    mode = assumptions.acquisition_mode
+    lines.append(f"Acquisition mode: {mode if mode is not None else 'not configured'}")
+    protection = assumptions.protection
+    if protection is not None:
+        lines.append(
+            f"Buyer Protection: {protection.label}, {protection.currency} only, "
+            f"rounding {protection.rounding}, unavailable above "
+            f"{_money(protection.maximum_price, protection.currency)}"
+        )
+    elif mode == "in_person":
+        lines.append("Buyer Protection: not applicable (in_person)")
+    else:
+        lines.append("Buyer Protection: none ([economics.acquisition] not configured)")
+    lines.extend(
+        (
+            f"Selling fee rate: {assumptions.selling_fee_rate}",
+            f"Safety buffer rate: {assumptions.safety_buffer_rate}",
+            "Individual BUY thresholds: margin >= "
+            f"{_percentage(assumptions.individual_min_net_profit_margin_percent)}, "
+            f"confidence >= {assumptions.individual_min_confidence_score:.2f}",
+            "Lot BUY thresholds: margin >= "
+            f"{_percentage(assumptions.lot_min_net_profit_margin_percent)}, "
+            f"confidence >= {assumptions.lot_min_aggregate_confidence_score:.2f}",
+        )
+    )
+    for entry in assumptions.currencies:
+        code = entry.currency
+        lines.extend(
+            (
+                f"{_one_line(code)} costs: lot shipping "
+                f"{_money(entry.acquisition_shipping_cost, code)}, acquisition overhead "
+                f"{_money(entry.acquisition_overhead, code)}, fixed selling cost "
+                f"{_money(entry.fixed_selling_cost_per_item, code)} per game, quick-sale "
+                f"discount {_money(entry.quick_sale_discount_per_item, code)} per game",
+                f"{_one_line(code)} minimum net profit: individual "
+                f"{_money(entry.individual_min_net_profit, code)}, lot "
+                f"{_money(entry.lot_min_net_profit, code)}",
+            )
+        )
+
+
+def _render_cost_breakdown(
+    lines: list[str],
+    breakdown: EconomicBreakdown,
+    assumptions: CostAssumptions | None,
+) -> None:
+    """Purchase and selling lines from the domain breakdown (display rounding only)."""
+    currency = breakdown.currency
+    total = purchase_total(breakdown)  # equals breakdown.total_acquisition_cost
+    in_person = (
+        assumptions is not None
+        and assumptions.acquisition_mode == "in_person"
+        and not breakdown.protection_fee
+        and not breakdown.acquisition_shipping_cost
+    )
+    if in_person:
+        lines.append(
+            f"   Purchase: {_amount(breakdown.acquisition_price)} "
+            "(in person: no Protection, no shipping) + overhead "
+            f"{_amount(breakdown.acquisition_overhead)} = {_money(total, currency)}"
+        )
+    else:
+        lines.append(
+            f"   Purchase: {_amount(breakdown.acquisition_price)} + Protection "
+            f"{_amount(breakdown.protection_fee)} + shipping "
+            f"{_amount(breakdown.acquisition_shipping_cost)} + overhead "
+            f"{_amount(breakdown.acquisition_overhead)} = {_money(total, currency)}"
+        )
+    per_item = assumptions.for_currency(currency) if assumptions is not None else None
+    # The "(N x per game)" detail comes from the configuration, so it is shown only
+    # when it explains the breakdown exactly; it never replaces a domain value.
+    fixed_detail = (
+        f" ({breakdown.item_count} x {_amount(per_item.fixed_selling_cost_per_item)})"
+        if per_item is not None
+        and breakdown.item_count * per_item.fixed_selling_cost_per_item
+        == breakdown.fixed_selling_costs
+        else ""
+    )
+    lines.append(
+        f"   Selling: expected revenue {_amount(breakdown.expected_sale_revenue)} - fees "
+        f"{_amount(breakdown.selling_fees)} - fixed {_amount(breakdown.fixed_selling_costs)}"
+        f"{fixed_detail} - buffer {_amount(breakdown.safety_buffer)} = "
+        f"{_money(breakdown.net_expected_proceeds, currency)}"
+    )
+    if not breakdown.protection_available:
+        protection = assumptions.protection if assumptions is not None else None
+        limit = (
+            _money(protection.maximum_price, protection.currency)
+            if protection is not None
+            else "the last Protection tier"
+        )
+        lines.append(f"   Protection unavailable above {limit}: figures are informative only")
 
 
 def _render_generation(
@@ -139,6 +250,7 @@ def _render_individual_opportunity(
     lines: list[str],
     opportunity: ArbitrageOpportunity,
     position: int,
+    assumptions: CostAssumptions | None,
 ) -> None:
     listing = opportunity.listing
     lines.extend(
@@ -150,6 +262,11 @@ def _render_individual_opportunity(
             f"   URL: {_safe_url(listing.url)}",
             f"   Purchase price: {_money(opportunity.listing_price, opportunity.currency)}",
             f"   Market value: {_money(opportunity.market_price, opportunity.currency)}",
+        )
+    )
+    _render_cost_breakdown(lines, opportunity.economic_breakdown, assumptions)
+    lines.extend(
+        (
             f"   Net profit: {_money(opportunity.net_profit, opportunity.currency)}",
             f"   Net margin: {_percentage(opportunity.net_profit_margin_percentage)}",
             f"   Net ROI: {_percentage(opportunity.net_roi_percentage)}",
@@ -164,6 +281,7 @@ def _render_individual_opportunity(
 def _render_individuals(
     lines: list[str],
     execution: SearchOrchestrationResult,
+    assumptions: CostAssumptions | None,
 ) -> list[ArbitrageOpportunity]:
     lines.append("INDIVIDUAL OPPORTUNITIES")
     opportunities = (
@@ -175,7 +293,7 @@ def _render_individuals(
         lines.append("No individual opportunities.")
         return []
     for position, opportunity in enumerate(opportunities, 1):
-        _render_individual_opportunity(lines, opportunity, position)
+        _render_individual_opportunity(lines, opportunity, position, assumptions)
     return list(opportunities)
 
 
@@ -196,6 +314,7 @@ def _render_lot_result(
     lines: list[str],
     result: LotScanResult,
     position: int,
+    assumptions: CostAssumptions | None,
 ) -> None:
     listing = result.listing
     lines.extend(
@@ -244,6 +363,11 @@ def _render_lot_result(
             "   Opportunity status: Produced",
             f"   Total market value: "
             f"{_money(opportunity.reference_market_value, opportunity.currency)}",
+        )
+    )
+    _render_cost_breakdown(lines, opportunity.economic_breakdown, assumptions)
+    lines.extend(
+        (
             f"   Net profit: {_money(opportunity.net_profit, opportunity.currency)}",
             f"   Net margin: {_percentage(opportunity.net_profit_margin_percentage)}",
             f"   Net ROI: {_percentage(opportunity.net_roi_percentage)}",
@@ -268,13 +392,14 @@ def _render_lot_result(
 def _render_lots(
     lines: list[str],
     execution: SearchOrchestrationResult,
+    assumptions: CostAssumptions | None,
 ) -> list[LotScanResult]:
     lines.append("LOT OPPORTUNITIES")
     if not execution.lot_results:
         lines.append("No lot results.")
         return []
     for position, result in enumerate(execution.lot_results, 1):
-        _render_lot_result(lines, result, position)
+        _render_lot_result(lines, result, position, assumptions)
     return list(execution.lot_results)
 
 
@@ -493,23 +618,33 @@ def render_terminal_report(
     execution: SearchOrchestrationResult,
     *,
     verbose: bool = False,
+    cost_assumptions: CostAssumptions | None = None,
 ) -> str:
-    """Return a deterministic terminal report without I/O or recalculation."""
+    """Return a deterministic terminal report without I/O or recalculation.
+
+    The only arithmetic is the Purchase line sum, which equals the domain
+    total_acquisition_cost (see purchase_total).
+    """
     if not isinstance(generation, SearchPlanGenerationResult):
         raise TypeError("generation must be SearchPlanGenerationResult")
     if not isinstance(execution, SearchOrchestrationResult):
         raise TypeError("execution must be SearchOrchestrationResult")
     if type(verbose) is not bool:
         raise TypeError("verbose must be bool")
+    if cost_assumptions is not None and not isinstance(cost_assumptions, CostAssumptions):
+        raise TypeError("cost_assumptions must be CostAssumptions or None")
 
     lines: list[str] = []
+    if cost_assumptions is not None:
+        _render_cost_assumptions(lines, cost_assumptions)
+        lines.append("")
     _render_generation(lines, generation)
     lines.append("")
     _render_execution(lines, execution)
     lines.append("")
-    individual_opportunities = _render_individuals(lines, execution)
+    individual_opportunities = _render_individuals(lines, execution, cost_assumptions)
     lines.append("")
-    lot_results = _render_lots(lines, execution)
+    lot_results = _render_lots(lines, execution, cost_assumptions)
     lines.append("")
     _render_candidate_records(
         lines,

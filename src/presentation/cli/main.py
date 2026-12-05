@@ -25,6 +25,7 @@ from infrastructure.marketplaces.wallapop.playwright_client import (
 from presentation.cli.composition import open_operational_runtime
 from presentation.cli.config import AppConfig
 from presentation.cli.config_loader import AppConfigLoadError, load_app_config
+from presentation.cli.cost_assumptions import CostAssumptions
 from presentation.cli.json_report import (
     JsonReportWriteError,
     build_json_report,
@@ -191,16 +192,18 @@ async def run_scan(
             generation = runtime.plan_generator.generate(request)
             execution = await runtime.search_orchestrator.execute(generation.plan)
 
+        cost_assumptions = CostAssumptions.from_economics(config.economics)
         if config.output.terminal:
             terminal_report = render_terminal_report(
                 generation,
                 execution,
                 verbose=verbose,
+                cost_assumptions=cost_assumptions,
             )
             sys.stdout.write(terminal_report)
 
         if config.output.json_path is not None:
-            json_report = build_json_report(generation, execution)
+            json_report = build_json_report(generation, execution, cost_assumptions)
             write_json_report(
                 json_report,
                 config.output.json_path,

@@ -47,6 +47,7 @@ from presentation.cli.config import (
     WallapopConfig,
 )
 from presentation.cli.config_loader import AppConfigLoadError
+from presentation.cli.cost_assumptions import CostAssumptions
 from presentation.cli.json_report import JsonReportWriteError
 
 _NOW = datetime(2025, 1, 1, tzinfo=UTC)
@@ -559,13 +560,19 @@ async def test_outputs_run_once_after_runtime_closes_and_preserve_overwrite(
     _, _, lifecycle = _patch_run(monkeypatch, config=config)
     calls: list[str] = []
 
-    def render(generation: object, execution: object, *, verbose: bool) -> str:
+    def render(
+        generation: object, execution: object, *, verbose: bool, cost_assumptions: object
+    ) -> str:
         assert lifecycle["closed"] is True
+        assert isinstance(cost_assumptions, CostAssumptions)
         calls.append(f"terminal:{verbose}")
         return "REPORT\n"
 
-    def build(generation: object, execution: object) -> dict[str, object]:
+    def build(
+        generation: object, execution: object, cost_assumptions: object
+    ) -> dict[str, object]:
         assert lifecycle["closed"] is True
+        assert isinstance(cost_assumptions, CostAssumptions)
         calls.append("build")
         return {"schema_version": 2}
 
@@ -634,7 +641,9 @@ async def test_json_preflight_runs_before_runtime_scan_and_final_write(
         events.append("scan")
         return await original_execute(plan)
 
-    def build(generation: object, execution: object) -> dict[str, object]:
+    def build(
+        generation: object, execution: object, cost_assumptions: object
+    ) -> dict[str, object]:
         events.append("build_json")
         return {"schema_version": 2}
 
@@ -683,7 +692,7 @@ async def test_disabled_outputs_are_not_called(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr(
         cli_main,
         "build_json_report",
-        lambda generation, execution: json_calls.append("build") or {},
+        lambda generation, execution, cost_assumptions: json_calls.append("build") or {},
     )
     monkeypatch.setattr(
         cli_main,
@@ -737,7 +746,9 @@ async def test_json_error_returns_seven_after_runtime_closed(
         )
     )
     _, orchestrator, lifecycle = _patch_run(monkeypatch, config=config)
-    monkeypatch.setattr(cli_main, "build_json_report", lambda generation, execution: {})
+    monkeypatch.setattr(
+        cli_main, "build_json_report", lambda generation, execution, cost_assumptions: {}
+    )
 
     def fail(report: object, path: Path, *, overwrite: bool) -> None:
         assert lifecycle["closed"] is True

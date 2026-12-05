@@ -33,6 +33,9 @@ BASE_LOT_BLOCK = (
     "observations 12, outliers removed 2\n"
     "   Opportunity status: Produced\n"
     "   Total market value: 30.00 EUR\n"
+    # 2C: cost breakdown lines (fixture breakdown, no cost assumptions passed).
+    "   Purchase: 20.00 + Protection 0.00 + shipping 0.00 + overhead 2.00 = 22.00 EUR\n"
+    "   Selling: expected revenue 27.00 - fees 2.70 - fixed 1.50 - buffer 1.35 = 21.45 EUR\n"
     "   Net profit: 4.50 EUR\n"
     "   Net margin: 16.67%\n"
     "   Net ROI: 20.45%\n"

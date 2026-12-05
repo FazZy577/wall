@@ -1,0 +1,91 @@
+SEARCH PLAN GENERATION
+Targets received: 3
+Queries generated: 2
+Duplicate queries removed: 1
+Queries:
+1. Grand Theft Auto V PS4
+   Location: 40.4168, -3.7038
+   Max results: 10
+2. Red Dead Redemption 2 PS4
+   Location: 40.4168, -3.7038
+   Max results: 10
+
+SEARCH EXECUTION
+Total queries: 2
+Executed queries: 2
+Duplicate queries: 0
+Total items received: 2
+Duplicate candidates: 0
+Unique candidates: 2
+Individual candidates: 1
+Lot candidates: 1
+Undetected candidates: 0
+Ignored candidates: 0
+Ambiguous candidates: 0
+Processing time: 0.500000 seconds
+
+INDIVIDUAL OPPORTUNITIES
+1. Grand Theft Auto V - PS4
+   Listing ID: candidate-1
+   Title: GTA V PS4
+   URL: https://example.test/listing-1
+   Purchase price: 8.00 EUR
+   Market value: 15.00 EUR
+   Net profit: 0.72 EUR
+   Net margin: 5.37%
+   Net ROI: 7.25%
+   Confidence: 0.72
+   Recommendation: BUY
+   Reason code: undervalued
+   Opportunity score: 78.40
+
+LOT OPPORTUNITIES
+1. Lote GTA V + RDR2
+   Listing ID: lot-1
+   URL: https://example.test/lot-1
+   Lot price: 20.00 EUR
+   Detected games: 2
+   Valued games: 2
+   Valuation failures: 0
+   Complete valuation: Yes
+   Detected game identities:
+   - Grand Theft Auto V / PS4
+   - Red Dead Redemption 2 / PS4
+   Game valuations:
+   - Grand Theft Auto V / PS4: 1 unit(s), 15.00 EUR, confidence 0.72, observations 12, outliers removed 2
+   - Red Dead Redemption 2 / PS4: 1 unit(s), 15.00 EUR, confidence 0.72, observations 12, outliers removed 2
+   Opportunity status: Produced
+   Total market value: 30.00 EUR
+   Net profit: 4.50 EUR
+   Net margin: 16.67%
+   Net ROI: 20.45%
+   Aggregate confidence: 0.72
+   Recommendation: MAYBE
+   Reason code: fair_value_lot
+   Opportunity score: 61.20
+
+IGNORED CANDIDATES
+No ignored candidates.
+
+AMBIGUOUS CANDIDATES
+No ambiguous candidates.
+
+FAILURES
+Query failures: 0
+Item failures: 0
+Routing failures: 0
+Individual scanner failures: 0
+Lot failures: 0
+No failures.
+
+SUMMARY
+Queries generated: 2
+Queries executed: 2
+Unique candidates: 2
+Individual opportunities: 1
+Lot results: 1
+Ignored candidates: 0
+Ambiguous candidates: 0
+Structured failures: 0
+Individual recommendations: BUY=1, MAYBE=0, SKIP=0
+Lot recommendations: BUY=0, MAYBE=1, SKIP=0

@@ -55,6 +55,7 @@ def test_build_json_report_has_stable_schema_and_explicit_values() -> None:
     assert report["schema_version"] == 2
     assert set(report) == {
         "schema_version",
+        "cost_assumptions",  # 2C, additive (null when no configuration is passed)
         "generation",
         "execution",
         "individual_opportunities",
