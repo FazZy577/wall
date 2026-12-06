@@ -1,7 +1,7 @@
 # Estado del proyecto wallapop-arbitrage
 
-Última actualización: 2026-12-06, tras 3-commit (R1, 3-0, 3P-1 y 3P-2 commiteados y
-subidos, con el mini-arreglo de `group_selection` obligatorio).
+Última actualización: 2026-12-06, tras 3A-commit (3A-1 y 3A-2 commiteados y
+subidos).
 Este documento es la fuente de verdad del estado actual. Se lee al empezar
 cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 
@@ -60,7 +60,7 @@ cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 - Sin commit ni push salvo petición explícita.
 
 ## 3. Estado git
-Verificado con `git` el 2026-12-06, tras 3-commit.
+Verificado con `git` el 2026-12-06, tras 3A-commit.
 - Rama `feat/multiplatform-support`, subida a `origin/feat/multiplatform-support`.
   `main` sin tocar (`f76897a`, igual que `origin/main`).
 - **Todo el trabajo está commiteado y subido.** Commits del sub-bloque 1C sobre
@@ -116,6 +116,20 @@ Verificado con `git` el 2026-12-06, tras 3-commit.
     anuncios AMBIGUOUS; disposiciones y motivos iguales). Recall sin cambios.
   - Datos crudos e id reales en `output/` (ignorado). Copia `pre-3commit` (370
     ficheros, restauración verificada).
+- Commits de 3A-commit (3A-1 y 3A-2), cada uno verificado en su propio
+  worktree normal (suite completa, mypy 0, ruff 7 `UP017`):
+  | Commit | Mensaje | Suite |
+  |---|---|---|
+  | `2702067` | feat(lexicon,comparables): lot lexicon and comparable filter recall (3A-1/3A-2) | 3 642 |
+  | este commit | docs: update project state after 3A | 3 642 |
+  - `2702067` junta 3A-1 y 3A-2: los dos tocaron `sale_text_lexicon.py` y
+    `sale_terms.py`, y con solo los ficheros de 3A-1 (en su versión final)
+    sobre `d816ef3` la suite queda en rojo (comprobado en un worktree: 3
+    fallos, `g024` cambia de veredicto por la ruta "incluye X" fuera de lote y
+    las dos métricas guardadas no cuadran). Separarlos exigiría inventar un
+    estado intermedio que nunca se ejecutó.
+  - Copia `pre-3Acommit` (379 ficheros en `SHA256SUMS`, restauración
+    verificada en un worktree: árbol idéntico).
 - **Stash eliminado** tras el push. Era `54eeb9386f05a6f79a725348c5e4f8c7a4598173`
   (base `26bfdbb`, equivalente al contenido de `b4cb6c5` más
   `CORRECTION_PLAN.md` y el fichero basura `covery)…`). Exportado y comprobado en
@@ -141,6 +155,8 @@ Verificado con `git` el 2026-12-06, tras 3-commit.
   - `pre-2commit` (360): con 2A, 2B y 2C sin commitear, antes de sus commits.
   - `pre-3P1`, `pre-3P2`: antes de 3P-1 y de 3P-2.
   - `pre-3commit` (370): con R1, 3-0, 3P-1 y 3P-2 sin commitear, antes de 3-commit.
+  - `pre-3A1`: antes de 3A-1.
+  - `pre-3Acommit` (379): con 3A-1 y 3A-2 sin commitear, antes de 3A-commit.
 
 ## 4. Historial
 Números de suite: `pytest -m "not live"` (4 deseleccionados `live`).
@@ -366,6 +382,83 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
   35,69, beneficio 18,385 (antes 15,535), margen 31,43 %, ROI 51,51 %. Los
   oráculos del 2B con configuración explícita (15,535 y 12,925) no cambian.
 
+### 3A-1: léxico de lotes (2026-12-06, commit `2702067`)
+- Redacción de plantilla que ya no cuenta como contenido, en 4 categorías
+  documentadas en `docs/lexicon/README.md` y en `LOT_LEXICON_CATEGORIES` (un
+  test exige que cada entrada esté en su sección):
+  a) cabeceras de plantilla, que se reconocen a nivel de cláusula: con conteo
+  son `count_claim` (validado contra los juegos detectados) y sin conteo son
+  `noise`; la consola solo cuenta tras una palabra de juego;
+  b) logística y comercio como frases completas (la regla 1B-2 se mantiene);
+  c) estado neutro: idiomas y papel del propio juego, en singular;
+  d) formato: "PlayStation N" se escribe psN, el paréntesis solo con la
+  plataforma es ruido y no se corta tras una inicial (salvo I, V, X).
+- Riesgo (`CONDITION_RISK`), filtro de comparables, estimador, economía,
+  detector y catálogo sin tocar. `_BOX_OR_MANUAL_ONLY` (ruta fuera de lote) sin
+  tocar.
+- R1: **ninguna disposición cambia** (10 ELIGIBLE_LOT / 76 AMBIGUOUS / 23
+  IGNORED). Fragmentos bloqueantes en AMBIGUOUS: unknown_extra 395 → 366,
+  identity_conflict 26 → 25, condition_risk 11, count_conflict 1 → 0. Los
+  lotes que pierden bloqueantes conservan otros: juegos que el catálogo no
+  detecta (la cabecera "Lote de 6" no cuadra con las unidades detectadas),
+  ediciones (3E), "(5€)", riesgo por juego (3D), alias (3B) y multiplataforma
+  (3C).
+- Artefactos corregidos de paso: "PlayStation 4. juegos" ya no se lee como "4
+  juegos" (r1-030: count_conflict falso → unknown_extra) y el "3" de
+  "PlayStation 3" ya no da conflicto de identidad (r1-012).
+- Comparables r3p2: idéntico (recall 0,6435, precisión 0,9737, mismos ids). El
+  filtro no pasa por este lector: subir el recall es 3A-2.
+- Validación: suite 3 624 passed, 4 skipped (3 553 + 71 nuevos); mypy 0; ruff
+  los mismos 7 `UP017`; guard de invisibles en verde. Rojo comprobado con el
+  código anterior: 38 de los tests nuevos fallan y los 30 restantes, que son
+  contra-ejemplos y sondas ya neutras, pasan.
+
+### 3A-2: filtro de comparables (2026-12-06, commit `2702067`)
+- Diagnóstico de los 41 falsos negativos de r3p2 más `g004` y `g019`: la
+  elegibilidad (ruta "incluye X" fuera de lote, 27), el residuo de identidad
+  (descripción 7, título 5) y `_OTHER_PRODUCT` ("funda original", "protector
+  para el polvo", 3).
+- Arreglos, con el léxico de 3A-1 y sin léxico nuevo de riesgo (categorías en
+  `docs/lexicon/README.md` y `COMPARABLE_LEXICON_CATEGORIES`):
+  a) estado neutro en el residuo de identidad = la categoría c) de lotes
+  (`NEUTRAL_STATE_WORDS`); el título no admite caja, manual ni soporte;
+  b) la caja o funda del propio juego en la DESCRIPCIÓN (`OWN_PACKAGING`) no es
+  otro producto; con "de/para", marca, plataforma o consola detrás sigue siendo
+  accesorio, y en el título sigue rechazando;
+  c) "solo cartucho", "solo disco", "sin caja", "no incluye caja/carátula"
+  rechazan el comparable con `CONDITION_RISK` ("no incluye/no viene con" = "sin").
+  `_BOX_OR_MANUAL_ONLY` desaparece: la ruta fuera de lote usa el léxico c).
+- Recall / precisión r3p2 (antes → después): SMO 0,7667 → 0,9000 / 0,9583 →
+  1,0000; DKC 0,2000 → 0,3600 / 1,0 → 1,0; SMM 0,6552 → 0,8621 / 0,9500 →
+  1,0000; ACM (Assassin's Creed Mirage) 0,8710 → 0,9355 / 1,0 → 1,0; total 0,6435 → 0,7826 / 0,9737 →
+  1,0000. Los 16 aceptados nuevos están etiquetados válidos; `smo005` y
+  `smm040` pasan a rechazados.
+- GTA V: el fixture r3_0 separa la VERDAD del comportamiento
+  (`comparable_valido`/`motivo`, mismas reglas que r3p2): 19 válidos, 7 falsos,
+  14 dudosos (edición). `g024` aceptado (decisión del usuario), `g019`
+  aceptado; quedan `g004` (emojis como separador) y `g029` ("mapa físico
+  original en el interior"). Recall GTA 15/19 → 17/19, precisión 1,0. El
+  benchmark de recall mide ya 5 juegos (total 0,7985, precisión 1,0) y el test
+  de GTA comprueba la regla dura (todo aceptado es válido) y fija el recall.
+- Calibración GTA V desde las etiquetas: 12,00 igual, apoyo 3 → 4 (`g024`),
+  actualizado a propósito.
+- Precio típico (cheapest_supported) sobre los ACEPTADOS frente a lo calibrado:
+  SMO 28,50 (27), DKC 28,00 (28), SMM 18,00 (20), ACM 10,00 (10), GTA V 12,00
+  (12). SMO y SMM siguen desviados porque entre los aceptados hay dudosos
+  (SMM 5, SMO 2).
+- R1: ninguna disposición cambia; `unknown_extra` 366 → 364 ("fotos" en
+  `r1-052` y `r1-070`, correcto).
+- Métrica nueva de R1, `blockers_per_ambiguous_listing` (solo medición): de 76
+  AMBIGUOUS, por número de categorías 1:10, 2:33, 3:24, 4:5, 5:4; con una sola
+  categoría: juego no reconocido 8, riesgo por juego 1, otro 1; desbloqueables
+  si desapareciera una categoría: juego no reconocido 8, riesgo por juego 1, el
+  resto 0. Presencia: juego no reconocido 70, otro 31, multiplataforma 22,
+  edición 20, precio por juego 17, alias 17, riesgo 11.
+- Validación: suite 3 642 passed, 4 skipped; mypy 0; ruff los mismos 7
+  `UP017`; formato de lo tocado limpio; guard de invisibles en verde (17).
+  Revisión: el agujero de `OWN_PACKAGING` con marca o plataforma detrás
+  ("Funda original Nintendo") se arregló con tests en rojo primero.
+
 
 ## 5. Decisiones de producto
 - **Tipos de fragmento** (`SaleFragmentKind`): `KNOWN_ITEM`, `NOISE`,
@@ -493,21 +586,28 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
 
 ## 8. Deuda aplazada
 Ninguno de estos puntos produce un BUY falso salvo que se indique.
-- Falsos negativos de comparables que quedan tras 3P-1 (fixture GTA V), los
-  arreglará el léxico (bloque 3A):
-  - `g019`: "El plástico que se ve es protector para el polvo" descarta por
-    palabra de otro producto (`rule_based_comparable_filter.py:121-126`,
-    `_OTHER_PRODUCT`, "protector").
-  - `g004`: la descripción empieza por el nombre y sigue con el estado
-    ("Condición: disco, caja y portada como nueva...") y se lee como residuo de
-    identidad (`candidate_identity.py`, vía `rule_based_comparable_filter.py:97`).
-- 3P-2, filtro de comparables (benchmark de recall), para el 3A:
-  - Falsos negativos: "funciona perfectamente, idiomas disponibles..." como
-    residuo de identidad (4 en SMM, también en DKC), "Incluye el modo Funky",
-    "funda original" como producto ("funda"), términos de venta y multiplataforma.
-  - Falsos positivos: "Formato físico solo cartucho" (smo005) y "No incluye
-    caja" (smm040) se aceptan.
-  - Recall total 0,64 (DKC 0,20): es la cifra que tiene que subir el 3A.
+- Falsos negativos de comparables que quedan tras 3A-2 (fuera de su alcance,
+  solo bajan el recall):
+  - "Incluye el modo Funky" (ruta "incluye X" fuera de lote): 13 (DKC).
+  - "Más juegos en mi perfil" / "50 unidades disponible" (cantidades fuera de
+    lista): 4 (`smo032`, `smm039`, `acm022`, `acm024`).
+  - "Open&Play" como referencia contextual: 2 (`dkc021`, `dkc027`).
+  - "que incluye:" sin lista resuelta: 1 (`smo003`).
+  - Multiplataforma: 1 (`smm015`, bloque 3C).
+  - Emojis como separador de frase: `g004`.
+  - Residuos de título: "Switc", "#A4173", "Switch 1".
+  - "mapa físico original en el interior": `g029`.
+  - El precio típico sobre los aceptados de SMO (28,50 frente a 27) y SMM
+    (18,00 frente a 20) incluye dudosos.
+- 3A-2 (revisión, menor): `CONDITION_RISK` se aplica ahora a los comparables,
+  así que "no le falta nada" rechazaría uno válido (solo recall; ninguno en
+  los datos etiquetados). El benchmark de R1 llama a métodos privados de la
+  política (`_has_unsupported_variant`, `_included_games`).
+- 3A-1 (menores, ninguno abre un lote):
+  - Una cabecera con conteo acepta números sueltos extra sin validarlos
+    ("Lote de 2 juegos 7").
+  - La regla de la inicial une frases tras una letra suelta legítima
+    ("Pokémon Y. Mando" da un solo fragmento identity_conflict).
 - 3P-2, precio típico (deuda, sin implementar):
   - La confianza no se penaliza cuando el apoyo del grupo es bajo (p. ej. SMO
     con apoyo 3, 27,00 frente a la lectura 29,99–30), ni cuando
@@ -625,10 +725,15 @@ real, solo observación).
 **3P-2 hecho** (precio típico, "cheapest_supported" y rebaja 0,50 en los ejemplos).
 **3-commit hecho**: R1, 3-0, 3P-1 y 3P-2 commiteados y subidos, con el
 mini-arreglo de `group_selection` obligatorio.
-**Siguiente: 3A** (léxico: cabeceras, logística, estado; recall del filtro
-0,64 → subir; falsos positivos "solo cartucho" y "no incluye caja"), midiendo
-cada cambio con los benchmarks de `tests/fixtures/real_listings/`. Después,
-ediciones ("Premium Edition", pendiente de decisión del usuario).
+**3A-1 hecho** (léxico de lotes; ninguna disposición de R1 cambia, 29
+fragmentos unknown_extra menos).
+**3A-2 hecho** (filtro de comparables: recall r3p2 0,6435 → 0,7826, precisión
+0,9737 → 1,0; GTA V en el benchmark con etiquetas de verdad; métrica de
+bloqueantes por anuncio en R1).
+**3A-commit hecho**: 3A-1 y 3A-2 commiteados juntos (`2702067`) y subidos.
+**Siguiente: 3B-0: diagnóstico y diseño del catálogo que crece con IGDB.** La
+métrica de bloqueantes lo respalda: "juego no reconocido" aparece en 70 de los
+76 AMBIGUOUS de R1 y es la única categoría de 8 de ellos.
 
 ## 10. Correcciones al documento de contexto antiguo
 - **El clasificador con IA nunca existió.** Sin rastro de `anthropic`, LLM ni
