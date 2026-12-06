@@ -1,6 +1,7 @@
 # Estado del proyecto wallapop-arbitrage
 
-Última actualización: 2026-12-05, tras commitear y subir el bloque 2 (2A, 2B y 2C).
+Última actualización: 2026-12-06, tras 3-commit (R1, 3-0, 3P-1 y 3P-2 commiteados y
+subidos, con el mini-arreglo de `group_selection` obligatorio).
 Este documento es la fuente de verdad del estado actual. Se lee al empezar
 cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 
@@ -25,7 +26,10 @@ cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 ### Limitaciones actuales
 - Precio de mercado = mediana de los precios **PEDIDOS** en anuncios
   comparables (`DefaultMarketPriceEstimator`), no de precios de venta: es
-  optimista.
+  optimista. Desde 3P-2 existe `[pricing] method = "typical"` (precio típico,
+  moda con tolerancia), activo en los TOML de ejemplo; el valor por defecto del
+  código sigue siendo la mediana. Los ejemplos usan `group_selection =
+  "cheapest_supported"` y rebaja de venta rápida 0,50 por juego.
 - La Protección es una tabla calibrada con 5 lecturas (2026-12-04); Wallapop
   puede cambiarla sin avisar (configurable en `[economics.acquisition]`).
 - El envío del lote es una cifra fija por moneda (2,75 € en EUR), no por peso.
@@ -56,7 +60,7 @@ cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 - Sin commit ni push salvo petición explícita.
 
 ## 3. Estado git
-Verificado con `git` el 2026-12-05, tras el commit del bloque 2.
+Verificado con `git` el 2026-12-06, tras 3-commit.
 - Rama `feat/multiplatform-support`, subida a `origin/feat/multiplatform-support`.
   `main` sin tocar (`f76897a`, igual que `origin/main`).
 - **Todo el trabajo está commiteado y subido.** Commits del sub-bloque 1C sobre
@@ -88,9 +92,30 @@ Verificado con `git` el 2026-12-05, tras el commit del bloque 2.
   | `188de29` | feat(domain): Wallapop buyer protection fee table calibrated from app readings | 3 282 |
   | `282311b` | feat(economics): real Wallapop acquisition and selling costs, configurable lot thresholds | 3 361 |
   | `ce6f60e` | feat(report): cost assumptions header and per-opportunity cost breakdown | 3 384 |
-  | (este) | docs: update project state after block 2 | 3 384 |
-  - Ningún fichero lo tocaron dos sub-bloques del bloque 2: cada uno va entero
-    en el commit de su tema. Copias `pre-2A`, `pre-2B`, `pre-2C` y `pre-2commit`.
+  | `a90ecc3` | docs: update project state after block 2 | 3 384 |
+- Commits de 3-commit (R1, 3-0, 3P-1 y 3P-2), cada uno verificado en su propio
+  worktree normal (suite completa, mypy 0, ruff 7 `UP017`):
+  | Commit | Mensaje | Suite |
+  |---|---|---|
+  | `bafa067` | test(fixtures): real lot listings dataset and extraction benchmark (R1/3-0) | 3 388 |
+  | `127f483` | feat(pricing): alias-aware identity and typical market price (3P-1/3P-2) | 3 553 |
+  | este commit | docs: update project state after R1, 3-0, 3P-1 and 3P-2 | 3 553 |
+  - `127f483` junta 3P-1 y 3P-2: `needs_identity_resolution` exige `game_names`
+    y la versión final de `composition.py` (la que lo pasa) también monta el
+    precio típico; sin ella el 3P-1 queda en rojo (comprobado en un worktree:
+    `TypeError ... missing 1 required positional argument: 'game_names'`).
+  - Mini-arreglo antes de commitear: con `[pricing] method = "typical"`,
+    `group_selection` es obligatorio (error "con method = 'typical' debes elegir
+    group_selection: 'cheapest_supported' o 'largest'"); con `median` sigue
+    prohibido. Nunca se usa en silencio una estrategia no elegida.
+  - Privacidad final de `tests/fixtures/real_listings/`: `[UBICACION]` en r1 (5
+    anuncios, punto de recogida) y en r3_0 (`g004`), `[VENDEDOR]` en `r1-071`
+    (nombre de tienda, 2 menciones) y `[REFERENCIA]` en `g009` (código con 7
+    dígitos). `r1_baseline_metrics.json` regenerado a propósito:
+    `unknown_extra` 398 → 395 (el fragmento de recogida dejaba 3 extras en
+    anuncios AMBIGUOUS; disposiciones y motivos iguales). Recall sin cambios.
+  - Datos crudos e id reales en `output/` (ignorado). Copia `pre-3commit` (370
+    ficheros, restauración verificada).
 - **Stash eliminado** tras el push. Era `54eeb9386f05a6f79a725348c5e4f8c7a4598173`
   (base `26bfdbb`, equivalente al contenido de `b4cb6c5` más
   `CORRECTION_PLAN.md` y el fichero basura `covery)…`). Exportado y comprobado en
@@ -114,6 +139,8 @@ Verificado con `git` el 2026-12-05, tras el commit del bloque 2.
   - `pre-2B` (348): con 2A sin commitear, antes de 2B.
   - `pre-2C` (352): con 2A y 2B sin commitear, antes de 2C.
   - `pre-2commit` (360): con 2A, 2B y 2C sin commitear, antes de sus commits.
+  - `pre-3P1`, `pre-3P2`: antes de 3P-1 y de 3P-2.
+  - `pre-3commit` (370): con R1, 3-0, 3P-1 y 3P-2 sin commitear, antes de 3-commit.
 
 ## 4. Historial
 Números de suite: `pytest -m "not live"` (4 deseleccionados `live`).
@@ -238,6 +265,107 @@ desglose), 1 nit corregido (texto "in person" solo si no hay Protección ni
 envío), 1 nit aplazado.
 Suite: 0 fallos / 3 384 (23 tests nuevos). mypy 0 (107 ficheros), ruff 7.
 
+**R1**, primera prueba real contra Wallapop (2026-12-05), solo observación; ni
+código ni tests tocados. Red solo a Wallapop con el cliente Playwright del bot,
+envuelto por un guardián externo (2,5 s entre búsquedas, presupuesto de 30
+comparables, parada ante el primer 403/429/timeout/formato raro): 22 peticiones
+(3 de candidatos, 3 de lotes, 16 de comparables), ningún bloqueo ni error.
+- Parte A (`scan` real, descubrimiento PS4/PS5/Switch, 4 resultados por
+  búsqueda): 12 anuncios, todos IGNORED (consolas y mandos), 18,7 s. La
+  búsqueda por categoría + plataforma devuelve hardware, no lotes.
+- Parte B ("lote juegos ps4/ps5/switch", 1 página): 109 anuncios únicos →
+  10 ELIGIBLE_LOT, 76 AMBIGUOUS (34 `unresolved_sale_terms`, 21
+  `ambiguous_multiplatform`, 20 `unsupported_edition`, 1 contextual), 23
+  IGNORED (18 `no_included_game`). 69 anuncios con contenido no reconocido.
+- 3 lotes valorados (uno por plataforma): los 3 salen SKIP (dos `overpriced_lot`
+  y uno `incomplete_valuation`). GTA V PS4 se queda sin comparables (los 40
+  resultados se descartan en el filtro).
+- Tiempos: búsqueda de anuncios 1,1-5,9 s (primera, con arranque de Chromium);
+  comparable 1,0-2,6 s (media 1,36 s); lote valorado 7,5-11,1 s, de los que la
+  mayor parte es la pausa de cortesía entre búsquedas.
+- Datos en `output/r1/` (ignorado por git), sin datos del vendedor; scripts
+  fuera del repo. Detalle de hallazgos en la sección 8.
+- Corrección (3-0): una descripción de R1 contenía el nombre de la tienda de un
+  vendedor en su firma; se sustituyó por `[VENDEDOR]` en `output/r1/` y en el
+  dataset. No había otros nombres (escaneo de líneas de firma).
+
+**3-0**, diagnóstico de comparables y dataset real (commiteado en `bafa067` y `127f483`; sin cambiar
+comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
+40 anuncios) con el guardián de R1, en `output/r3-0/`.
+- De los 40: 6 descartes correctos (otro juego, solo carátula, solo caja, un
+  lote, una consola, un código digital), 21 falsos negativos claros y 13
+  dudosos ("Premium Edition", decisión de producto). Causa raíz en la sección 8.
+- Los anuncios de comparables de FC 24 PS4 y Donkey Kong de R1 no se habían
+  guardado: no se analizaron (sin más peticiones).
+- Dataset `tests/fixtures/real_listings/r1_lots.json`: los 109 anuncios de R1
+  anonimizados (ids sintéticos `r1-001`...`r1-109`, solo título, descripción,
+  precio y moneda), con README. Benchmark `tools/benchmarks/extraction_benchmark.py`
+  → `r1_baseline_metrics.json` (10 ELIGIBLE_LOT, 76 AMBIGUOUS, 23 IGNORED,
+  idéntico a R1). `tests/unit/test_extraction_benchmark.py` exige regenerar las
+  métricas a propósito si el extractor cambia.
+
+**3P-1**, residuo de alias en `needs_identity_resolution` (commiteado en `127f483`).
+- Antes se quitaba del texto solo la coincidencia más larga de un nombre; ahora
+  se quitan todas las apariciones de todos los nombres de la MISMA identidad
+  (nombre canónico, texto detectado y alias), de más largo a más corto y por
+  palabras enteras. Los nombres de otras identidades nunca se quitan.
+- Los alias llegan por un puerto de dominio, `IGameNameSource.names_for(game)`
+  (`src/domain/interfaces/game_names.py`), implementado por el registro en uso:
+  `PackagedGameCatalog` (índice en memoria) y `SqliteGameRegistry` (consulta por
+  `release_id` en cada llamada, así ve los alias aprendidos después, p. ej. con
+  IGDB). La composición inyecta el mismo registro en el filtro de comparables,
+  en `VerifiedMetadataResolver` y en el orquestador. La coincidencia de identidad
+  usa las reglas de `GameIdentity`.
+- GTA V PS4 (40 anuncios reales, fixture `r3_0_gta_v_ps4_comparables.json`):
+  comparables aceptados 0 → 15. La ruta individual ya no marca
+  "Grand Theft Auto V (GTA V) PS4" como `UNCONFIRMED_IDENTITY`.
+- Benchmark R1 sin cambios (109 lotes, ninguno ELIGIBLE_INDIVIDUAL: el paso de
+  identidad no se les aplica). Suite 3 450.
+- Solo el nombre canónico y el texto detectado hacen que una frase de la
+  descripción cuente como "nombra el producto" (como antes); los alias solo se
+  quitan como nombre. Lo exige un test (hallazgo de la revisión de 3P-1).
+
+**3P-2**, precio típico (TERMINADO, commiteado en `127f483`).
+- Red: 4 búsquedas reales de 1 página con el guardián de R1 (SMO, DKC Tropical
+  Freeze, Super Mario Maker 2, AC Mirage PS5), sin bloqueos. Fixture anonimizado
+  `r3p2_typical_price_comparables.json` (159 anuncios) con etiqueta de verdad
+  por anuncio (`comparable_valido` true/false/"dudoso" y `motivo`, reglas en el
+  README): 115 válidos, 24 no válidos, 20 dudosos.
+- Algoritmo (dominio puro + `ResaleOutlierRemoval` + `TypicalMarketPriceEstimator`):
+  basura < 0,50 × mediana; Tukey solo por arriba, recalculado tras la basura y con
+  las abstenciones de siempre; apoyo en [p − t, p + t], t = max(5 % p, 0,50);
+  mediana de la ventana elegida a céntimos (ROUND_HALF_UP); apoyo < 3 → mediana
+  limpia y `typical_price_supported = False`. La confianza mantiene su fórmula.
+  `group_selection`: "largest" (más apoyo, empate al más barato) o
+  "cheapest_supported" (el precio más barato con apoyo ≥ 3).
+- Primera calibración sobre los aceptados por el filtro: SMM 24,50 y ACM 12,00
+  fuera de rango → parada. Decisión del usuario: calibrar el ESTIMADOR sobre los
+  VÁLIDOS y medir el filtro aparte.
+- Calibración sobre los válidos: ninguna estrategia acierta los 4. "largest":
+  SMO 30,00 ✓, DKC 30,00 ✓, SMM 24,50 ✗ (19–20), ACM 12,00 ✗ (9,99–10).
+  "cheapest_supported": SMO 27,00 ✗ (29,99–30), DKC 28,00 ✓, SMM 20,00 ✓,
+  ACM 10,00 ✓. GTA V PS4: 15,00 / 12,00.
+- Benchmark de recall del filtro (`comparable_recall_benchmark.py`,
+  métricas guardadas): SMO 0,7667, DKC 0,2000, SMM 0,6552, ACM 0,8710; total
+  0,6435 (precisión 0,9737). Es la cifra que tiene que subir el 3A.
+- `[pricing]` en la config (por defecto `median`; parámetros solo con
+  `typical`), composición en las dos rutas, línea "Price method" en la cabecera
+  COST ASSUMPTIONS y `cost_assumptions.price_method` en el JSON.
+- **Decisión del usuario (2026-12-05)**: `group_selection = "cheapest_supported"`
+  (grupo claro más barato, más prudente frente a BUY falsos) y
+  `quick_sale_discount_per_item = "0.50"` en los dos TOML de ejemplo (antes 1,50
+  con la mediana). El código y el esquema siguen con `method = "median"` por
+  defecto; "largest" sigue disponible y cubierto por tests unitarios.
+- Regresión fija sobre los válidos (`test_typical_price_calibration.py`): SMO
+  27,00 (apoyo 3), DKC 28,00 (7), SMM 20,00 (9), ACM 10,00 (7), GTA V PS4 12,00
+  (3); venta con rebaja 0,50: 26,50 / 27,50 / 19,50 / 9,50 / 11,50. El usuario
+  validó exactamente ACM 9,50 y GTA V 11,50; SMM y DKC se corrigieron al etiquetar
+  los válidos.
+- Oráculo de los TOML de ejemplo (lote 30 €, referencias 20/25/15) cambiado a
+  propósito por la rebaja: ingreso 58,50, sobres 1,50, colchón 2,925, compra
+  35,69, beneficio 18,385 (antes 15,535), margen 31,43 %, ROI 51,51 %. Los
+  oráculos del 2B con configuración explícita (15,535 y 12,925) no cambian.
+
 
 ## 5. Decisiones de producto
 - **Tipos de fragmento** (`SaleFragmentKind`): `KNOWN_ITEM`, `NOISE`,
@@ -287,6 +415,26 @@ Suite: 0 fallos / 3 384 (23 tests nuevos). mypy 0 (107 ficheros), ruff 7.
   (tarifa de Wallapop España). No se modelan tiempo ni fiscalidad.
 - **Compra por encima de 2 500 €**: SKIP con `protection_unavailable`, nunca una
   excepción hacia fuera del analizador.
+- **Plataformas del usuario (3-0)**: PS3, PS4, PS5, Xbox 360, Xbox One, Xbox
+  Series X|S, Nintendo Switch y **Nintendo Switch 2** (plataforma nueva). Estado
+  actual: las 8 existen en `Platform` y en el emparejador de plataformas, pero
+  el catálogo solo tiene 7 ficheros (falta Switch 2) y PS4 solo 50 títulos.
+- **Lista de juegos que crece sola con IGDB (3-0)**: el catálogo no se mantiene
+  a mano; los juegos no reconocidos se identifican con IGDB (proveedor que ya
+  existe, opcional y apagado por defecto) y pasan a la lista. Diseño pendiente
+  (bloque 3 / 8): cuándo se consulta, cómo se confirma y cómo se guarda.
+
+- **Precio típico (3P-2)**: regla del revendedor ("vendo 1 €, como mucho 2, por
+  debajo del precio al que está la mayoría"): el precio de referencia es la moda
+  con tolerancia (parámetros fijos 0,50 / 5 % / 0,50 € / 3, no se ajustan a los
+  datos) y la rebaja de venta rápida (0,50 en los ejemplos) se aplica después.
+  Aprobado: IQR tras el paso 1, ventana cerrada, ROUND_HALF_UP y formato
+  "0.50 EUR" en la cabecera. Estrategia elegida por el usuario:
+  "cheapest_supported" (el grupo claro más barato).
+- **Calibración con verdad etiquetada (3P-2)**: el estimador se calibra sobre los
+  anuncios VÁLIDOS del fixture; el filtro se mide aparte con recall. Silencio
+  sobre la caja = completo; ediciones con nombre, región japonesa y formato
+  ambiguo ("formato tarjeta", "cartucho de juego") = dudoso (excluidos).
 
 ## 6. Recorrido de un anuncio de lote
 1. `src/presentation/cli/main.py` `main()` → `composition.py`
@@ -345,6 +493,34 @@ Suite: 0 fallos / 3 384 (23 tests nuevos). mypy 0 (107 ficheros), ruff 7.
 
 ## 8. Deuda aplazada
 Ninguno de estos puntos produce un BUY falso salvo que se indique.
+- Falsos negativos de comparables que quedan tras 3P-1 (fixture GTA V), los
+  arreglará el léxico (bloque 3A):
+  - `g019`: "El plástico que se ve es protector para el polvo" descarta por
+    palabra de otro producto (`rule_based_comparable_filter.py:121-126`,
+    `_OTHER_PRODUCT`, "protector").
+  - `g004`: la descripción empieza por el nombre y sigue con el estado
+    ("Condición: disco, caja y portada como nueva...") y se lee como residuo de
+    identidad (`candidate_identity.py`, vía `rule_based_comparable_filter.py:97`).
+- 3P-2, filtro de comparables (benchmark de recall), para el 3A:
+  - Falsos negativos: "funciona perfectamente, idiomas disponibles..." como
+    residuo de identidad (4 en SMM, también en DKC), "Incluye el modo Funky",
+    "funda original" como producto ("funda"), términos de venta y multiplataforma.
+  - Falsos positivos: "Formato físico solo cartucho" (smo005) y "No incluye
+    caja" (smm040) se aceptan.
+  - Recall total 0,64 (DKC 0,20): es la cifra que tiene que subir el 3A.
+- 3P-2, precio típico (deuda, sin implementar):
+  - La confianza no se penaliza cuando el apoyo del grupo es bajo (p. ej. SMO
+    con apoyo 3, 27,00 frente a la lectura 29,99–30), ni cuando
+    `typical_price_supported = False`; tampoco se muestra por oportunidad.
+  - `window_min_eur` se aplica en la moneda del dataset aunque se llame EUR.
+- Revisión 3P-1, no aplicado:
+  - Con persistencia, `SqliteGameRegistry.names_for` abre una conexión por
+    llamada (una por comparable y por candidato). Coste de velocidad (bloque 6).
+  - `RuleBasedComparableFilter` y `VerifiedMetadataResolver` usan el catálogo
+    empaquetado si no se les inyecta `game_names`; la composición sí lo inyecta,
+    pero ningún test comprueba que todos reciban el mismo registro.
+  - Previo: la búsqueda de palabras de lote u otro producto del filtro solo
+    quita el nombre canónico y el texto detectado, no los alias.
 - Prefijos "red" o "god" en exclusiones: una palabra inicial común marca
   exclusión ("Busco funda red" en un lote con RDR2). Origen: code-review 1B-1.
 - "No le falta nada" bloquea porque contiene "falta". Origen: 1B-1.
@@ -382,13 +558,77 @@ Ninguno de estos puntos produce un BUY falso salvo que se indique.
   de compra, habría que añadirlo también allí (un test la compara hoy con
   `total_acquisition_cost`).
 
+### Hallazgos de R1 (2026-12-05, 109 anuncios reales de "lote juegos ...")
+Ordenados por impacto (nº de anuncios afectados; un anuncio puede tener varios):
+1. **Cabeceras de plantilla leídas como contenido desconocido** (63 anuncios,
+   54 AMBIGUOUS): el título repetido en la descripción y frases como
+   "Conjunto de cinco videojuegos para la consola PlayStation 4." o
+   "Lote de 5 juegos para PS4" acaban como `UNKNOWN_EXTRA`. Además, 24
+   fragmentos de logística/precio ("envío rápido", "precio fijo", "envíos cada
+   día...") también se leen como extras.
+2. **Huecos del catálogo** (55 anuncios con viñetas de juegos no reconocidos,
+   50 AMBIGUOUS; 18 IGNORED como `no_included_game` aunque listan juegos): los
+   más repetidos no existen en PS4 (FIFA 16-21, Rayman Legends, Crash Bandicoot
+   N. Sane Trilogy, Mafia III, CoD Black Ops 4, Watch Dogs, LEGO Jurassic World,
+   Crash Team Racing). PS4 solo tiene 50 títulos.
+3. **`ambiguous_multiplatform`** (21 anuncios): lotes PS4 + PS5 y juegos PS4
+   detectados como su versión PS5 (p. ej. "Resident Evil Village / PS5" en un
+   lote de PS4).
+4. **`unsupported_edition` sobre el lote entero** (20 anuncios): una sola
+   mención basta para descartar todo: "sin caja/manual/carátula/disco" (8),
+   "DLCs" (6), "deluxe/edición coleccionista/steelbook" (6). Los 7 anuncios con
+   "sin caja"/"solo disco" quedaron AMBIGUOUS (decisión pendiente del bloque 3).
+5. **Títulos partidos y alias en español**: "Crash Bandicoot N" / "Sane
+   Trilogy", "New Super Mario Bros. U" / "U Deluxe" (el punto parte la frase);
+   "Uncharted 4: El desenlace del ladrón" y "God of War (PlayStation Hits)" dan
+   `IDENTITY_CONFLICT` (26 fragmentos).
+- Además: la búsqueda de descubrimiento (categoría + plataforma) solo trae
+  hardware; GTA V PS4 se quedó sin comparables tras el filtro; varios juegos
+  tienen pocos comparables (FC 24 PS4: 3, confianza 0,10).
+
+### Diagnóstico 3-0: GTA V PS4 sin comparables (40 anuncios reales)
+| Regla que descarta | Anuncios | Correctos / falsos negativos |
+|---|---|---|
+| `candidate_identity.py:53-56` vía `rule_based_comparable_filter.py:91` (`needs_identity_resolution`) | 18 | 1 correcto (solo carátula) / 17 falsos negativos |
+| `rule_based_comparable_filter.py:89`, elegibilidad `unsupported_edition` ("Premium Edition", patrón de `rule_based_candidate_eligibility_policy.py:73`) | 14 | 1 correcto (solo caja) / 13 dudosos |
+| `rule_based_comparable_filter.py:89`, `unresolved_sale_terms` | 4 | 4 falsos negativos |
+| `rule_based_comparable_filter.py:89`, multiplataforma / hardware / formato | 3 | 3 correctos (lote, consola, código) |
+| `wallapop_price_collector.py:299` (identidad no detectada) | 1 | 1 correcto (Mafia Trilogy) |
+- **Causa raíz principal**: `needs_identity_resolution` quita del título solo la
+  coincidencia MÁS LARGA del nombre; el alias del mismo juego entre paréntesis
+  ("Grand Theft Auto V (GTA V) - PS4") queda como residuo y se toma por una
+  identidad incompleta (16 anuncios). La misma función se usa para candidatos
+  individuales (`UNCONFIRMED_IDENTITY`), así que también afecta a esa ruta.
+- **Segunda causa**: "Premium Edition" es una edición no soportada global; en
+  estos 40 anuncios es lo más común para GTA V PS4 (13).
+- **Tercera**: "Incluye el mapa / el disco / el folleto" se lee como contenido
+  desconocido (`UNKNOWN_EXTRA`), igual que el hallazgo 1 de R1.
+- **Arreglo propuesto** (el punto 1 se aplicó en 3P-1): (1) en `partial()` quitar todas las
+  coincidencias de todos los nombres y alias de la MISMA identidad (no solo la
+  más larga) antes de medir el residuo; riesgo: un alias corto que sea prefijo
+  de otro juego; tests: los títulos reales de este diagnóstico con alias
+  (aceptados), y "GTA V (GTA IV)", "GTA V Online", "GTA V Premium" y secuelas
+  (rechazados). (2) Ediciones por identidad en el catálogo en vez de una lista
+  global (decisión del usuario para "Premium Edition"). (3) Contenido estándar
+  ("mapa", "folleto", "disco del juego") como ruido en el léxico, dentro del
+  bloque 3.
+
 ## 9. Plan de bloques
 1C limpieza y commits (hecho) → 1D finales de línea (hecho) → 2 costes reales → 3 extractor tolerante y lote
 incompleto → 4 analizar URL → 5 búsqueda de lotes → 6 velocidad → 7 precio
 realista → 8 desconocidos / IA.
 
-**Bloque 2 hecho, commiteado y subido** (2A, 2B y 2C).
-**Siguiente: prueba real con Wallapop (sub-bloque R1)**; después, el bloque 3.
+**Bloque 2 hecho, commiteado y subido** (2A, 2B y 2C). **R1 hecho** (prueba
+real, solo observación).
+**3-0 hecho** (diagnóstico de GTA V y dataset real con benchmark).
+**3P-1 hecho** (residuo de alias; GTA V 0 → 15 comparables).
+**3P-2 hecho** (precio típico, "cheapest_supported" y rebaja 0,50 en los ejemplos).
+**3-commit hecho**: R1, 3-0, 3P-1 y 3P-2 commiteados y subidos, con el
+mini-arreglo de `group_selection` obligatorio.
+**Siguiente: 3A** (léxico: cabeceras, logística, estado; recall del filtro
+0,64 → subir; falsos positivos "solo cartucho" y "no incluye caja"), midiendo
+cada cambio con los benchmarks de `tests/fixtures/real_listings/`. Después,
+ediciones ("Premium Edition", pendiente de decisión del usuario).
 
 ## 10. Correcciones al documento de contexto antiguo
 - **El clasificador con IA nunca existió.** Sin rastro de `anthropic`, LLM ni
