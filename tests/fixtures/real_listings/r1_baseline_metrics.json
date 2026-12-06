@@ -1,0 +1,107 @@
+{
+  "dataset": "tests/fixtures/real_listings/r1_lots.json",
+  "listings": 109,
+  "by_disposition": {
+    "ambiguous": 76,
+    "ignored": 23,
+    "eligible_lot": 10
+  },
+  "by_reason": {
+    "ambiguous": {
+      "unresolved_sale_terms": 34,
+      "ambiguous_multiplatform": 21,
+      "unsupported_edition": 20,
+      "contextual_reference_only": 1
+    },
+    "eligible_lot": {
+      "eligible_multi_game_lot": 10
+    },
+    "ignored": {
+      "no_included_game": 18,
+      "accessory_or_controller": 2,
+      "unsupported_hardware": 2,
+      "unsupported_format": 1
+    }
+  },
+  "blocking_fragments_in_ambiguous_by_kind": {
+    "unknown_extra": 395,
+    "identity_conflict": 26,
+    "condition_risk": 11,
+    "count_conflict": 1
+  },
+  "top_blocking_fragments_in_ambiguous": {
+    "condition_risk": [
+      [
+        "los dos últimos se incluyen únicamente en cartucho, sin caja",
+        4
+      ],
+      [
+        "- luigi mansion 3 (sin caràtula) -> 25€",
+        1
+      ],
+      [
+        "- sin caja",
+        1
+      ],
+      [
+        "- the last of us parte ii, se puede jugar en castellano tambien, solo la caratula esta en italiano",
+        1
+      ],
+      [
+        "dos juegos con caja original y tres sin caja, tal y como se aprecia en las fotografías",
+        1
+      ]
+    ],
+    "count_conflict": [
+      [
+        "colección de diez juegos para playstation 4. juegos que funcionan pero que tienen algo dañadas las caratulas y las cajas",
+        1
+      ]
+    ],
+    "identity_conflict": [
+      [
+        "- god of war (playstation hits)",
+        2
+      ],
+      [
+        "- bloodborne (playstation hits)",
+        1
+      ],
+      [
+        "- ea sports fifa 23 legacy edition",
+        1
+      ],
+      [
+        "- fifa 14 para playstation 3.",
+        1
+      ],
+      [
+        "- god of war remastered",
+        1
+      ]
+    ],
+    "unknown_extra": [
+      [
+        "envío rápido",
+        5
+      ],
+      [
+        "conjunto de cinco videojuegos para la consola playstation 4.",
+        4
+      ],
+      [
+        "- crash bandicoot n",
+        3
+      ],
+      [
+        "- fifa 18",
+        3
+      ],
+      [
+        "- fifa 19",
+        3
+      ]
+    ]
+  },
+  "listings_with_unrecognized_content": 69
+}
