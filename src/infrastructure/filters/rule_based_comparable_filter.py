@@ -3,6 +3,7 @@
 import re
 from decimal import Decimal
 
+from domain.entities import sale_text_lexicon as lexicon
 from domain.entities.candidate_classification import CandidateDisposition
 from domain.entities.candidate_listing import CandidateListing
 from domain.entities.detected_game import DetectedGame, DetectionMethod
@@ -118,6 +119,14 @@ class RuleBasedComparableFilter(IComparableFilter):
                     r"\b(?:pero|incluye|contiene)\b", clause
                 ):
                     continue
+                # 3A-2 c): a copy without its box or cover, or only the media, is
+                # worth less; its price must not count (risk lexicon, reused).
+                if lexicon.CONDITION_RISK.search(lexicon.MISSING_PART.sub("sin ", clause)):
+                    return False
+                # 3A-2 b): the game's own box or wrapping, named in the
+                # description, is not another product; in the title it still is.
+                if section is listing.description:
+                    clause = lexicon.OWN_PACKAGING.sub(" ", clause)
                 if any(
                     not self._eligibility._is_contextual_product(clause, match.start(), match.end())
                     for pattern in (_BUNDLE, _OTHER_PRODUCT)

@@ -1,6 +1,7 @@
-"""Comparable filter recall over the labelled r3p2 real listings (no network).
+"""Comparable filter recall over the labelled real listings (no network).
 
-Each listing of r3p2_typical_price_comparables.json carries a ground-truth label
+Each listing of r3p2_typical_price_comparables.json (four games) and of
+r3_0_gta_v_ps4_comparables.json (GTA V PS4, labelled in 3A-2) carries a ground-truth label
 "comparable_valido" (true / false / "dudoso", rules in the fixture README). The
 listings of each search go through the bot's own collector (detector, target
 identity and RuleBasedComparableFilter), replayed offline, and the accepted ones
@@ -45,6 +46,7 @@ from infrastructure.filters.rule_based_comparable_filter import (  # noqa: E402
 
 FIXTURE_DIR = REPOSITORY_ROOT / "tests" / "fixtures" / "real_listings"
 DEFAULT_DATASET = FIXTURE_DIR / "r3p2_typical_price_comparables.json"
+GTA_V_DATASET = FIXTURE_DIR / "r3_0_gta_v_ps4_comparables.json"
 DEFAULT_METRICS = FIXTURE_DIR / "r3p2_comparable_recall_metrics.json"
 LABELS = (True, False, "dudoso")
 RATIO = Decimal("0.0001")
@@ -64,7 +66,17 @@ class ReplayedSearch(IMarketplaceSearch):
 
 
 def load_searches(path: Path = DEFAULT_DATASET) -> list[dict[str, Any]]:
+    """The four r3p2 searches, then GTA V PS4 (3-0) as the fifth game "gta"."""
     searches: list[dict[str, Any]] = json.loads(path.read_text(encoding="utf-8"))["searches"]
+    gta = json.loads(GTA_V_DATASET.read_text(encoding="utf-8"))
+    searches.append(
+        {
+            "key": "gta",
+            "query": "Grand Theft Auto V PS4",
+            "target": gta["target"],
+            "listings": gta["listings"],
+        }
+    )
     return searches
 
 
@@ -133,7 +145,7 @@ def compute_metrics(searches: Sequence[dict[str, Any]]) -> dict[str, object]:
     accepted_valid = sum(game["accepted_valid"] for game in games.values())
     accepted_invalid = sum(game["accepted_invalid"] for game in games.values())
     return {
-        "dataset": DEFAULT_DATASET.name,
+        "datasets": [DEFAULT_DATASET.name, GTA_V_DATASET.name],
         "games": games,
         "total": {
             "valid": valid,
@@ -151,7 +163,7 @@ def render(metrics: dict[str, object]) -> str:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Comparable filter recall over the labelled r3p2 real listings."
+        description="Comparable filter recall over the labelled real listings (r3p2 and GTA V)."
     )
     parser.add_argument("--write", action="store_true", help=f"write {DEFAULT_METRICS.name}")
     arguments = parser.parse_args(argv)

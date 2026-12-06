@@ -30,6 +30,25 @@ for the extractor (detection + eligibility policy). It is public listing text.
   Blocking fragments are counted for every AMBIGUOUS listing, whatever its
   reason (as in R1), so a listing that is ambiguous for, e.g., "Premium
   Edition" still adds its fragments to the ranking.
+- Blockers per AMBIGUOUS listing (3A-2, `blockers_per_ambiguous_listing`,
+  measurement only): each AMBIGUOUS listing gets the set of blocker CATEGORIES
+  it still has, by the block that would remove them:
+  `juego_no_reconocido` (a listed game or a count the catalog does not know, or
+  no game detected at all), `edicion` (3E), `riesgo_por_juego` (3D),
+  `multiplataforma` (3C), `precio_por_juego` (a price in a fragment or an
+  unresolved price basis), `alias_o_subtitulo` (3B, a known game with extra
+  name words) and `otro`. The reason gates of the policy (multiplatform,
+  edition) count too, and a listing with no included game also carries
+  `juego_no_reconocido` (nothing detected) or `otro` (games only as context).
+  A blocking fragment takes the first rule that applies, in that order: risk,
+  money, edition (the policy's own variant patterns), another platform than the
+  included games, identity conflict, list item or count claim, other.
+  Outputs: `listings_by_category_count` (histogram), `single_category` (which
+  category the one-category listings have), `listings_with_category`, and
+  `unlockable_if_category_removed`: a read-only simulation, listings whose
+  categories are only that one and that have an included game to value (so
+  removing it leaves nothing blocking). It never runs a different code path
+  of the bot.
 - `tests/unit/test_extraction_benchmark.py` checks that the benchmark runs, is
   deterministic and matches `r1_baseline_metrics.json`. When the extractor
   changes on purpose, regenerate the metrics with
@@ -46,22 +65,32 @@ final privacy review (3-commit) a pickup town became `[UBICACION]` (`g004`) and
 an unexplained code with 7 digits (a possible reference) became `[REFERENCIA]` (`g009`); no verdict
 changed.
 
-Each listing also carries the approved verdict for the target
-Grand Theft Auto V / PS4:
-- `expected`: `ACCEPTED` (valid comparable) or `REJECTED`.
-- `rule` (only when rejected), by name, so it survives line shifts:
+Until 3A-2 each listing carried the filter's approved verdict (`expected`,
+`rule`), which fixed behaviour, not truth. Since 3A-2 it carries a
+ground-truth label instead, `comparable_valido` (`true`, `false`, `"dudoso"`)
+and `motivo`, with the SAME written rules as r3p2 (next section), plus one
+reason that only appears here: `solo_codigo` (false, a download code without
+the physical game). Counts: 19 valid, 7 not valid, 14 doubtful.
 
-| rule | where (at 3P-1) |
-|---|---|
-| `not_eligible_individual` | `rule_based_comparable_filter.py:95` (eligibility is not ELIGIBLE_INDIVIDUAL: editions, lots, consoles, codes, unrecognized contents) |
-| `identity_residue` | `rule_based_comparable_filter.py:97` (`needs_identity_resolution`: text left after every name of the game) |
-| `other_product` | `rule_based_comparable_filter.py:121-126` (other product words, e.g. "protector") |
-| `target_not_detected` | `wallapop_price_collector.py:287-299` (the target identity is not detected) |
+| id | label | motivo | why |
+|---|---|---|---|
+| g002 g004 g007 g010 g012 g013 g014 g015 g016 g017 g019 g024 g026 g028 g029 g030 g036 g037 g038 | true | `valido` | one physical GTA V PS4, complete or nothing said about the box |
+| g001 g003 g005 g008 g018 g021 g023 g025 g027 g032 g034 g035 g040 | dudoso | `edicion` | Premium Edition (pending, 3E) |
+| g020 | dudoso | `edicion` | "contiene el folleto del Criminal Enterprise Starter Pack": that pack is the Premium Edition content, so it reads as a Premium copy without saying so |
+| g006 g009 g022 | false | `solo_caja` | the cover or the box without the game (g009: user decision, 3A-2) |
+| g011 | false | `otro_juego` | Mafia Trilogy |
+| g031 | false | `lote` | three games, GTA V for PS3 |
+| g033 | false | `consola` | PS4 console with GTA V |
+| g039 | false | `solo_codigo` | only the Criminal Enterprise Starter Pack code |
 
-`tests/integration/test_gta_v_ps4_comparables.py` checks every verdict and
-rule. Two rejections are known false negatives kept on purpose until the
-lexicon work (block 3A): `g019` ("protector para el polvo", `other_product`)
-and `g004` (condition wording in the description, `identity_residue`).
+`tests/integration/test_gta_v_ps4_comparables.py` checks the truth, not past
+verdicts: every listing the filter accepts is labelled valid (hard rule), and
+the GTA V recall is the regression value saved by the recall benchmark (game
+`gta`). Valid listings the filter still misses (3A-2): `g004` (the seller
+separates sentences with emojis, so the whole description reads as text after
+the name) and `g029` ("Incluye el mapa físico original en el interior de la
+caja": "fisico", "original", "interior" are not neutral). The typical price
+calibration takes the GTA V valid listings from these labels too.
 
 # Real comparables with ground truth: typical price calibration (3P-2)
 
@@ -109,7 +138,8 @@ which are not stored, usually show it); one that says it has no box does not.
   fixes the regression values of the strategy chosen by the user
   (`group_selection = "cheapest_supported"`, 2026-12-05) for the four games and
   GTA V PS4 (`r3_0_gta_v_ps4_comparables.json`).
-- `tools/benchmarks/comparable_recall_benchmark.py` replays each search
+- `tools/benchmarks/comparable_recall_benchmark.py` (since 3A-2 also GTA V
+  PS4 from `r3_0_gta_v_ps4_comparables.json`, as the fifth game `gta`) replays each search
   through the bot's collector (detector, target identity and comparable
   filter) and compares the accepted listings with the labels:
   `recall = accepted valid / valid`, `precision = accepted valid / (accepted

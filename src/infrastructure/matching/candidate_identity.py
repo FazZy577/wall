@@ -2,6 +2,7 @@
 
 import re
 
+from domain.entities import sale_text_lexicon as lexicon
 from domain.entities.candidate_listing import CandidateListing
 from domain.entities.detected_game import DetectedGame, DetectionMethod
 from domain.interfaces.game_names import IGameNameSource
@@ -17,6 +18,12 @@ _SALE_TEXT = re.compile(
     r"premium condition|deluxe estado|especial para regalo|ultima unidad|"
     r"sin contenido adicional|dlc (?:no incluido|disponible por separado))\b"
 )
+# 3A-2 a): neutral state (category c of docs/lexicon/README.md) is not identity.
+# A description sentence after the name is read with the same neutral words as
+# the lot reader (sale wording, grammar and c). The title only admits c), and
+# not the game's paperwork or media: "X caja" or "X cartucho" may be the whole sale.
+_DESCRIPTION_NEUTRAL = lexicon.NOISE_WORDS | lexicon.STATE_WORDS
+_TITLE_NEUTRAL = lexicon.NEUTRAL_STATE_WORDS - lexicon.PACKAGING_WORDS
 _MONEY = re.compile(r"(?<!\w)\d+(?:[.,]\d{1,2})?\s*(?:€|euros?\b|eur\b)", re.IGNORECASE)
 _PRODUCT_ASSERTION = re.compile(r"^(?:vendo|se vende|el juego es)\s+")
 
@@ -56,7 +63,7 @@ def needs_identity_resolution(
     # Only these two start a description product check, as before 3P-1.
     detected_names = {without_platform(game.canonical_name), without_platform(game.matched_text)} - {""}
 
-    def partial(text: str) -> bool | None:
+    def partial(text: str, *, in_title: bool = False) -> bool | None:
         title = without_platform(text)
         if not any(pattern.search(title) for pattern in patterns):
             return None
@@ -64,9 +71,11 @@ def needs_identity_resolution(
         for pattern in patterns:
             residual = pattern.sub(" ", residual)
         residual = _CONTEXT.split(residual, maxsplit=1)[0]
-        return bool(_SALE_TEXT.sub(" ", residual).strip())
+        residual = lexicon.PHOTO_REFERENCE.sub(" ", _SALE_TEXT.sub(" ", residual))
+        neutral = _TITLE_NEUTRAL if in_title else _DESCRIPTION_NEUTRAL
+        return any(word not in neutral for word in residual.split())
 
-    title_partial = partial(listing.title)
+    title_partial = partial(listing.title, in_title=True)
     if title_partial is None:
         description_partial = partial(listing.description)
         return description_partial is not False

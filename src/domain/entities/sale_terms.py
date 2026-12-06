@@ -212,7 +212,10 @@ _UNCERTAIN_PRICE = re.compile(
 )
 _TOGETHER = lexicon.TOGETHER
 _CONTEXT = lexicon.CONTEXT
-_CLAUSE_SPLIT = re.compile(r"[;\n]|(?<!\d)\.(?!\d)")
+# A dot ends a clause, except inside a number or after an initial: one capital
+# letter alone ("Crash Bandicoot N. Sane Trilogy"). Roman numerals I, V and X
+# are not initials ("Incluye GTA V. Envio rapido." is two clauses). 3A-1 d).
+_CLAUSE_SPLIT = re.compile(r"[;\n]|(?<!\d)(?<![^A-Za-z0-9][A-HJ-UWYZ])(?<!^[A-HJ-UWYZ])\.(?!\d)")
 _LIST_MARKER = re.compile(r"^\s*(?:[-*•]\s*|\d+[.)]\s+)")
 _MONEY = re.compile(r"\b\d+(?:[.,]\d{1,2})?\s*(?:€|euros?\b|eur\b)", re.IGNORECASE)
 
@@ -327,8 +330,16 @@ _OUTSIDE_LIST_OPEN_ENDED = re.compile(
 
 
 _KNOWN = "knownitem"
+# Words that never identify content in an item part (1B-2 noise + 3A-1 c state).
+_NEUTRAL_WORDS: Final = lexicon.NOISE_WORDS | lexicon.STATE_WORDS
+_HEADER_WORDS: Final = (
+    lexicon.HEADER_LOT_WORDS
+    | lexicon.HEADER_GAME_WORDS
+    | lexicon.HEADER_CONNECTORS
+    | lexicon.HEADER_ADJECTIVES
+)
+_HEADER_ANCHORS: Final = lexicon.HEADER_LOT_WORDS | lexicon.HEADER_GAME_WORDS
 _PART_SEPARATORS: Final = frozenset({"+", "y", "e", "and"})
-_BOX_OR_MANUAL_ONLY = re.compile(r"(?:incluye|contiene) (?:la |el )?(?:caja|manual|caja y manual)")
 
 
 def _name_pattern(name: str) -> re.Pattern[str]:
@@ -420,17 +431,25 @@ class _ItemListReader:
                     continue
                 item_list_seen = True
                 if not lot_context and not referenced:
-                    # Outside a lot, "incluye X" without a known name is extra content
-                    # unless it only lists the box or the manual.
-                    if _BOX_OR_MANUAL_ONLY.fullmatch(normalized):
-                        fragments.append(SaleFragment(text, SaleFragmentKind.NOISE))
-                    else:
-                        fragments.append(
-                            SaleFragment(text, SaleFragmentKind.UNKNOWN_EXTRA, unknown_extra_count=1)
-                        )
+                    fragments.append(self._included_without_name(text, normalized))
                     continue
                 fragments.append(self._item_fragment(text, sequence, normalized, referenced))
         return tuple(fragments), outside_list_resolved
+
+    @staticmethod
+    def _included_without_name(text: str, normalized: str) -> SaleFragment:
+        """Outside a lot, "incluye X" without a known name (3A-2).
+
+        Only the game's own packaging (b) and neutral state (c) are noise: "la
+        caja original y el cartucho del juego". Risk keeps its kind, and any
+        other word is extra content ("el modo Funky", "funda de regalo").
+        """
+        if lexicon.CONDITION_RISK.search(normalized):
+            return SaleFragment(text, SaleFragmentKind.CONDITION_RISK)
+        words = lexicon.OWN_PACKAGING.sub(" ", lexicon.PHOTO_REFERENCE.sub(" ", normalized))
+        if all(word in _NEUTRAL_WORDS for word in words.split()):
+            return SaleFragment(text, SaleFragmentKind.NOISE)
+        return SaleFragment(text, SaleFragmentKind.UNKNOWN_EXTRA, unknown_extra_count=1)
 
     def _outside_list_resolved(self, normalized: str) -> bool:
         """A stated game count or open-ended wording outside the item list."""
@@ -491,6 +510,7 @@ class _ItemListReader:
         work = sequence
         for pattern in self._patterns.values():  # longest names first
             work = pattern.sub(_KNOWN, work)
+        work = lexicon.PLATFORM_SPELLING.sub(r"ps\1", work)
         if self._platforms is not None:
             work = self._platforms.sub(" ", work)
         work = " ".join(lexicon.PLATFORM_BRANDS.sub(" ", work).split())
@@ -511,12 +531,15 @@ class _ItemListReader:
                 kinds.append(SaleFragmentKind.COUNT_CONFLICT)
         if len(set(declared)) > 1 or lexicon.UNCERTAIN_COPIES.search(head):
             kinds.append(SaleFragmentKind.COUNT_CONFLICT)
+        header = self._is_template_header(head, counted=bool(declared))
         work = lexicon.COUNT_CLAIM.sub(" ", lexicon.POSITIVE_SIN_PHRASES.sub(" ", head))
+        work = lexicon.COMMERCE_PHRASES.sub(" ", work)
+        work = lexicon.PHOTO_REFERENCE.sub(" ", work)
         work = lexicon.UNIT_QUANTITY.sub(" ", work)
         work = lexicon.LEADING_MULTIPLIER.sub(" ", work)
         work = " ".join(lexicon.TRAILING_MULTIPLIER.sub(" ", work).split())
         unknown_parts = 0
-        if not lexicon.LOT_HEADING.fullmatch(work.replace(" + ", " ")):
+        if not (header or lexicon.LOT_HEADING.fullmatch(work.replace(" + ", " "))):
             for part in self._parts(work):
                 part_kind = self._part_kind(part)
                 kinds.append(part_kind)
@@ -528,6 +551,20 @@ class _ItemListReader:
             referenced,
             declared[0] if declared else None,
             unknown_parts if kind is SaleFragmentKind.UNKNOWN_EXTRA else 0,
+        )
+
+    @staticmethod
+    def _is_template_header(head: str, *, counted: bool) -> bool:
+        """A clause made only of lot, game, connector and generic words (3A-1 a).
+
+        Its count, if any, was already read as a claim and is checked against
+        the detected games by the caller; any other word keeps it content.
+        """
+        words = lexicon.HEADER_CONSOLE.sub(r"\1 para", head).replace("+", " ").split()
+        return any(word in _HEADER_ANCHORS for word in words) and all(
+            word in _HEADER_WORDS
+            or (counted and (word.isdecimal() or word in lexicon.NUMBER_WORDS))
+            for word in words
         )
 
     @staticmethod
@@ -558,7 +595,7 @@ class _ItemListReader:
                 after_preposition = True
             elif word == "toda" and after_preposition:
                 continue
-            elif word in lexicon.NOISE_WORDS or word in lexicon.DELIVERY_CONNECTORS:
+            elif word in _NEUTRAL_WORDS or word in lexicon.DELIVERY_CONNECTORS:
                 after_preposition = False
             elif after_preposition:
                 after_preposition = False  # the place itself
@@ -569,7 +606,7 @@ class _ItemListReader:
     @classmethod
     def _part_kind(cls, words: list[str]) -> SaleFragmentKind:
         words = cls._without_logistics(words)
-        residual = [word for word in words if word != _KNOWN and word not in lexicon.NOISE_WORDS]
+        residual = [word for word in words if word != _KNOWN and word not in _NEUTRAL_WORDS]
         if _KNOWN in words:
             return SaleFragmentKind.IDENTITY_CONFLICT if residual else SaleFragmentKind.KNOWN_ITEM
         return SaleFragmentKind.UNKNOWN_EXTRA if residual else SaleFragmentKind.NOISE

@@ -22,7 +22,6 @@ here. The parameters (0.50 / 5 % / 0.50 EUR / 3) were fixed before looking at
 the data and are never tuned to these values. Offline.
 """
 
-import json
 import re
 from decimal import Decimal
 from pathlib import Path
@@ -53,6 +52,7 @@ from tests.unit.test_cli_acquisition_config import _composed
 from tests.unit.test_typical_market_price_estimator import _dataset
 from tools.benchmarks.comparable_recall_benchmark import (
     DEFAULT_DATASET,
+    GTA_V_DATASET,
     accepted_comparables,
     load_searches,
 )
@@ -71,13 +71,12 @@ FALSE_REASONS = {
     "varias_unidades",
     "sin_caja",
     "solo_caja",
+    "solo_codigo",  # 3A-2 (GTA V): a download code without the physical game
 }
 DOUBTFUL_REASONS = {"formato_ambiguo", "edicion", "region_japonesa", "plataforma_dudosa"}
 ROOT = Path(__file__).parents[2]
-GTA_V_FIXTURE = ROOT / "tests" / "fixtures" / "real_listings" / "r3_0_gta_v_ps4_comparables.json"
-# GTA V PS4 (3-0): the approved verdicts are the valid listings, plus g004 and
-# g019, rejected by the filter but valid on review (3P-1).
-GTA_V_VALID_REVIEWED = {"g004", "g019"}
+# GTA V PS4 (3-0) is the fifth search ("gta"), labelled with the same rules in 3A-2.
+ID_PREFIX = {"gta": "g"}
 CHOSEN = TypicalPriceParameters(
     DEFAULT_TYPICAL_PRICE_PARAMETERS.low_junk_ratio,
     DEFAULT_TYPICAL_PRICE_PARAMETERS.window_pct,
@@ -91,18 +90,12 @@ REGRESSION = {
     "dkc": (D("28.00"), 7, D("27.50")),
     "smm": (D("20.00"), 9, D("19.50")),
     "acm": (D("10.00"), 7, D("9.50")),  # sale price validated by the user
-    "gta": (D("12.00"), 3, D("11.50")),  # sale price validated by the user
+    # GTA V support 3 -> 4 in 3A-2: g024 (12.00) is valid by the labels; price unchanged.
+    "gta": (D("12.00"), 4, D("11.50")),  # sale price validated by the user
 }
 
 
 def valid_prices(key: str) -> list[Decimal]:
-    if key == "gta":
-        listings = json.loads(GTA_V_FIXTURE.read_text(encoding="utf-8"))["listings"]
-        return [
-            D(str(item["price"]))
-            for item in listings
-            if item["expected"] == "ACCEPTED" or item["id"] in GTA_V_VALID_REVIEWED
-        ]
     return [
         D(item["price"]) for item in SEARCHES[key]["listings"] if item["comparable_valido"] is True
     ]
@@ -121,12 +114,13 @@ def typical_on_valid(key: str, parameters: TypicalPriceParameters) -> Any:
 
 
 def test_fixture_is_anonymized_and_labelled() -> None:
-    text = DEFAULT_DATASET.read_text(encoding="utf-8")
-    assert list(SEARCHES) == ["smo", "dkc", "smm", "acm"]
+    text = DEFAULT_DATASET.read_text(encoding="utf-8") + GTA_V_DATASET.read_text(encoding="utf-8")
+    assert list(SEARCHES) == ["smo", "dkc", "smm", "acm", "gta"]
     for key, search in SEARCHES.items():
         listings = search["listings"]
+        prefix = ID_PREFIX.get(key, key)
         assert [item["id"] for item in listings] == [
-            f"{key}{index:03d}" for index in range(1, len(listings) + 1)
+            f"{prefix}{index:03d}" for index in range(1, len(listings) + 1)
         ]
         for item in listings:
             assert set(item) == {

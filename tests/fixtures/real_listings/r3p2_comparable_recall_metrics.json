@@ -1,5 +1,8 @@
 {
-  "dataset": "r3p2_typical_price_comparables.json",
+  "datasets": [
+    "r3p2_typical_price_comparables.json",
+    "r3_0_gta_v_ps4_comparables.json"
+  ],
   "games": {
     "smo": {
       "target": "Super Mario Odyssey / Nintendo Switch",
@@ -7,24 +10,18 @@
       "valid": 30,
       "invalid": 8,
       "dudoso": 2,
-      "accepted": 26,
-      "accepted_valid": 23,
-      "accepted_invalid": 1,
+      "accepted": 29,
+      "accepted_valid": 27,
+      "accepted_invalid": 0,
       "accepted_dudoso": 2,
-      "recall": "0.7667",
-      "precision": "0.9583",
+      "recall": "0.9000",
+      "precision": "1.0000",
       "missed_valid": [
         "smo003",
-        "smo022",
-        "smo024",
         "smo030",
-        "smo032",
-        "smo034",
-        "smo035"
+        "smo032"
       ],
-      "accepted_invalid_ids": [
-        "smo005"
-      ]
+      "accepted_invalid_ids": []
     },
     "dkc": {
       "target": "Donkey Kong Country: Tropical Freeze / Nintendo Switch",
@@ -32,26 +29,22 @@
       "valid": 25,
       "invalid": 7,
       "dudoso": 7,
-      "accepted": 9,
-      "accepted_valid": 5,
+      "accepted": 13,
+      "accepted_valid": 9,
       "accepted_invalid": 0,
       "accepted_dudoso": 4,
-      "recall": "0.2000",
+      "recall": "0.3600",
       "precision": "1.0000",
       "missed_valid": [
         "dkc002",
         "dkc004",
         "dkc005",
-        "dkc007",
         "dkc009",
-        "dkc013",
         "dkc014",
         "dkc015",
-        "dkc017",
         "dkc019",
         "dkc021",
         "dkc023",
-        "dkc024",
         "dkc025",
         "dkc026",
         "dkc027",
@@ -68,27 +61,19 @@
       "valid": 29,
       "invalid": 6,
       "dudoso": 5,
-      "accepted": 25,
-      "accepted_valid": 19,
-      "accepted_invalid": 1,
+      "accepted": 30,
+      "accepted_valid": 25,
+      "accepted_invalid": 0,
       "accepted_dudoso": 5,
-      "recall": "0.6552",
-      "precision": "0.9500",
+      "recall": "0.8621",
+      "precision": "1.0000",
       "missed_valid": [
-        "smm004",
-        "smm007",
         "smm008",
         "smm015",
         "smm016",
-        "smm024",
-        "smm025",
-        "smm030",
-        "smm032",
         "smm039"
       ],
-      "accepted_invalid_ids": [
-        "smm040"
-      ]
+      "accepted_invalid_ids": []
     },
     "acm": {
       "target": "Assassin's Creed Mirage / PS5",
@@ -96,26 +81,42 @@
       "valid": 31,
       "invalid": 3,
       "dudoso": 6,
-      "accepted": 27,
-      "accepted_valid": 27,
+      "accepted": 29,
+      "accepted_valid": 29,
       "accepted_invalid": 0,
       "accepted_dudoso": 0,
-      "recall": "0.8710",
+      "recall": "0.9355",
       "precision": "1.0000",
       "missed_valid": [
-        "acm009",
-        "acm015",
         "acm022",
         "acm024"
+      ],
+      "accepted_invalid_ids": []
+    },
+    "gta": {
+      "target": "Grand Theft Auto V / PS4",
+      "listings": 40,
+      "valid": 19,
+      "invalid": 7,
+      "dudoso": 14,
+      "accepted": 17,
+      "accepted_valid": 17,
+      "accepted_invalid": 0,
+      "accepted_dudoso": 0,
+      "recall": "0.8947",
+      "precision": "1.0000",
+      "missed_valid": [
+        "g004",
+        "g029"
       ],
       "accepted_invalid_ids": []
     }
   },
   "total": {
-    "valid": 115,
-    "accepted_valid": 74,
-    "accepted_invalid": 2,
-    "recall": "0.6435",
-    "precision": "0.9737"
+    "valid": 134,
+    "accepted_valid": 107,
+    "accepted_invalid": 0,
+    "recall": "0.7985",
+    "precision": "1.0000"
   }
 }

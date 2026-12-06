@@ -39,7 +39,7 @@ def test_benchmark_matches_the_saved_metrics(metrics: dict[str, Any]) -> None:
 
 def test_every_game_is_measured(metrics: dict[str, Any]) -> None:
     games = metrics["games"]
-    assert list(games) == ["smo", "dkc", "smm", "acm"]
+    assert list(games) == ["smo", "dkc", "smm", "acm", "gta"]
     for game in games.values():
         assert game["valid"] + game["invalid"] + game["dudoso"] == game["listings"]
         assert (

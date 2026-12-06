@@ -11,8 +11,8 @@
       "description": "Videojuego Grand Theft Auto V en su edición Premium para PlayStation 4.\n\n- Formato físico con precinto original.\n- Clasificación PEGI 18.",
       "price": "50.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": "dudoso",
+      "motivo": "edicion"
     },
     {
       "id": "g002",
@@ -20,7 +20,8 @@
       "description": "Videojuego Grand Theft Auto V para la consola PlayStation 4.\n\n- Edición con clasificación PEGI 18.\n- Formato físico en caja original.",
       "price": "12.0",
       "currency": "EUR",
-      "expected": "ACCEPTED"
+      "comparable_valido": true,
+      "motivo": "valido"
     },
     {
       "id": "g003",
@@ -28,8 +29,8 @@
       "description": "Videojuego Grand Theft Auto V en su edición Premium para PlayStation 4.\n\n- Formato físico con caja original.\n- Clasificación PEGI 18.",
       "price": "23.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": "dudoso",
+      "motivo": "edicion"
     },
     {
       "id": "g004",
@@ -37,8 +38,8 @@
       "description": "🎮 Grand Theft Auto V – PS4 💿 Condición: disco, caja y portada como nueva 📦 Contenido: solo juego 🔎 El artículo es exactamente el de la foto: fotos reales, sin sorpresas. 💱 Los posibles códigos DLC/bonos se consideran ya utilizados. 💶 Precio ya alineado al mercado. 📦 Envío rápido y seguro en 24/48h, paquete bien protegido. 🤝 También disponible la recogida en mano en [UBICACION]. 📩 Para cualquier pregunta, escríbeme, respondo rápidamente.",
       "price": "9.99",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "identity_residue"
+      "comparable_valido": true,
+      "motivo": "valido"
     },
     {
       "id": "g005",
@@ -46,8 +47,8 @@
       "description": "Videojuego Grand Theft Auto V en su versión Premium Edition para PlayStation 4.\n\n- Formato físico con caja original.\n- Clasificación PEGI 18.",
       "price": "16.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": "dudoso",
+      "motivo": "edicion"
     },
     {
       "id": "g006",
@@ -55,8 +56,8 @@
       "description": "Carátula del videojuego Grand Theft Auto V para PlayStation 4.",
       "price": "5.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "identity_residue"
+      "comparable_valido": false,
+      "motivo": "solo_caja"
     },
     {
       "id": "g007",
@@ -64,7 +65,8 @@
       "description": "Videojuego Grand Theft Auto V para la consola PlayStation 4.\n\n- Edición física con caja original.\n- Clasificación por edades PEGI 18.",
       "price": "12.0",
       "currency": "EUR",
-      "expected": "ACCEPTED"
+      "comparable_valido": true,
+      "motivo": "valido"
     },
     {
       "id": "g008",
@@ -72,8 +74,8 @@
       "description": "Videojuego Grand Theft Auto V en su edición Premium para la consola PlayStation 4.\n\n- Formato físico con caja original.\n- Clasificación PEGI 18.",
       "price": "15.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": "dudoso",
+      "motivo": "edicion"
     },
     {
       "id": "g009",
@@ -81,8 +83,8 @@
       "description": "Videojuego Grand Theft Auto V para PlayStation 4 que incluye carátula original en su caja.\n\n[REFERENCIA].",
       "price": "15.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": false,
+      "motivo": "solo_caja"
     },
     {
       "id": "g010",
@@ -90,7 +92,8 @@
       "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Edición física con caja original.\n- Clasificación PEGI 18.",
       "price": "15.0",
       "currency": "EUR",
-      "expected": "ACCEPTED"
+      "comparable_valido": true,
+      "motivo": "valido"
     },
     {
       "id": "g011",
@@ -98,8 +101,8 @@
       "description": "🇪🇸 Incluye textos en ESPAÑOL, francés, italiano, alemán y otros idiomas europeos \n\n🆕 Nuevo Precintado a estrenar sellado en blíster para PlayStation 4 Y Play Station 5\n\n⛔ Ofertas solo en lote 🚫 Sin excepciones ❌\nOffres disponibles uniquement par lot 💔\nCombinable con cosas del perfil\n\n👀varias unidades disponible.\n\n➕Dispongo de más juegos de Wii, Wii U, Switch, Game Boy, Color y Advance, DS, 3DS, Play Station 1, 2, 3, 4, 5, PsP, PS Vita y Pc.\n\ngrand theft auto 6 GTA v sleeping dogs María definitive edition Marvel’s Spider-Man,  God of War Ragnarök, The Last of Us Part II, Ghost of Tsushima, Red Dead redemption trilogia",
       "price": "25.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "target_not_detected"
+      "comparable_valido": false,
+      "motivo": "otro_juego"
     },
     {
       "id": "g012",
@@ -107,7 +110,8 @@
       "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Edición con clasificación PEGI 18.\n- Caja original con carátula ilustrada.\nPAL ESP",
       "price": "15.0",
       "currency": "EUR",
-      "expected": "ACCEPTED"
+      "comparable_valido": true,
+      "motivo": "valido"
     },
     {
       "id": "g013",
@@ -115,7 +119,8 @@
       "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Edición física con caja original.\n- Clasificación por edades PEGI 18.",
       "price": "15.0",
       "currency": "EUR",
-      "expected": "ACCEPTED"
+      "comparable_valido": true,
+      "motivo": "valido"
     },
     {
       "id": "g014",
@@ -123,7 +128,8 @@
       "description": "Videojuego Grand Theft Auto V para la consola PlayStation 4.\n\n- Edición física con caja original.\n- Clasificación PEGI 18.",
       "price": "20.0",
       "currency": "EUR",
-      "expected": "ACCEPTED"
+      "comparable_valido": true,
+      "motivo": "valido"
     },
     {
       "id": "g015",
@@ -131,7 +137,8 @@
       "description": "Videojuego Grand Theft Auto V para PlayStation 4.\nsolo envio\nLo envio mañana \nNo viene precintado, lo he jugado pero ya tengo em GTA VI\n- Clasificación por edades M (Mature 17+).\n",
       "price": "14.0",
       "currency": "EUR",
-      "expected": "ACCEPTED"
+      "comparable_valido": true,
+      "motivo": "valido"
     },
     {
       "id": "g016",
@@ -139,7 +146,8 @@
       "description": "Videojuego Grand Theft Auto V para la consola PlayStation 4.\n\n- Edición física con caja original.",
       "price": "12.0",
       "currency": "EUR",
-      "expected": "ACCEPTED"
+      "comparable_valido": true,
+      "motivo": "valido"
     },
     {
       "id": "g017",
@@ -147,7 +155,8 @@
       "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Edición física con caja original.\n- Clasificación PEGI 18.",
       "price": "15.0",
       "currency": "EUR",
-      "expected": "ACCEPTED"
+      "comparable_valido": true,
+      "motivo": "valido"
     },
     {
       "id": "g018",
@@ -155,8 +164,8 @@
       "description": "Videojuego Grand Theft Auto V en su edición Premium para PlayStation 4.\n\n- Formato físico con caja original.\n- Clasificación PEGI 18.",
       "price": "15.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": "dudoso",
+      "motivo": "edicion"
     },
     {
       "id": "g019",
@@ -164,8 +173,8 @@
       "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n(NO ESTA PRECINTADO)\nEl plástico que se ve es protector para el polvo y demas.\n\n- Edición con clasificación PEGI 18.\n- Formato físico con caja original.",
       "price": "15.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "other_product"
+      "comparable_valido": true,
+      "motivo": "valido"
     },
     {
       "id": "g020",
@@ -173,8 +182,8 @@
       "description": "Videojuego Grand Theft Auto V para la consola PlayStation 4.\n\n- Incluye el mapa del juego.\n- Contiene el folleto del Criminal Enterprise Starter Pack.",
       "price": "25.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": "dudoso",
+      "motivo": "edicion"
     },
     {
       "id": "g021",
@@ -182,8 +191,8 @@
       "description": "Videojuego en formato físico, disco. Sin DLC",
       "price": "14.99",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": "dudoso",
+      "motivo": "edicion"
     },
     {
       "id": "g022",
@@ -191,8 +200,8 @@
       "description": "Caja de Grand Theft Auto V para PlayStation 4, edición Premium.\n\n- Carátula original con diseño de la edición especial.\n- Clasificación por edades PEGI 18.\nNo incluye el juego solo es la caja",
       "price": "5.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": false,
+      "motivo": "solo_caja"
     },
     {
       "id": "g023",
@@ -200,8 +209,8 @@
       "description": "Videojuego Grand Theft Auto V en su edición Premium para PlayStation 4.\n\n- Formato físico con carátula original.\n- Clasificación PEGI 18.",
       "price": "15.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": "dudoso",
+      "motivo": "edicion"
     },
     {
       "id": "g024",
@@ -209,8 +218,8 @@
       "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Incluye el disco del juego.\n- Carátula y caja original.\n- Contenido de Grand Theft Auto Online.",
       "price": "12.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": true,
+      "motivo": "valido"
     },
     {
       "id": "g025",
@@ -218,8 +227,8 @@
       "description": "Videojuego Grand Theft Auto V en su edición Premium para PlayStation 4.\n\n- Formato físico con caja original.\n\n\n- Precio poco negociable ‼️",
       "price": "15.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": "dudoso",
+      "motivo": "edicion"
     },
     {
       "id": "g026",
@@ -227,7 +236,8 @@
       "description": "Videojuego Grand Theft Auto V para PlayStation 4 en formato físico.\n\n- Edición estándar.\n- Caja original con carátula.",
       "price": "15.0",
       "currency": "EUR",
-      "expected": "ACCEPTED"
+      "comparable_valido": true,
+      "motivo": "valido"
     },
     {
       "id": "g027",
@@ -235,8 +245,8 @@
       "description": "Videojuego Grand Theft Auto V en su edición Premium para PlayStation 4.\n\n- Formato físico con caja original.\n- Clasificación por edades PEGI 18.",
       "price": "18.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": "dudoso",
+      "motivo": "edicion"
     },
     {
       "id": "g028",
@@ -244,7 +254,8 @@
       "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Edición física con caja original.\n- Clasificación PEGI 18.",
       "price": "20.0",
       "currency": "EUR",
-      "expected": "ACCEPTED"
+      "comparable_valido": true,
+      "motivo": "valido"
     },
     {
       "id": "g029",
@@ -252,8 +263,8 @@
       "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Incluye el mapa físico original en el interior de la caja.",
       "price": "15.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": true,
+      "motivo": "valido"
     },
     {
       "id": "g030",
@@ -261,7 +272,8 @@
       "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Edición física con caja original.",
       "price": "20.0",
       "currency": "EUR",
-      "expected": "ACCEPTED"
+      "comparable_valido": true,
+      "motivo": "valido"
     },
     {
       "id": "g031",
@@ -269,8 +281,8 @@
       "description": "LEER BIEN LEER BIEN LEER BIEN LEER BIEN.    Lote de tres videojuegos para PlayStation 4 y 3.\n- FIFA 18 EN CAJA DE FIFA 20 PS4\n- Far Cry 5 PS4\n- Grand Theft Auto V (GTA V) PARA PS3 (disco suelto sin caja) \n- NO SE VENDEN POR SEPARADO Y NO SE ACEPTAN DEVOLUCIONES POR SU BAJO PRECIO. NO NEGOCIABLE",
       "price": "12.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": false,
+      "motivo": "lote"
     },
     {
       "id": "g032",
@@ -278,8 +290,8 @@
       "description": "Videojuego Grand Theft Auto V en su edición Premium para la consola PlayStation 4.\n\n- Formato físico con caja original.\n- Clasificación por edades PEGI 18.",
       "price": "20.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": "dudoso",
+      "motivo": "edicion"
     },
     {
       "id": "g033",
@@ -287,8 +299,8 @@
       "description": "Consola PlayStation 4 en color negro con un diseño estilizado y compacto.\n\n- Incluye un mando inalámbrico.\n- Juego Grand Theft Auto V (GTA V) incluido.",
       "price": "120.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": false,
+      "motivo": "consola"
     },
     {
       "id": "g034",
@@ -296,8 +308,8 @@
       "description": "Videojuego Grand Theft Auto V en su edición Premium para PlayStation 4.\n\n- Formato físico precintado.\n- Incluye el contenido de la edición Premium.",
       "price": "35.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": "dudoso",
+      "motivo": "edicion"
     },
     {
       "id": "g035",
@@ -305,8 +317,8 @@
       "description": "Videojuego Grand Theft Auto V en su edición Premium para PlayStation 4.\n\n- Formato físico con caja original.\n- Clasificación por edades PEGI 18.\n-  Precio Negociable",
       "price": "22.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": "dudoso",
+      "motivo": "edicion"
     },
     {
       "id": "g036",
@@ -314,7 +326,8 @@
       "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Edición estándar.\n- Caja original con carátula.",
       "price": "15.0",
       "currency": "EUR",
-      "expected": "ACCEPTED"
+      "comparable_valido": true,
+      "motivo": "valido"
     },
     {
       "id": "g037",
@@ -322,7 +335,8 @@
       "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Edición física con caja original.\n- Clasificación PEGI 18.",
       "price": "25.0",
       "currency": "EUR",
-      "expected": "ACCEPTED"
+      "comparable_valido": true,
+      "motivo": "valido"
     },
     {
       "id": "g038",
@@ -330,7 +344,8 @@
       "description": "Videojuego Grand Theft Auto V para la consola PlayStation 4.\n\n- Edición física con caja original.\n- Clasificación PEGI 18.",
       "price": "20.0",
       "currency": "EUR",
-      "expected": "ACCEPTED"
+      "comparable_valido": true,
+      "motivo": "valido"
     },
     {
       "id": "g039",
@@ -338,8 +353,8 @@
       "description": "Videojuego Grand Theft Auto V para PlayStation 4. Solo se vende el código de el criminal enterprise starter pack ya que me e pillado el juego solompara jugar el modo historia\n\n- Incluye el código de descarga para el Criminal Enterprise Starter Pack.\n- Clasificación por edades PEGI 18.",
       "price": "10.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": false,
+      "motivo": "solo_codigo"
     },
     {
       "id": "g040",
@@ -347,8 +362,8 @@
       "description": "Videojuego Grand Theft Auto V para PlayStation 4, premium edition\n\n- Incluye el Criminal Enterprise Starter Pack.\n- Textos en castellano.",
       "price": "30.0",
       "currency": "EUR",
-      "expected": "REJECTED",
-      "rule": "not_eligible_individual"
+      "comparable_valido": "dudoso",
+      "motivo": "edicion"
     }
   ]
 }

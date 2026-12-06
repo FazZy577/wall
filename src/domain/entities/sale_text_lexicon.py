@@ -8,8 +8,22 @@ They contain no nested quantifiers, so matching is linear in the text length.
 import re
 from typing import Final
 
-NUMBER: Final = r"(?:\d+|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)"
+NUMBER: Final = (
+    r"(?:\d+|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez"
+    # 3A-1 a): counts written in words beyond ten ("colección de doce juegos").
+    r"|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte)"
+)
 NUMBER_WORDS: Final = {
+    "once": 11,
+    "doce": 12,
+    "trece": 13,
+    "catorce": 14,
+    "quince": 15,
+    "dieciseis": 16,
+    "diecisiete": 17,
+    "dieciocho": 18,
+    "diecinueve": 19,
+    "veinte": 20,
     "un": 1,
     "una": 1,
     "uno": 1,
@@ -82,8 +96,60 @@ DELIVERY_PLACE_PREPOSITIONS: Final = frozenset({"en", "a", "por", "desde", "hast
 # "envío o entrega en mano": alternatives between delivery options.
 DELIVERY_CONNECTORS: Final = frozenset({"o", "u", "or"})
 
+# Neutral or positive condition of a copy: never the identity of a product.
+# Part of NOISE_WORDS, and with STATE_WORDS the category c) that 3A-2 reuses
+# in the comparable identity residue.
+CONDITION_WORDS: Final = frozenset(
+    {
+        "completo",
+        "completos",
+        "buen",
+        "bueno",
+        "buena",
+        "buenos",
+        "buenas",
+        "bien",
+        "perfecto",
+        "perfecta",
+        "perfectos",
+        "perfectas",
+        "perfectamente",
+        "estado",
+        "funciona",
+        "funcionan",
+        "funcionando",
+        "probado",
+        "probados",
+        "probada",
+        "probadas",
+        "testeado",
+        "testeados",
+        "fisico",
+        "fisicos",
+        "precintado",
+        "precintados",
+        "nuevo",
+        "nuevos",
+        "nueva",
+        "nuevas",
+        "como",
+        "usado",
+        "usados",
+        "usada",
+        "usadas",
+        "poco",
+        "uso",
+        "cuidado",
+        "cuidados",
+        "impecable",
+        "impecables",
+        "caja",
+        "manual",
+    }
+)
+
 # Words that describe the sale itself, never the identity of a product.
-NOISE_WORDS: Final = frozenset(
+NOISE_WORDS: Final = CONDITION_WORDS | frozenset(
     {
         # Lot vocabulary and grammar.
         "lote",
@@ -147,51 +213,6 @@ NOISE_WORDS: Final = frozenset(
         "euros",
         "euro",
         "eur",
-        # Neutral or positive condition.
-        "completo",
-        "completos",
-        "buen",
-        "bueno",
-        "buena",
-        "buenos",
-        "buenas",
-        "bien",
-        "perfecto",
-        "perfecta",
-        "perfectos",
-        "perfectas",
-        "perfectamente",
-        "estado",
-        "funciona",
-        "funcionan",
-        "funcionando",
-        "probado",
-        "probados",
-        "probada",
-        "probadas",
-        "testeado",
-        "testeados",
-        "fisico",
-        "fisicos",
-        "precintado",
-        "precintados",
-        "nuevo",
-        "nuevos",
-        "nueva",
-        "nuevas",
-        "como",
-        "usado",
-        "usados",
-        "usada",
-        "usadas",
-        "poco",
-        "uso",
-        "cuidado",
-        "cuidados",
-        "impecable",
-        "impecables",
-        "caja",
-        "manual",
         # Courtesy and commercial wording.
         "regalo",
         "cumpleanos",
@@ -218,6 +239,173 @@ NOISE_WORDS: Final = frozenset(
         "included",
     }
 )
+
+# --- 3A-1: lot wording that is not content -------------------------------------
+# Every entry belongs to one category, documented in docs/lexicon/README.md:
+# a) template headers, b) logistics and commerce, c) neutral or positive state,
+# d) format. No entry may fit only one listing (places, shops, unique phrases).
+
+# a) A clause made ONLY of these words (plus a count, checked against the
+# detected games as before, and the detected games' platforms) is a template
+# header: COUNT_CLAIM with a count, NOISE without one.
+HEADER_LOT_WORDS: Final = frozenset({"lote", "lot", "pack", "bundle", "coleccion", "conjunto"})
+HEADER_GAME_WORDS: Final = frozenset(
+    {"juegos", "juego", "videojuegos", "videojuego", "titulos", "titulo", "games", "game"}
+)
+HEADER_CONNECTORS: Final = frozenset(
+    {"de", "del", "para", "la", "las", "el", "los", "con", "en", "y", "compuesto", "of", "for"}
+)
+HEADER_ADJECTIVES: Final = frozenset(
+    {
+        "variados",
+        "variadas",
+        "original",
+        "originales",
+        "fisico",
+        "fisicos",
+        "fisica",
+        "fisicas",
+        "diversos",
+        "distintos",
+    }
+)
+# The console only as the header's destination ("para la consola PS4"); a
+# console offered with the games ("lote de juegos y consola") stays content.
+# It must follow a game word: "lote de consola y juegos" is a console for sale.
+HEADER_CONSOLE: Final = re.compile(
+    r"\b((?:videojuegos?|juegos?|titulos?|games?)\b[^+]*?)"
+    r" (?:para|de|for) (?:la |las |el |the )?(?:consolas?|console)\b"
+)
+
+# b) Logistics and commerce phrases. Removed as whole phrases, so a product
+# written after them is still read ("precio fijo FIFA 19"); delivery wording
+# keeps its 1B-2 rule (``DELIVERY``).
+COMMERCE_PHRASES: Final = re.compile(
+    r"\b(?:envios? (?:muy )?rapidos?|(?:fast|quick) shipping"
+    r"|(?:los )?precios? (?:es |son )?(?:no )?(?:es |son )?(?:fijos?|negociables?|cerrados?)"
+    r"|no negociables?|fixed price"
+    r"|(?:no )?(?:acepto|admito) ofertas|bloqueo ofertas"
+    r"|no (?:hago |acepto |admito )?cambios?|no trades"
+    r"|descuentos? (?:por|en) lotes?"
+    r"|solo(?= (?:recogida|recoger|envio|envios|entrega|en mano)\b))\b"
+)
+
+# The game's own paperwork and media, singular only (3A-2 adds "cartucho", the
+# Switch counterpart of "disco"). Part of c); in a comparable's TITLE they are
+# not neutral, because "X caja" or "X cartucho" can be the whole sale.
+GAME_MEDIA_WORDS: Final = frozenset(
+    {"disco", "cartucho", "portada", "caratula", "folleto", "mapa", "libreto", "instrucciones"}
+)
+
+# c) Neutral or positive state of the game: how it works, its languages and the
+# paperwork of its own box. Singular paperwork only: "seis caratulas" is a lot
+# of covers, not a game's cover. The risk lexicon (``CONDITION_RISK``) is read
+# first and still blocks ("no funciona", "sin caja", "solo cartucho").
+STATE_WORDS: Final = GAME_MEDIA_WORDS | frozenset(
+    {
+        "correctamente",
+        "perfectly",
+        # Languages of the game.
+        "idioma",
+        "idiomas",
+        "multi",
+        "multiidioma",
+        "multilenguaje",
+        "textos",
+        "voces",
+        "subtitulos",
+        "disponibles",
+        "espanol",
+        "castellano",
+        "ingles",
+        "frances",
+        "italiano",
+        "aleman",
+        "portugues",
+        "language",
+        "languages",
+        "spanish",
+        "english",
+        "french",
+        "italian",
+        "german",
+        # A sealed copy (3A-2), like "precintado".
+        "sellado",
+        "sellada",
+        "sellados",
+        "selladas",
+    }
+)
+# A reference to the listing's own photos ("idiomas en la ultima foto", "ver
+# fotos"), removed as a phrase: never a product (3A-2, c).
+PHOTO_REFERENCE: Final = re.compile(
+    r"\b(?:(?:en|ver|mira|mirar) )?(?:la |las |el |los )?(?:ultimas? |primeras? )?"
+    r"(?:fotos?|fotografias?|imagen|imagenes)\b"
+)
+# Category c) as one source: the condition words of NOISE_WORDS and STATE_WORDS.
+NEUTRAL_STATE_WORDS: Final = CONDITION_WORDS | STATE_WORDS
+# What a comparable's title may not leave unexplained (see GAME_MEDIA_WORDS).
+PACKAGING_WORDS: Final = GAME_MEDIA_WORDS | {"caja", "manual"}
+
+# d) Format. "PlayStation 4" and "Play Station 4" are spelled "ps4" before the
+# detected platforms are removed, so a parenthesis holding only the platform
+# ("(PlayStation 4)") is noise; any other platform keeps blocking (3C).
+PLATFORM_SPELLING: Final = re.compile(r"\b(?:playstation|play station) ([2-5])\b")
+
+LOT_LEXICON_CATEGORIES: Final = {
+    "a": tuple(sorted(HEADER_LOT_WORDS | HEADER_GAME_WORDS | HEADER_CONNECTORS | HEADER_ADJECTIVES))
+    + ("para la consola", "once ... veinte"),
+    "b": (
+        "envio rapido",
+        "fast shipping",
+        "precio fijo",
+        "precio negociable",
+        "precio cerrado",
+        "no negociable",
+        "fixed price",
+        "acepto ofertas",
+        "bloqueo ofertas",
+        "no hago cambios",
+        "no trades",
+        "descuento por lote",
+        "solo recogida",
+    ),
+    "c": tuple(sorted(STATE_WORDS)) + ("referencia a las fotos",),
+    "d": ("PlayStation N = psN", "inicial con punto", "(plataforma)"),
+}
+
+# --- 3A-2: the comparable filter ----------------------------------------------
+# Same anti-overfit rules as 3A-1, documented in docs/lexicon/README.md.
+# a) The identity residue reuses category c): the title admits NEUTRAL_STATE_WORDS
+# but not PACKAGING_WORDS; a description sentence admits the lot reader's
+# neutral words (NOISE_WORDS | STATE_WORDS). PHOTO_REFERENCE is removed in both.
+# b) The game's own box or wrapping named in the DESCRIPTION is not another
+# product. Never followed by "de", "del", "para", a brand, a platform or the
+# console: "funda original de Nintendo", "funda original Switch OLED" or "funda
+# original para la consola" is an accessory.
+OWN_PACKAGING: Final = re.compile(
+    r"\b(?:(?:caja|funda|estuche) (?:original|de origen)"
+    r"|(?:en|con) su (?:propia )?(?:caja|funda|estuche))"
+    r"(?! (?:de|del|para|nintendo|switch|sony|playstation|ps[1-5]|xbox|consolas?|console)\b)"
+    r"|\b(?:protector (?:para el |contra el |del |de )?polvo|protector antipolvo)\b"
+)
+# c) A missing box or cover rejects a comparable. "No incluye / no viene con"
+# is spelled "sin" so that the risk lexicon (CONDITION_RISK) reads it.
+MISSING_PART: Final = re.compile(r"\bno (?:incluye|viene con|trae) (?:la |el |los |las |su |sus )?")
+
+COMPARABLE_LEXICON_CATEGORIES: Final = {
+    "a": ("NEUTRAL_STATE_WORDS", "NOISE_WORDS | STATE_WORDS", "PHOTO_REFERENCE", "PACKAGING_WORDS"),
+    "b": (
+        "caja original",
+        "funda original",
+        "estuche original",
+        "en su funda",
+        "con su caja",
+        "protector para el polvo",
+        "protector antipolvo",
+    ),
+    "c": ("CONDITION_RISK", "no incluye = sin", "no viene con = sin"),
+}
 
 # Words too generic to identify a game in a partial reference ("no incluye el ...").
 GENERIC_NAME_LEADS: Final = frozenset(

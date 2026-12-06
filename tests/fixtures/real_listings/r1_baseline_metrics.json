@@ -24,10 +24,9 @@
     }
   },
   "blocking_fragments_in_ambiguous_by_kind": {
-    "unknown_extra": 395,
-    "identity_conflict": 26,
-    "condition_risk": 11,
-    "count_conflict": 1
+    "unknown_extra": 364,
+    "identity_conflict": 25,
+    "condition_risk": 11
   },
   "top_blocking_fragments_in_ambiguous": {
     "condition_risk": [
@@ -52,12 +51,6 @@
         1
       ]
     ],
-    "count_conflict": [
-      [
-        "colección de diez juegos para playstation 4. juegos que funcionan pero que tienen algo dañadas las caratulas y las cajas",
-        1
-      ]
-    ],
     "identity_conflict": [
       [
         "- god of war (playstation hits)",
@@ -72,26 +65,18 @@
         1
       ],
       [
-        "- fifa 14 para playstation 3.",
+        "- god of war remastered",
         1
       ],
       [
-        "- god of war remastered",
+        "- marvel's spider-man",
         1
       ]
     ],
     "unknown_extra": [
       [
-        "envío rápido",
-        5
-      ],
-      [
         "conjunto de cinco videojuegos para la consola playstation 4.",
         4
-      ],
-      [
-        "- crash bandicoot n",
-        3
       ],
       [
         "- fifa 18",
@@ -100,8 +85,53 @@
       [
         "- fifa 19",
         3
+      ],
+      [
+        "- fifa 21",
+        3
+      ],
+      [
+        "- rayman legends",
+        3
       ]
     ]
   },
-  "listings_with_unrecognized_content": 69
+  "listings_with_unrecognized_content": 68,
+  "blockers_per_ambiguous_listing": {
+    "ambiguous_listings": 76,
+    "listings_by_category_count": {
+      "1": 10,
+      "2": 33,
+      "3": 24,
+      "4": 5,
+      "5": 4
+    },
+    "single_category": {
+      "juego_no_reconocido": 8,
+      "edicion": 0,
+      "riesgo_por_juego": 1,
+      "multiplataforma": 0,
+      "precio_por_juego": 0,
+      "alias_o_subtitulo": 0,
+      "otro": 1
+    },
+    "listings_with_category": {
+      "juego_no_reconocido": 70,
+      "edicion": 20,
+      "riesgo_por_juego": 11,
+      "multiplataforma": 22,
+      "precio_por_juego": 17,
+      "alias_o_subtitulo": 17,
+      "otro": 31
+    },
+    "unlockable_if_category_removed": {
+      "juego_no_reconocido": 8,
+      "edicion": 0,
+      "riesgo_por_juego": 1,
+      "multiplataforma": 0,
+      "precio_por_juego": 0,
+      "alias_o_subtitulo": 0,
+      "otro": 0
+    }
+  }
 }
