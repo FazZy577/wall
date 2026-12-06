@@ -20,6 +20,8 @@ class EstimationStrategy(StrEnum):
     """Strategy used to estimate market price."""
 
     MEDIAN = "median"
+    # 3P-2: reseller's rule, the mode of asking prices with a tolerance.
+    TYPICAL = "typical"
     # Future strategies (not implemented yet):
     # MEAN = "mean"
     # TRIMMED_MEAN = "trimmed_mean"
@@ -67,6 +69,9 @@ class MarketPriceEstimate:
         coefficient_of_variation: CV (std_dev / mean)
         game: Target game
         created_at: Estimation timestamp
+        support_count: TYPICAL only: prices in the window of the chosen price
+        typical_price_supported: TYPICAL only: False when no clear group
+            (support below the minimum) and the clean median was used
     """
 
     estimated_price: Decimal
@@ -85,6 +90,8 @@ class MarketPriceEstimate:
     coefficient_of_variation: float
     game: DetectedGame
     created_at: datetime
+    support_count: int | None = None
+    typical_price_supported: bool | None = None
 
     def __post_init__(self) -> None:
         for name in (
@@ -127,7 +134,14 @@ class MarketPriceEstimate:
         lines.append("")
         lines.append("PRICE STATISTICS")
         lines.append("-" * 60)
-        lines.append(f"Median (Estimated): {self.currency} {self.estimated_price:.2f}")
+        if self.strategy is EstimationStrategy.TYPICAL:
+            lines.append(f"Typical (Estimated): {self.currency} {self.estimated_price:.2f}")
+            lines.append(
+                f"Support: {self.support_count} listings"
+                f" (clear group: {'yes' if self.typical_price_supported else 'no'})"
+            )
+        else:
+            lines.append(f"Median (Estimated): {self.currency} {self.estimated_price:.2f}")
 
         # Calculate mean from std_dev and CV
         if self.coefficient_of_variation > 0:

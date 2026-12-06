@@ -192,7 +192,7 @@ async def run_scan(
             generation = runtime.plan_generator.generate(request)
             execution = await runtime.search_orchestrator.execute(generation.plan)
 
-        cost_assumptions = CostAssumptions.from_economics(config.economics)
+        cost_assumptions = CostAssumptions.from_economics(config.economics, config.pricing)
         if config.output.terminal:
             terminal_report = render_terminal_report(
                 generation,

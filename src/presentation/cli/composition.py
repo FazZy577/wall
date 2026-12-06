@@ -4,6 +4,7 @@ import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from functools import partial
 
 from application.interfaces.catalog_discovery_recorder import (
     NullCatalogDiscoveryRecorder,
@@ -33,7 +34,10 @@ from domain.entities.resale_economics import (
     ResaleEconomicPolicy,
 )
 from domain.interfaces.game_catalog import IGameCatalog
+from domain.interfaces.game_names import IGameNameSource
+from domain.interfaces.market_price_estimator import IMarketPriceEstimator
 from domain.interfaces.marketplace_search import IMarketplaceSearch
+from domain.interfaces.outlier_removal import IOutlierRemoval
 from infrastructure.analyzers.default_lot_opportunity_analyzer import (
     DefaultLotOpportunityAnalyzer,
 )
@@ -58,6 +62,9 @@ from infrastructure.discovery.sqlite_catalog_discovery_recorder import (
 from infrastructure.estimators.default_market_price_estimator import (
     DefaultMarketPriceEstimator,
 )
+from infrastructure.estimators.typical_market_price_estimator import (
+    TypicalMarketPriceEstimator,
+)
 from infrastructure.filters.rule_based_comparable_filter import (
     RuleBasedComparableFilter,
 )
@@ -72,6 +79,7 @@ from infrastructure.metadata.igdb import IgdbMetadataProvider
 from infrastructure.metadata.resolver import VerifiedMetadataResolver
 from infrastructure.metadata.scheduled_provider import ScheduledMetadataProvider
 from infrastructure.outliers.default_outlier_removal import DefaultOutlierRemoval
+from infrastructure.outliers.resale_outlier_removal import ResaleOutlierRemoval
 from infrastructure.rankers.default_opportunity_ranker import (
     DefaultOpportunityRanker,
 )
@@ -106,6 +114,7 @@ def build_operational_runtime(
         raise TypeError("marketplace_search must implement IMarketplaceSearch")
 
     catalog: IGameCatalog
+    game_names: IGameNameSource
     observation_recorder: IListingObservationRecorder = NullListingObservationRecorder()
     if config.persistence.enabled:
         sqlite_recorder = SqliteCatalogDiscoveryRecorder(config.persistence.database_path)
@@ -114,12 +123,12 @@ def build_operational_runtime(
         registry = SqliteGameRegistry(sqlite_recorder.database_path)
         if config.persistence.seed_catalog and not registry.list_games():
             registry.import_seed(PackagedGameCatalog().list_games())
-        catalog = registry
+        catalog = game_names = registry
     else:
-        catalog = PackagedGameCatalog()
+        catalog = game_names = PackagedGameCatalog()
     plan_generator = DefaultSearchPlanGenerator(catalog)
     game_detector = FuzzyGameDetector(catalog)
-    comparable_filter = RuleBasedComparableFilter()
+    comparable_filter = RuleBasedComparableFilter(game_names=game_names)
     price_collector = WallapopPriceCollector(
         marketplace_search=marketplace_search,
         game_detector=game_detector,
@@ -128,8 +137,15 @@ def build_operational_runtime(
     )
     dataset_builder = DefaultPriceDatasetBuilder()
     statistics = DefaultPriceStatistics()
-    outlier_removal = DefaultOutlierRemoval()
-    market_estimator = DefaultMarketPriceEstimator()
+    outlier_removal: IOutlierRemoval
+    market_estimator: IMarketPriceEstimator
+    if config.pricing.method == "typical":
+        typical_parameters = config.pricing.typical_parameters()
+        outlier_removal = ResaleOutlierRemoval(typical_parameters, statistics)
+        market_estimator = TypicalMarketPriceEstimator(typical_parameters)
+    else:
+        outlier_removal = DefaultOutlierRemoval()
+        market_estimator = DefaultMarketPriceEstimator()
 
     absolute_costs_by_currency = {
         currency.currency: ResaleAbsoluteCosts(
@@ -216,6 +232,7 @@ def build_operational_runtime(
         unknown_game_resolver = VerifiedMetadataResolver(
             scheduled_provider, catalog, game_detector, candidate_eligibility_policy,
             schedule=scheduled_provider,
+            game_names=game_names,
             # Reserve half for fresh observations when the budget permits it.
             maintenance_limit=min(config.metadata.maintenance_limit, max(1, config.metadata.max_queries_per_scan // 2)),
         )
@@ -229,7 +246,7 @@ def build_operational_runtime(
         catalog_discovery_recorder=catalog_discovery_recorder,
         observation_recorder=observation_recorder,
         unknown_game_resolver=unknown_game_resolver,
-        identity_needs_resolution=needs_identity_resolution,
+        identity_needs_resolution=partial(needs_identity_resolution, game_names=game_names),
     )
 
     return OperationalRuntime(

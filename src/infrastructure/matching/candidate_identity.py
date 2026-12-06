@@ -4,6 +4,7 @@ import re
 
 from domain.entities.candidate_listing import CandidateListing
 from domain.entities.detected_game import DetectedGame, DetectionMethod
+from domain.interfaces.game_names import IGameNameSource
 from infrastructure.matching.platform_lexical_matcher import PlatformLexicalMatcher
 
 _CONTEXT = re.compile(
@@ -20,7 +21,11 @@ _MONEY = re.compile(r"(?<!\w)\d+(?:[.,]\d{1,2})?\s*(?:€|euros?\b|eur\b)", re.I
 _PRODUCT_ASSERTION = re.compile(r"^(?:vendo|se vende|el juego es)\s+")
 
 
-def needs_identity_resolution(listing: CandidateListing, games: tuple[DetectedGame, ...]) -> bool:
+def needs_identity_resolution(
+    listing: CandidateListing,
+    games: tuple[DetectedGame, ...],
+    game_names: IGameNameSource,
+) -> bool:
     """Flag unmatched title text without consulting an external provider.
 
     Names and aliases are matched whole before removing selling descriptions.
@@ -42,16 +47,22 @@ def needs_identity_resolution(listing: CandidateListing, games: tuple[DetectedGa
             normalized = prefix + " " + normalized[mention.end:]
         return " ".join(normalized.split())
 
-    names = {without_platform(game.canonical_name), without_platform(game.matched_text)} - {""}
+    # Every name of THIS identity (canonical, matched text and registry aliases),
+    # longest first so "grand theft auto v" goes before "gta v". Names of other
+    # identities are never removed: they stay as leftover text.
+    raw_names = (game.canonical_name, game.matched_text, *game_names.names_for(game))
+    names = sorted({without_platform(name) for name in raw_names} - {""}, key=lambda name: (-len(name), name))
+    patterns = [re.compile(rf"(?<!\w){re.escape(name)}(?!\w)") for name in names]
+    # Only these two start a description product check, as before 3P-1.
+    detected_names = {without_platform(game.canonical_name), without_platform(game.matched_text)} - {""}
+
     def partial(text: str) -> bool | None:
         title = without_platform(text)
-        matches = [match for name in names for match in re.finditer(
-            rf"(?<!\w){re.escape(name)}(?!\w)", title,
-        )]
-        if not matches:
+        if not any(pattern.search(title) for pattern in patterns):
             return None
-        match = max(matches, key=lambda item: item.end() - item.start())
-        residual = title[:match.start()] + " " + title[match.end():]
+        residual = title
+        for pattern in patterns:
+            residual = pattern.sub(" ", residual)
         residual = _CONTEXT.split(residual, maxsplit=1)[0]
         return bool(_SALE_TEXT.sub(" ", residual).strip())
 
@@ -69,7 +80,7 @@ def needs_identity_resolution(listing: CandidateListing, games: tuple[DetectedGa
             continue
         assertion = _PRODUCT_ASSERTION.match(normalized)
         product = normalized[assertion.end():] if assertion else normalized
-        named_product = any(re.match(rf"{re.escape(name)}(?!\w)", product) for name in names)
+        named_product = any(re.match(rf"{re.escape(name)}(?!\w)", product) for name in detected_names)
         if not assertion and not named_product:
             continue
         product_partial = partial(product)

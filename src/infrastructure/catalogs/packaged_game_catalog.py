@@ -5,26 +5,41 @@ from importlib.resources import files
 from pathlib import Path
 from typing import cast
 
-from domain.entities.detected_game import Platform
+from domain.entities.detected_game import DetectedGame, Platform
 from domain.entities.game_catalog_entry import GameCatalogEntry
+from domain.entities.game_identity import GameIdentity
 from domain.entities.game_record import ReleaseIdentity
 from domain.interfaces.game_catalog import IGameCatalog
+from domain.interfaces.game_names import IGameNameSource, identity_of, names_of_identity
 
 
 class GameCatalogSchemaError(ValueError):
     """The catalog JSON has an invalid schema or invalid domain values."""
 
 
-class PackagedGameCatalog(IGameCatalog):
+class PackagedGameCatalog(IGameCatalog, IGameNameSource):
     """Load and validate one immutable catalog snapshot during construction."""
 
     def __init__(self, catalog_path: Path | str | None = None) -> None:
         self._catalog_path = Path(catalog_path) if catalog_path is not None else None
         self._games = self._load_games()
+        self._entries_by_identity: dict[GameIdentity, list[GameCatalogEntry]] = {}
+        for entry in self._games:
+            identity = identity_of(entry)
+            if identity is not None:
+                self._entries_by_identity.setdefault(identity, []).append(entry)
 
     def list_games(self) -> tuple[GameCatalogEntry, ...]:
         """Return the snapshot loaded during construction."""
         return self._games
+
+    def names_for(self, game: DetectedGame) -> tuple[str, ...]:
+        """Canonical name and aliases of exactly this identity in the snapshot."""
+        try:
+            entries = self._entries_by_identity.get(GameIdentity.from_game(game), [])
+        except (TypeError, ValueError):
+            return ()
+        return names_of_identity(entries, game)
 
     def _load_games(self) -> tuple[GameCatalogEntry, ...]:
         raw_catalog = self._load_raw_catalog()

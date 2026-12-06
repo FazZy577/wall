@@ -21,6 +21,8 @@ class OutlierMethod(StrEnum):
     """Method used for outlier detection and removal."""
 
     IQR = "iqr"
+    # 3P-2: cheap junk below a ratio of the median, then only Tukey's upper fence.
+    JUNK_RATIO_AND_UPPER_IQR = "junk_ratio_and_upper_iqr"
 
 
 class OutlierReason(StrEnum):
@@ -28,6 +30,7 @@ class OutlierReason(StrEnum):
 
     ABOVE_UPPER_BOUND = "above_upper_bound"
     BELOW_LOWER_BOUND = "below_lower_bound"
+    BELOW_JUNK_RATIO = "below_junk_ratio"
     DATASET_TOO_SMALL = "dataset_too_small"
     ZERO_IQR = "zero_iqr"
 

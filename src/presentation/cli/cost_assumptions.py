@@ -9,10 +9,28 @@ from decimal import Decimal
 
 from domain.entities.resale_economics import PROTECTION_CURRENCY, EconomicBreakdown
 from domain.value_objects.buyer_protection import WALLAPOP_BUYER_PROTECTION_2026_12
-from presentation.cli.config import EconomicsConfig
+from domain.value_objects.typical_price import TypicalPriceParameters
+from presentation.cli.config import EconomicsConfig, PricingConfig
 
 CALIBRATED_PROTECTION_LABEL = "Wallapop 2026-12 (calibrated 2026-12-04)"
 CUSTOM_PROTECTION_LABEL = "custom (from TOML)"
+
+
+@dataclass(frozen=True)
+class PriceMethodAssumption:
+    """How market prices were estimated: "median", or "typical" with its parameters."""
+
+    method: str
+    parameters: TypicalPriceParameters | None = None
+
+    @classmethod
+    def from_pricing(cls, pricing: PricingConfig | None) -> "PriceMethodAssumption":
+        if pricing is None or pricing.method == "median":
+            return cls("median")
+        return cls(pricing.method, pricing.typical_parameters())
+
+
+MEDIAN_PRICE_METHOD = PriceMethodAssumption("median")
 
 
 @dataclass(frozen=True)
@@ -50,9 +68,13 @@ class CostAssumptions:
     currencies: tuple[CurrencyCostAssumptions, ...]
     # The pre-2B setup: no acquisition section and no lot shipping anywhere.
     neutral_acquisition_costs: bool
+    # 3P-2: without [pricing] (or with an old caller) the median, as before.
+    price_method: PriceMethodAssumption = MEDIAN_PRICE_METHOD
 
     @classmethod
-    def from_economics(cls, economics: EconomicsConfig) -> "CostAssumptions":
+    def from_economics(
+        cls, economics: EconomicsConfig, pricing: PricingConfig | None = None
+    ) -> "CostAssumptions":
         acquisition = economics.acquisition
         protection = None
         if acquisition is not None:
@@ -92,6 +114,7 @@ class CostAssumptions:
             currencies=currencies,
             neutral_acquisition_costs=acquisition is None
             and all(entry.acquisition_shipping_cost == 0 for entry in currencies),
+            price_method=PriceMethodAssumption.from_pricing(pricing),
         )
 
     def for_currency(self, currency: str) -> CurrencyCostAssumptions | None:

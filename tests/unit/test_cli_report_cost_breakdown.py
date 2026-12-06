@@ -89,8 +89,11 @@ REAL_HEADER = (
     "Safety buffer rate: 0.05\n"
     "Individual BUY thresholds: margin >= 25.00%, confidence >= 0.50\n"
     "Lot BUY thresholds: margin >= 25.00%, confidence >= 0.50\n"
+    # 3P-2: the header names the price method; _real() passes no [pricing].
+    "Price method: median\n"
     "EUR costs: lot shipping 2.75 EUR, acquisition overhead 0.00 EUR, "
-    "fixed selling cost 0.50 EUR per game, quick-sale discount 1.50 EUR per game\n"
+    # 3P-2 closure: the example discount is 0.50 (was 1.50).
+    "fixed selling cost 0.50 EUR per game, quick-sale discount 0.50 EUR per game\n"
     "EUR minimum net profit: individual 10.00 EUR, lot 15.00 EUR\n"
 )
 

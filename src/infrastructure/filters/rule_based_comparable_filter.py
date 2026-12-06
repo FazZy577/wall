@@ -9,6 +9,7 @@ from domain.entities.detected_game import DetectedGame, DetectionMethod
 from domain.entities.game_identity import GameIdentity
 from domain.interfaces.comparable_filter import ComparableFilterInput, IComparableFilter
 from domain.interfaces.game_detector import IGameDetector, ListingText
+from domain.interfaces.game_names import IGameNameSource
 from infrastructure.catalogs.packaged_game_catalog import PackagedGameCatalog
 from infrastructure.classifiers.rule_based_candidate_eligibility_policy import (
     RuleBasedCandidateEligibilityPolicy,
@@ -33,8 +34,13 @@ class RuleBasedComparableFilter(IComparableFilter):
     editions/formats are excluded until the product identity models them.
     """
 
-    def __init__(self, game_detector: IGameDetector | None = None) -> None:
+    def __init__(
+        self,
+        game_detector: IGameDetector | None = None,
+        game_names: IGameNameSource | None = None,
+    ) -> None:
         self._game_detector = game_detector
+        self._game_names = game_names if game_names is not None else PackagedGameCatalog()
         self._eligibility = RuleBasedCandidateEligibilityPolicy()
 
     def is_valid_comparable(
@@ -88,7 +94,7 @@ class RuleBasedComparableFilter(IComparableFilter):
         classification = self._eligibility.classify(candidate, games)
         if classification.disposition is not CandidateDisposition.ELIGIBLE_INDIVIDUAL:
             return False
-        if needs_identity_resolution(candidate, classification.included_games):
+        if needs_identity_resolution(candidate, classification.included_games, self._game_names):
             return False
         included = classification.included_games[0]
         if GameIdentity.from_game(included) != target_identity:

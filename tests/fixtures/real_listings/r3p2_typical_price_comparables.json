@@ -1,0 +1,1476 @@
+{
+  "source": "3P-2 2026-12-05, four searches, 1 page each",
+  "searches": [
+    {
+      "key": "smo",
+      "query": "Super Mario Odyssey Switch",
+      "target": {
+        "canonical_name": "Super Mario Odyssey",
+        "platform": "Nintendo Switch"
+      },
+      "listings": [
+        {
+          "id": "smo001",
+          "title": "Super Mario Bros Wonder Switch",
+          "description": "🎮 Super Mario Bros. Wonder para Nintendo Switch.\n✅ Juego físico original\n✅ Incluye caja y cartucho\n✅ Versión europea EUR\n✅ Juego en español en consola\n✅ Plataformas de Mario con mundos llenos de sorpresas\n✅ Nuevas transformaciones, poderes y efectos Wonder\n✅ Ideal para jugar solo, en familia o con amigos\n✅ Uno de los juegos imprescindibles de Nintendo Switch\n📦 Envío. Entrega rápida.\n🔍 Tags: Super Mario Bros Wonder, Mario Wonder, Nintendo Switch, juego físico, Mario, Luigi, Peach, Yoshi, plataformas, multijugador, aventura, Nintendo, Mario Odyssey, Mario Kart, juegos Switch.",
+          "price": "34.9",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "otro_juego"
+        },
+        {
+          "id": "smo002",
+          "title": "Super Mario Odyssey Nintendo Switch",
+          "description": "Super Mario Odyssey para Nintendo Switch. Edición física con carátula original. PEGI 7. Como nuevo. En perfecto estado.",
+          "price": "28.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo003",
+          "title": "Super Mario Odyssey Nintendo Switch",
+          "description": "Juego físico Super Mario Odyssey para Nintendo Switch en muy buen estado, que incluye:\n\u200b🎮 Cartucho original de Super Mario Odyssey\n📦 Caja original con carátula en perfecto estado\n\u200b🌟 Funciona perfectamente, probado y listo para jugar. Ideal para disfrutar en modo portátil o en televisión. 🌟\n\u200b¡Cualquier duda escríbeme sin compromiso! Más productos similares en mi perfil 👀📩 ",
+          "price": "27.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo004",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Formato físico con su caja original.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo005",
+          "title": "Super Mario Odyssey - Nintendo Switch",
+          "description": "Cartucho de juego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Formato físico solo cartucho",
+          "price": "29.95",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "sin_caja"
+        },
+        {
+          "id": "smo006",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\nJuego en castellano e idiomas europeos \n- Formato físico con caja original.",
+          "price": "32.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo007",
+          "title": "Juego Super Mario Odyssey para Nintendo Switch",
+          "description": "Cartucho Super Mario Odyssey para Nintendo Switch\nEnvíos por Wallapop o trato en mano",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "formato_ambiguo"
+        },
+        {
+          "id": "smo008",
+          "title": "Mario Kart 8 Deluxe + Super Mario Odyssey Switch",
+          "description": "Vendo Mario Kart 8 Deluxe y Super Mario Odyssey para Nintendo Switch, cartuchos físicos (sin caja). Casi nuevos, con muy poco uso, y funcionan perfectamente.\n\nEntrega en mano en [UBICACION] centro o envío por Wallapop.\n\nTambién por separado: Mario Kart 30 €, Odyssey 27 €.",
+          "price": "55.0",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "lote"
+        },
+        {
+          "id": "smo009",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Formato físico con su caja original.\n- Clasificación PEGI 7.",
+          "price": "29.99",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo010",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Juego usado, en excelente condición. Caja y cartucho sin defectos.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo011",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Edición física con carátula original.\n- Clasificación PEGI 7.",
+          "price": "55.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo012",
+          "title": "Nintendo Switch + Super Mario Odyssey + accesorios",
+          "description": "Vendo Nintendo Switch original en color azul neón y rojo neón, junto con su caja original y un lote de accesorios.\n\nEl pack incluye:\n\n* 🎮 Consola Nintendo Switch con Joy-Con azul y rojo.\n* 📦 Caja original de Nintendo Switch.\n* 🔌 Dock para conectar a la televisión.\n* 🔋 Cargador original.\n* 🔌 Cable de conexión HDMI.\n* 🎒 Funda de transporte y almacenamiento de cartuchos.\n* 🍄 Juego físico Super Mario Odyssey.\n\nSe vende el lote completo, ideal para quien quiera empezar a disfrutar de Nintendo Switch sin tener que comprar accesorios por separado.\n\nTodo tal y como aparece en las fotografías.",
+          "price": "199.0",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "consola"
+        },
+        {
+          "id": "smo013",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Formato físico con su caja original.",
+          "price": "34.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo014",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Formato físico con caja original.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo015",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Formato físico con su caja original.",
+          "price": "27.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo016",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\nJuego en castellano e idiomas europeos \n- Edición física con su caja original.",
+          "price": "32.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo017",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Formato físico con su caja original.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo018",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Edición física con su caja original.",
+          "price": "33.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo019",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Formato físico con su caja original.",
+          "price": "29.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo020",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Formato físico con su caja original.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo021",
+          "title": "Juegos Switch Mario Odyssey Party Animal Crossing",
+          "description": "🎮 Juegos originales Nintendo Switch. Venta por separado:\n• Animal Crossing New Horizons: 32,90 €\n• Super Mario Odyssey: 34,90 €\n• Super Mario Party: 25,90 €\n• New Super Mario Bros. U Deluxe: 34,90 €\n• Super Mario 3D World + Bowser’s Fury: 34,90 €\nSuperstars de la foto no se ofrece en este anuncio.\n📸 Fotos reales. Caja y cartucho; carátulas europeas en distintos idiomas.\n💶 Precio del anuncio: Super Mario Party. Precios fijos/no negociables.\n📦 Entrega para envío en 24 h laborables o recogida en [UBICACION]. Indica juego antes de comprar para ajustar precio y envío.",
+          "price": "25.9",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "lote"
+        },
+        {
+          "id": "smo022",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Incluye la caja original y el cartucho del juego",
+          "price": "29.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo023",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\nOferta precio 35€\nNo negociable \nSin Abrir/ Precintado ",
+          "price": "35.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo024",
+          "title": "Super Mario Odyssey - Nintendo Switch - Español",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Formato físico con su caja original.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo025",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Formato físico con su caja original.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo026",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Edición física con caja original.\n- Clasificación PEGI 7.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo027",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Edición física con carátula original.\n- Clasificación PEGI 7.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo028",
+          "title": "Super Mario Odyssey - Nintendo Switch - Cartucho",
+          "description": "Juego Super Mario Odyssey para Nintendo Switch, edición europea y multidioma, incluido español.\nSe vende únicamente el cartucho, sin caja.",
+          "price": "26.0",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "sin_caja"
+        },
+        {
+          "id": "smo029",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Edición física con carátula original.\n- Clasificación PEGI 7.",
+          "price": "35.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo030",
+          "title": "Super Mario Odyssey Nintendo Switch #A4173",
+          "description": "Vendo Super Mario Odyssey para Nintendo Switch, en excelentes condiciones y completamente funcional, con su estuche. IDIOMAS DISPONIBLES ITALIANO ESPAÑOL FRANCÉS INGLES ALEMÁN. Precio 29 euros NO NEGOCIABLE, para más información o fotos detalladas estoy a su disposición. En mi perfil encuentra Juegos XBOX ONE XBOX 360 XBOX PLAYSTATION 5 PLAYSTATION 4 PLAYSTATION 3 PLAYSTATION 2 PLAYSTATION 1 PSP PS VITA NINTENDO SWITCH WII WII U 3DS DS GAME CUBE. PARA VER TODOS MIS JUEGOS NINTENDO SWITCH HAZ CLIC EN MI PERFIL Y ESCRIBE NINTENDO SWITCH EN LA BARRA DE BUSQUEDA.",
+          "price": "29.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo031",
+          "title": "3 Juegos Nintendo Switch",
+          "description": "Lote de tres juegos para Nintendo Switch.\n\n- Super Mario Odyssey\n- Donkey Kong Country: Tropical Freeze\n- Super Mario Maker 2",
+          "price": "95.0",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "lote"
+        },
+        {
+          "id": "smo032",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "\n\nVideojuego Super Mario Odyssey para la consola Nintendo Switch.\n\nFormato físico con carátula original.\n\nClasificación por edades USK 6.\n\nPrecintado sin abrir\n\n50 unidades disponible\nCada uno precio :30€\nNO NEGOCIABLE",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo033",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Formato físico con su caja original.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo034",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Incluye la caja original y el cartucho del juego.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo035",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\nNO NEGOCIABLE\n\n- Incluye la caja original con su carátula.\n- Tarjeta de juego incluida.",
+          "price": "40.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo036",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Edición con clasificación por edades USK 6.\nOferta precio 35€\nNo negociable \nSin Abrir/ Precintado ",
+          "price": "35.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo037",
+          "title": "Super Mario Odyssey Switch - Solo Cartucho",
+          "description": "🎮 Super Mario Odyssey Switch - Solo Cartucho 📦 Incluye: - Cartucho de juego Super Mario Odyssey (sin estuche) ✨ Condiciones: Probada y funcionando 🚚 Envío disponible 📩 ¡Escríbeme para cualquier información!",
+          "price": "26.9",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "sin_caja"
+        },
+        {
+          "id": "smo038",
+          "title": "Super Mario Odyssey - Nintendo Switch",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Edición física con carátula original.\n- Clasificación PEGI 7.",
+          "price": "39.99",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smo039",
+          "title": "Super Mario Odyssey - Nintendo Switch",
+          "description": "Juego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Formato físico en tarjeta.\n\n🔥TENGO MAS ANUNCIOS EN MI PERFIL QUE PUEDEN INTERESARTE🔥\n",
+          "price": "29.99",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "formato_ambiguo"
+        },
+        {
+          "id": "smo040",
+          "title": "Super Mario Odyssey (Nintendo Switch)",
+          "description": "Videojuego Super Mario Odyssey para la consola Nintendo Switch.\n\n- Formato físico con su caja original.\n- Clasificación PEGI 7.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        }
+      ]
+    },
+    {
+      "key": "dkc",
+      "query": "Donkey Kong Country Tropical Freeze Switch",
+      "target": {
+        "canonical_name": "Donkey Kong Country: Tropical Freeze",
+        "platform": "Nintendo Switch"
+      },
+      "listings": [
+        {
+          "id": "dkc001",
+          "title": "3 Juegos Nintendo Switch",
+          "description": "Lote de tres juegos para Nintendo Switch.\n\n- Super Mario Odyssey\n- Donkey Kong Country: Tropical Freeze\n- Super Mario Maker 2",
+          "price": "95.0",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "lote"
+        },
+        {
+          "id": "dkc002",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Videojuego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Incluye el modo Funky.\n- Caja original con carátula en buen estado.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc003",
+          "title": "🇪🇸Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Juego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Formato físico en tarjeta sin caja \n\n-ENVÍO AL DIA SIGUIENTE HABIL A LA COMPRA \n📣SOLO WALLAPOP CORREOS 📣",
+          "price": "20.0",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "sin_caja"
+        },
+        {
+          "id": "dkc004",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Videojuego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Incluye el modo Funky.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc005",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Videojuego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Incluye el modo Funky.\n- Formato físico con su caja original.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc006",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Videojuego Donkey Kong Country: Tropical Freeze para Nintendo Switch.\n\n- versión japonesa, juego en español",
+          "price": "25.0",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "region_japonesa"
+        },
+        {
+          "id": "dkc007",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Donkey Kong Country: Tropical Freeze para NINTENDO SWITCH, funciona perfectamente, idiomas disponibles en la ultima foto! Se realizan envios!\n",
+          "price": "28.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc008",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Videojuego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch. Incluye español. Incluye funda PET, más juegos en mi perfil.\n\n- Edición japonesa.\n- Caja original con carátula ilustrada.",
+          "price": "22.0",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "region_japonesa"
+        },
+        {
+          "id": "dkc009",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Videojuego Donkey Kong Country: Tropical Freeze para Nintendo Switch.\n\n- Incluye el modo Funky.\n- Clasificación PEGI 3.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc010",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Cartucho de juego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Formato físico.",
+          "price": "22.5",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "formato_ambiguo"
+        },
+        {
+          "id": "dkc011",
+          "title": "Juego para Nintendo Switch individual",
+          "description": "Juegos para Nintendo Switch - individual\nTengo tambien algunos juegos con caja en mi perfil\n\n- Kirby Star Allies\n- Super Mario Odyssey\n- Super Mario Party\n- ❌Donkey Kong Country: Tropical Freeze\n- Luigi's Mansion 3\n- ❌Mario Kart 8 Deluxe\n- ❌Nintendo sports\n- ❌Pokémon Púrpura \n- Pokémon Diamante Brillante\n- ❌Pokémon Arceus\n- Pokémon Escudo\n- Pokémon Perla\n- ❌Pokémon Let's Go, Pikachu! \n- Lets go Eevee \n- Pokken tournament",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "lote"
+        },
+        {
+          "id": "dkc012",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Videojuego Donkey Kong Country: Tropical Freeze para Nintendo Switch.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc013",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Donkey Kong Country: Tropical Freeze para NINTENDO SWITCH, funciona perfectamente, idiomas disponibles en la ultima foto! Se realizan envios!\n",
+          "price": "28.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc014",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Videojuego Donkey Kong Country: Tropical Freeze para Nintendo Switch.\n\n- Incluye el modo Funky.",
+          "price": "29.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc015",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Videojuego Donkey Kong Country: Tropical Freeze para Nintendo Switch.\n\n- Incluye el modo Funky.\n- Clasificación por edades PEGI 3.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc016",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Juego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Formato físico.\n- Funciona perfectamente \n- Sin caja",
+          "price": "25.0",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "sin_caja"
+        },
+        {
+          "id": "dkc017",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Donkey Kong Country: Tropical Freeze para NINTENDO SWITCH, funciona perfectamente, idiomas disponibles en la ultima foto! Se realizan envios!\n",
+          "price": "28.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc018",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Juego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Formato tarjeta de juego.",
+          "price": "25.0",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "formato_ambiguo"
+        },
+        {
+          "id": "dkc019",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Videojuego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Incluye el modo Funky.\n- Clasificación por edades PEGI 3.\n\n!! Photo 4 !!",
+          "price": "34.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc020",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Juego para Nintendo Switch en muy buen estado. Cartucho original.\n\n✅ Versión europea. Compatible con todos los idiomas.\n✅ Más juegos en mi perfil. Vendedor con +600 valoraciones ⭐⭐⭐⭐⭐\n✅ Hago envíos bien protegido.\n✅ Precio no negociable. No respondo ofertas.\n✅ Se puede hacer pack de varios juegos.\n\nNintendo Switch, Switch OLED, Switch Lite, consola Nintendo, videojuegos, Mario, Zelda, Pokémon, Animal Crossing, Kirby, Luigi, Yoshi, Bowser Fury, Mario Odyssey, Mario Party, Mario Kart, Mario Tennis, Mario Golf, Pokémon Escarlata, Púrpura, Espada, Escudo, Arceus, Let's Go Pikachu, Eevee, Perla Brillante, Xenoblade, Splatoon, Donkey Kong",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "formato_ambiguo"
+        },
+        {
+          "id": "dkc021",
+          "title": "Donkey Kong Country Tropical Nintendo Switch",
+          "description": "▶️Open&Play◀️\n🔷️Funcionando perfectamente.\n🔷️Pal España.\n🔷️En buen estado.\n✅️Envíos solo por Wallapop a través de InPost✅️",
+          "price": "29.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc022",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Videojuego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Edición física con carátula original.\n- Clasificación PEGI 3.",
+          "price": "35.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc023",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Videojuego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Incluye el modo Funky.\n- Clasificación PEGI 3.",
+          "price": "35.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc024",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Videojuego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Incluye la caja original con su carátula.\n- Clasificación por edades PEGI 3.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc025",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Videojuego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Incluye el modo Funky.\n- Clasificación PEGI 3.",
+          "price": "40.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc026",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Videojuego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Incluye el modo Funky.\n- Caja original con carátula en buen estado.\n\n- ¡ENVÍOS RÁPIDOS Y BIEN PROTEGIDOS!📦\n- ¡PERFIL CON MÁS DE 40 RESEÑAS POSITIVAS!✅\n- ¡RESPUESTAS RÁPIDAS EN MENOS DE 24 HORAS!💨",
+          "price": "34.9",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc027",
+          "title": "Switch - Donkey Kong Tropical Freeze",
+          "description": "Videojuego para Nintendo Switch de la saga Donkey Kong. Buen estado general. Carátula y juego en español",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc028",
+          "title": "Donkey Kong Country Tropical Freeze Switch Plays",
+          "description": "Videojuego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Incluye el modo Funky.",
+          "price": "66.99",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc029",
+          "title": "Donkey Kong Country Tropical Freeze Switch",
+          "description": "Juego de plataformas para Nintendo Switch. Carátula en Francés.\n\n\n- Clasificación PEGI 3.",
+          "price": "29.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc030",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Videojuego Donkey Kong Country: Tropical Freeze para Nintendo Switch.\n\n- Incluye el modo Funky.\n- Clasificación PEGI 3.",
+          "price": "29.99",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc031",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Videojuego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Incluye el modo Funky.\n- Clasificación PEGI 3.",
+          "price": "33.9",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc032",
+          "title": "Nintendo Switch OLED con extras",
+          "description": "Consola Nintendo Switch modelo OLED con accesorios adicionales.\n\n- Incluye juego Donkey Kong Country: Tropical Freeze.\n- Funda de transporte oficial.\n- Dos mandos tipo Pro adicionales.\n- Caja original.\n-Protector de pantalla\n-Apenas sin uso, es practicamente nueva \n",
+          "price": "300.0",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "consola"
+        },
+        {
+          "id": "dkc033",
+          "title": "Pack 2 Juegos Nintendo Switch: Mario & Donkey Kong",
+          "description": "Pack de dos juegos para Nintendo Switch.\n- Super Mario Bros. Wonder\n- Donkey Kong Country: Tropical Freeze",
+          "price": "58.0",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "lote"
+        },
+        {
+          "id": "dkc034",
+          "title": "Donkey Kong Country: Tropical Freeze Switch",
+          "description": "Juego de Nintendo Switch Donkey Kong Country: Tropical Freeze.\n\n- Plataformas y aventura.\n- Modo para un jugador y multijugador.",
+          "price": "32.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc035",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Juego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Formato físico (cartucho).\n\nSin caja.\n\nEnvío o venta en persona.",
+          "price": "25.0",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "sin_caja"
+        },
+        {
+          "id": "dkc036",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Juego Donkey Kong Country: Tropical Freeze para Nintendo Switch.\n\n- Formato físico en tarjeta de juego.",
+          "price": "29.99",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "formato_ambiguo"
+        },
+        {
+          "id": "dkc037",
+          "title": "Donkey Kong Country: Tropical Freeze Switch",
+          "description": "Juego de plataformas para Nintendo Switch.\n\n- Título: Donkey Kong Country: Tropical Freeze\n- Plataforma: Nintendo Switch 2\n\nSe puede jugar en solitario o en cooperativo local para 2 jugadores, ideal para disfrutar en la misma consola.\n",
+          "price": "49.0",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "plataforma_dudosa"
+        },
+        {
+          "id": "dkc038",
+          "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+          "description": "Juego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch ⭐🐒\n\n📦 Envíos a toda España \n❓ Cualquier pregunta no dudes en escribirme ",
+          "price": "28.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "dkc039",
+          "title": "Donkey Kong Country Tropical Freeze Nintendo Switc",
+          "description": "Juego de plataformas para Nintendo Switch.\nAventura tropical con Donkey Kong y amigos.\n",
+          "price": "32.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        }
+      ]
+    },
+    {
+      "key": "smm",
+      "query": "Super Mario Maker 2 Switch",
+      "target": {
+        "canonical_name": "Super Mario Maker 2",
+        "platform": "Nintendo Switch"
+      },
+      "listings": [
+        {
+          "id": "smm001",
+          "title": "3 Juegos Nintendo Switch",
+          "description": "Lote de tres juegos para Nintendo Switch.\n\n- Super Mario Odyssey\n- Donkey Kong Country: Tropical Freeze\n- Super Mario Maker 2",
+          "price": "95.0",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "lote"
+        },
+        {
+          "id": "smm002",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Edición física con caja original.",
+          "price": "20.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm003",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Edición física con caja original.\n- Clasificación PEGI 3.",
+          "price": "19.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm004",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Edición física con caja original.\n- Incluye el cartucho del juego.",
+          "price": "23.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm005",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Cartucho de juego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Formato físico.",
+          "price": "17.0",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "formato_ambiguo"
+        },
+        {
+          "id": "smm006",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Juego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Formato físico en tarjeta.",
+          "price": "18.0",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "formato_ambiguo"
+        },
+        {
+          "id": "smm007",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Super Mario Maker 2 para NINTENDO SWITCH, funciona perfectamente, idiomas disponibles en la ultima foto! Se realizan envios!\n",
+          "price": "20.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm008",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Incluye la caja original (FR) y el cartucho del juego versión europea en español.\n\n- No leer (tags) animal crossing , mario kart , super mario , mario , jamboree , zelda , toad , fifa , pokemon , switch , luigi , princess peach , my sims , mario maker 2 , galaxy , 3D all stars , gta , trilogy , mario bros , wonder ",
+          "price": "20.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm009",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\nJuego en castellano e idiomas europeos\nCarátula tocadilla\n- Edición física con carátula original.\n- Clasificación PEGI 3.",
+          "price": "24.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm010",
+          "title": "Super Mario Maker 2 - Nintendo Switch",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Caja original con carátula ilustrada.",
+          "price": "18.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm011",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Juego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Formato tarjeta de juego.",
+          "price": "18.0",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "formato_ambiguo"
+        },
+        {
+          "id": "smm012",
+          "title": "Pack 2 Juegos Super Mario Maker 2 (Switch)",
+          "description": "Dos unidades del videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Formato físico con carátula original.\n- Clasificación PEGI 3.",
+          "price": "39.0",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "varias_unidades"
+        },
+        {
+          "id": "smm013",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Formato físico.\n- Carátula original incluida.",
+          "price": "22.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm014",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\nJuego en castellano e idiomas europeos \n- Edición física con caja original.\n- Clasificación PEGI 3.",
+          "price": "23.5",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm015",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Vendo este fantástico juego, en perfecto estado, tanto el juego como su caja original. Funciona a la perfección y ha estado siempre muy bien cuidado en estantería.\n\n\u200b📍 Entrega en mano o realizo envíos a toda España a través del sistema de Wallapop (lo envío bien protegido para que llegue impecable).\n\n\u200bTengo más juegos de Nintendo Switch, PS4 y PS5 en mi perfil por si te interesa hacer un lote y ahorrar en gastos de envío. ¡Cualquier duda, escríbeme sin compromiso! 🎮",
+          "price": "20.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm016",
+          "title": "Super Mario Maker 2 (Nintendo Switch 1)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch 1. En excelente estado. En frances.\n\n- Edición física con caja original.\n- Pegi 3\n\nPosibilidad de envío\n\nNo dude en ponerse en contacto conmigo para más información 😊",
+          "price": "20.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm017",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Mario Maker 2 para NINTENDO SWITCH, funciona perfectamente, idiomas disponibles en la ultima foto! Se realizan envios!\n",
+          "price": "20.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm018",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Formato físico con su caja original.",
+          "price": "25.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm019",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Juego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Edición física con caja original.\n\nen perfectas condiciones \n\nSOMOS [VENDEDOR] 🎮👾🕹️\n\nTENEMOS LAS MEJORES CONSOLAS DEL MERCADO, Garantizadas.\n\nFOTOS REALES LO QUE VES ES LO QUE COMPRAS.! \n\nTienda especializada en NINTENDO SWITCH\n\nTODOS NUESTROS ARTÍCULOS ESTÁN CUIDADOSAMENTE PROBADOS POR EXPERTOS. \n\nSOMOS LOS MEJORES DE ESPAÑA 🇪🇸 Y EUROPA EN CALIDAD PRECIO.",
+          "price": "24.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm020",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Edición física con caja original.",
+          "price": "25.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm021",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Edición física con caja original.",
+          "price": "22.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm022",
+          "title": "Super Mario Maker 2 (Nintendo Switch) nuevo",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Edición física con carátula original.\n- Juego de plataformas creativo.",
+          "price": "30.49",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm023",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch en perfecto estado, con la caja original.",
+          "price": "23.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm024",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Super Mario Maker 2 para NINTENDO SWITCH, funciona perfectamente, idiomas disponibles en la ultima foto! Se realizan envios!\n",
+          "price": "20.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm025",
+          "title": "Super Mario Maker 2 Nintendo Switch",
+          "description": "Super Mario Maker 2 para NINTENDO SWITCH, funciona perfectamente, idiomas disponibles en la ultima foto! Se realizan envios!\n",
+          "price": "20.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm026",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Formato tarjeta de juego.\n- Precio negociable.",
+          "price": "18.0",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "formato_ambiguo"
+        },
+        {
+          "id": "smm027",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Edición física con caja original.",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm028",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\nJuego en castellano e idiomas europeos \n- Edición física con carátula original.\n- Clasificación PEGI 3.",
+          "price": "27.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm029",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Formato tarjeta de juego.",
+          "price": "15.0",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "formato_ambiguo"
+        },
+        {
+          "id": "smm030",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Juego Super Mario Maker 2 para la consola Nintendo Switch. - Funda original con ilustración de la serie. - Clasificación etária PEGI 3.",
+          "price": "22.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm031",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Juego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Formato físico.\n- sin caja",
+          "price": "20.0",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "sin_caja"
+        },
+        {
+          "id": "smm032",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Incluye la caja original con su carátula.\n- Tarjeta de juego incluida.",
+          "price": "29.95",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm033",
+          "title": "2 Juegos Nintendo Switch1 Mario Maker2 y SpongeBob",
+          "description": "Dos juegos para Nintendo Switch presentados en una caja transparente.\n\n- Super Mario Maker 2\n- SpongeBob SquarePants: Battle for Bikini Bottom - Rehydrated",
+          "price": "34.99",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "lote"
+        },
+        {
+          "id": "smm034",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Edición física con caja original.",
+          "price": "25.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm035",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Edición física con caja original.",
+          "price": "26.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm036",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n\n- Edición física con caja original.\n- Clasificación PEGI 3.",
+          "price": "33.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm037",
+          "title": "Caja y carátula Super Mario Maker 2 (Switch)",
+          "description": "Caja original de Nintendo Switch con su carátula para el juego Super Mario Maker 2. NO INCLUYE EL CARTUCHO. En impecable estado de conservación (sin roturas ni marcas, como nueva).Ideal para coleccionistas o si tienes el cartucho suelto y quieres completarlo con su caja original. Envío rápido y bien protegido.\n\n- Incluye únicamente el estuche vacío y la portada.\n- Sin cartucho de juego.",
+          "price": "7.0",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "solo_caja"
+        },
+        {
+          "id": "smm038",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n-Multi idiomas\n- Formato físico con su caja original.",
+          "price": "25.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm039",
+          "title": "Super Mario Maker 2 (Nintendo Switch)",
+          "description": "Videojuego Super Mario Maker 2 para la consola Nintendo Switch.\n\nEntrega en mano o por envio\nComo nuevo\nMas juegos y cosas en mi perfil\n\n- Caja original con carátula ilustrada.",
+          "price": "25.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "smm040",
+          "title": "Super Mario Maker 2 Nintendo Switch",
+          "description": "Super Mario Maker 2, en perfecto estado.\nNo incluye caja.\nEntrega en persona en [UBICACION] 📍",
+          "price": "17.99",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "sin_caja"
+        }
+      ]
+    },
+    {
+      "key": "acm",
+      "query": "Assassins Creed Mirage PS5",
+      "target": {
+        "canonical_name": "Assassin's Creed Mirage",
+        "platform": "PS5"
+      },
+      "listings": [
+        {
+          "id": "acm001",
+          "title": "Lote 3 Juegos PS5 (PlayStation 5)",
+          "description": "Conjunto de tres videojuegos para la consola PlayStation 5.\n\n- EA Sports FC 24\n¡El Resident NO!\n- Assassin's Creed Mirage",
+          "price": "30.0",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "lote"
+        },
+        {
+          "id": "acm002",
+          "title": "Assassin's Creed Mirage PS5 Launch Edition",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\nSi quieres varios de mi perfil se puede unir e incluso bajar algo el precio.",
+          "price": "15.0",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "edicion"
+        },
+        {
+          "id": "acm003",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para la consola PlayStation 5.\n\n- Edición física con caja original.\n- Clasificación por edades PEGI 18.",
+          "price": "9.99",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm004",
+          "title": "Assassin's Creed Mirage (PS4)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 4.\n\n- Edición física con caja original.\n- Incluye actualización a versión para PS5..",
+          "price": "13.0",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "otra_plataforma"
+        },
+        {
+          "id": "acm005",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Edición precintada.\n- Clasificación por edades USK 16.",
+          "price": "12.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm006",
+          "title": "Assassin's Creed Mirage PS5 Precintado",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Edición precintada.\n- Clasificación por edades USK 16.",
+          "price": "15.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm007",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Edición física con caja original.\n- Tiene en la caja un pequeño desperfecto (foto)",
+          "price": "12.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm008",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Edición física con caja original.\n- Clasificación PEGI 18.",
+          "price": "15.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm009",
+          "title": "Assassin's Creed Mirage PS5 (SELLADO)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Edición precintada.\n- Clasificación por edades USK 16.",
+          "price": "14.9",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm010",
+          "title": "Assassin's Creed Mirage PS5",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Edición física con caja original.",
+          "price": "15.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm011",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Edición física con caja original.\n\nNuevo por completo comprado com el bono",
+          "price": "10.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm012",
+          "title": "Assassin's Creed Mirage Launch Edition PS5",
+          "description": "Es Una Edición Especial Del Lanzamiento y tiene un código para cangear recomendaciones dentro del juego",
+          "price": "20.0",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "edicion"
+        },
+        {
+          "id": "acm013",
+          "title": "Assassin's Creed: Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed: Mirage para la consola PlayStation 5.\n\n- Edición física con caja original.",
+          "price": "10.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm014",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para la consola PlayStation 5.\n\n- Formato físico con caja original.\n- Clasificación por edades USK 16.",
+          "price": "15.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm015",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5. Edición física con funda original. Clasificación PEGI 18. Prácticamente nuevo, jugado y guardado con cuidado después de unas cuarenta horas de juego.",
+          "price": "10.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm016",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Edición física con caja original.\n- Clasificación PEGI 18.",
+          "price": "12.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm017",
+          "title": "Assassin's Creed Mirage PS5 | PlayStation 5",
+          "description": "Vendo videojuego Assassin's Creed Mirage para Playstation 5.\n\nVendo videojuego Assassin's Creed Mirage para Playstation 5\n\n🎮 Juego para PS5.\n📀 Se entrega con su caja original.\n✅ Ideal para los amantes de Assassin’s Creed.\n\nSe encuentra en perfecto estado y funciona correctamente.\n\n📍 Posibilidad de envío o entrega en mano en [UBICACION].\n📦 Envío rápido y bien protegido.\n\n#Videojuego #Videogame #Playstation #Playstation5 #PS #PS5 #Ubisoft #AssassinsCreed #AssassinsCreedMirage #Mirage #AC",
+          "price": "12.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm018",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Edición física con caja original.\n- Clasificación PEGI 18.",
+          "price": "12.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm019",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Edición física con caja original.",
+          "price": "10.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm020",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Edición original con caja física.",
+          "price": "15.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm021",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Edición física con caja original.",
+          "price": "13.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm022",
+          "title": "Assassin's Creed: Mirage (PS5)",
+          "description": "🎮 Juego Assassin's Creed Mirage - PlayStation 5 - Versión PAL 🎮 (cubierta en francés) 🕹️ Consulta más juegos en mi perfil. Descuentos para conjuntos. 💿 Limpio todos los CD's antes del envío. 📦 Envío rápido y muy bien empaquetado✔️ #AssassinsCreedMirage #PS5 #AssassinsCreed #Mirage #ACMirage #PlayStation5 #JuegosPS5",
+          "price": "12.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm023",
+          "title": "Assassin's Creed Mirage para PS5",
+          "description": "Igual a nuevo. Valor MÍNIMO independientemente del número de juegos que quieras comprar. Envíos rápidos, el mismo día o al día siguiente. Embalaje muy bien protegido.",
+          "price": "14.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm024",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Edición física con caja original.\n- Clasificación PEGI 18.\n- En perfecto estado\n\nMás juegos en mi perfil. Posibilidad de hacer lotes!",
+          "price": "13.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm025",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para la consola PlayStation 5.\n\n- Edición física con carátula original.\n- Clasificación por edades PEGI 18.",
+          "price": "10.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm026",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Edición física con caja original.\n- Caja en francés. Juego multiidioma.",
+          "price": "16.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm027",
+          "title": "Assassin's Creed Mirage PS5 Juego",
+          "description": "Juego de acción y aventura para PlayStation 5.\n\n- Edición Launch Edition.\n- Incluye 3 litografías y el mapa de Bagdad.",
+          "price": "15.0",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "edicion"
+        },
+        {
+          "id": "acm028",
+          "title": "Assassins Creed Mirage PS5 Precintado",
+          "description": "Juego de PlayStation5, Assassins Creed Mirage. Nuevo a estrenar y en PAL ES",
+          "price": "17.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm029",
+          "title": "NUEVO Assassin's Creed Mirage Limited Day One PS5",
+          "description": "NUEVO SELADO\n\nValor MÍNIMO independientemente del número de juegos que quiera comprar. No respondo a ofertas.\n\nEnvíos rápidos, el mismo día o al día siguiente. Embalaje muy bien protegido.",
+          "price": "20.0",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "edicion"
+        },
+        {
+          "id": "acm030",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Edición física con caja original.\n- Clasificación PEGI 18.",
+          "price": "15.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm031",
+          "title": "Assassin's Creed Mirage PS5 , precintado",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Clasificación PEGI 18.\n- Desarrollado por Ubisoft.",
+          "price": "21.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm032",
+          "title": "Assassin's Creed Mirage (PS4)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 4.\n\n- Incluye actualización gratuita a la versión de PS5.\n-Perfectas condiciones\n-Envio 24-48h 🚛\n",
+          "price": "13.85",
+          "currency": "EUR",
+          "comparable_valido": false,
+          "motivo": "otra_plataforma"
+        },
+        {
+          "id": "acm033",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Edición física con caja original.\n- Clasificación PEGI 18.",
+          "price": "12.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm034",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Edición física con caja original.\n- Clasificación por edades PEGI 18.",
+          "price": "15.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm035",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Edición física con caja original.",
+          "price": "14.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm036",
+          "title": "Assassin's Creed Mirage (PS5) Launch Edition",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5, edición de lanzamiento.\n\n- Incluye 3 litografías.\n- Incluye el mapa de Bagdad.",
+          "price": "20.0",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "edicion"
+        },
+        {
+          "id": "acm037",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n- Edición física con caja original.",
+          "price": "12.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm038",
+          "title": "Assassin's Creed Mirage PS5",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5.\n\n- Formato físico.\n- Precintado.",
+          "price": "25.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        },
+        {
+          "id": "acm039",
+          "title": "Assassin's Creed Mirage PS5 Deluxe Edition",
+          "description": "Videojuego Assassin's Creed Mirage para PlayStation 5 en su edición Deluxe.\n\n- Incluye caja metálica (Steelbook).\n- Edición con contenido adicional.",
+          "price": "65.0",
+          "currency": "EUR",
+          "comparable_valido": "dudoso",
+          "motivo": "edicion"
+        },
+        {
+          "id": "acm040",
+          "title": "Assassin's Creed Mirage (PS5)",
+          "description": "*NO SE REGATEA* \n\nVideojuego Assassin's Creed Mirage para la consola PlayStation 5.\n\n- Disco original en su caja azul estándar.",
+          "price": "10.0",
+          "currency": "EUR",
+          "comparable_valido": true,
+          "motivo": "valido"
+        }
+      ]
+    }
+  ]
+}

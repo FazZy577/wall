@@ -13,6 +13,8 @@ from domain.entities.candidate_listing import CandidateListing
 from domain.entities.detected_game import DetectedGame, DetectionMethod
 from domain.entities.game_record import ReleaseIdentity
 from domain.interfaces.candidate_eligibility_policy import ICandidateEligibilityPolicy
+from domain.interfaces.game_names import IGameNameSource
+from infrastructure.catalogs.packaged_game_catalog import PackagedGameCatalog
 from infrastructure.detectors.fuzzy_game_detector import FuzzyGameDetector
 from infrastructure.matching.candidate_identity import needs_identity_resolution
 from infrastructure.matching.platform_lexical_matcher import PlatformLexicalMatcher
@@ -22,7 +24,8 @@ from infrastructure.metadata.query import extract_metadata_query, unsupported_me
 class VerifiedMetadataResolver(IUnknownGameResolver):
     def __init__(self, provider: IGameMetadataProvider, store: IMetadataResolutionStore,
                  detector: FuzzyGameDetector, policy: ICandidateEligibilityPolicy,
-                 schedule: IMetadataSchedule | None = None, maintenance_limit: int = 5) -> None:
+                 schedule: IMetadataSchedule | None = None, maintenance_limit: int = 5,
+                 game_names: IGameNameSource | None = None) -> None:
         self.provider = provider
         self.store = store
         self.detector = detector
@@ -30,6 +33,7 @@ class VerifiedMetadataResolver(IUnknownGameResolver):
         self.matcher = PlatformLexicalMatcher()
         self.schedule = schedule
         self.maintenance_limit = maintenance_limit
+        self.game_names = game_names if game_names is not None else PackagedGameCatalog()
 
     async def begin_run(self) -> tuple[str, ...]:
         if self.schedule is None:
@@ -44,7 +48,7 @@ class VerifiedMetadataResolver(IUnknownGameResolver):
         return tuple(failures)
 
     def needs_resolution(self, listing: CandidateListing, games: tuple[DetectedGame, ...]) -> bool:
-        return needs_identity_resolution(listing, games)
+        return needs_identity_resolution(listing, games, self.game_names)
 
     async def resolve(self, listing: CandidateListing) -> bool:
         extracted = extract_metadata_query(listing)

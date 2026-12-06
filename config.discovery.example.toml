@@ -34,7 +34,9 @@ lot_min_aggregate_confidence_score = 0.50
 
 [[economics.currencies]]
 currency = "EUR"
-quick_sale_discount_per_item = "1.50"
+# Quick-sale discount per game: con el grupo más barato basta una rebaja
+# pequeña; antes 1,50 con la mediana.
+quick_sale_discount_per_item = "0.50"
 # Envelope per game sold (user's figure), applied to every game for prudence.
 fixed_selling_cost_per_item = "0.50"
 acquisition_overhead = "0.00"
@@ -51,6 +53,24 @@ lot_min_net_profit = "15.00"
 # tables with upper_bound and fixed_fee, or base_fee and rate (all as strings).
 [economics.acquisition]
 mode = "shipping"
+
+# Market price of each game. "median" (the default without this section) is the
+# median of the asking prices. "typical" is the price of a clear group of
+# listings, chosen by group_selection (then the quick-sale discount above is applied):
+# regla del revendedor: moda con tolerancia, calibrada con lecturas de la app del 2026-12-05.
+# Cheap junk below low_junk_ratio x median and expensive Tukey outliers are
+# dropped first; a price's group is every price within
+# max(window_pct x price, window_min_eur).
+[pricing]
+method = "typical"
+# "cheapest_supported" (the cheapest price with at least min_support listings),
+# elegido por el usuario el 2026-12-05: grupo claro más barato, más prudente
+# frente a BUY falsos. "largest" (the group with most listings) stays available.
+group_selection = "cheapest_supported"
+low_junk_ratio = "0.50"
+window_pct = "0.05"
+window_min_eur = "0.50"
+min_support = 3
 
 [output]
 terminal = true

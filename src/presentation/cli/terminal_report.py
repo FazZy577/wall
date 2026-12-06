@@ -24,7 +24,11 @@ from domain.interfaces.arbitrage_opportunity_detector import (
     ArbitrageOpportunity,
     Recommendation,
 )
-from presentation.cli.cost_assumptions import CostAssumptions, purchase_total
+from presentation.cli.cost_assumptions import (
+    CostAssumptions,
+    PriceMethodAssumption,
+    purchase_total,
+)
 
 _SENSITIVE_MARKERS = (
     "authorization",
@@ -86,6 +90,19 @@ _NEUTRAL_WARNING = (
 )
 
 
+def _price_method_line(price_method: PriceMethodAssumption) -> str:
+    parameters = price_method.parameters
+    if parameters is None:
+        return f"Price method: {_one_line(price_method.method)}"
+    percent = f"{(parameters.window_pct * 100).normalize():f}"
+    group = parameters.group_selection.value.replace("_", " ") + " group"
+    return (
+        f"Price method: {_one_line(price_method.method)}, {group} "
+        f"(±{percent} %, min. {_money(parameters.window_min, 'EUR')}, "
+        f"support ≥ {parameters.min_support})"
+    )
+
+
 def _render_cost_assumptions(lines: list[str], assumptions: CostAssumptions) -> None:
     lines.append("COST ASSUMPTIONS")
     if assumptions.neutral_acquisition_costs:
@@ -113,6 +130,7 @@ def _render_cost_assumptions(lines: list[str], assumptions: CostAssumptions) -> 
             "Lot BUY thresholds: margin >= "
             f"{_percentage(assumptions.lot_min_net_profit_margin_percent)}, "
             f"confidence >= {assumptions.lot_min_aggregate_confidence_score:.2f}",
+            _price_method_line(assumptions.price_method),
         )
     )
     for entry in assumptions.currencies:

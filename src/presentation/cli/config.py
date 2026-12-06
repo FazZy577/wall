@@ -17,6 +17,11 @@ from domain.value_objects.buyer_protection import (
     BuyerProtectionFeeTable,
     ProtectionTier,
 )
+from domain.value_objects.typical_price import (
+    DEFAULT_TYPICAL_PRICE_PARAMETERS,
+    GroupSelection,
+    TypicalPriceParameters,
+)
 
 
 class _StrictFrozenConfigModel(BaseModel):
@@ -459,6 +464,56 @@ class EconomicsConfig(_StrictFrozenConfigModel):
         return self
 
 
+class PricingConfig(_StrictFrozenConfigModel):
+    """How the market price of a game is estimated (3P-2).
+
+    "median" (default): median of the Tukey-clean asking prices, as before 3P-2.
+    "typical": the reseller's typical price (mode with a tolerance). The other
+    fields only apply to it; amounts and ratios are decimal strings, and
+    group_selection must be chosen explicitly (its default is never used
+    silently).
+    """
+
+    method: Literal["median", "typical"] = "median"
+    group_selection: Literal["largest", "cheapest_supported"] = "largest"
+    low_junk_ratio: Decimal = DEFAULT_TYPICAL_PRICE_PARAMETERS.low_junk_ratio
+    window_pct: Decimal = DEFAULT_TYPICAL_PRICE_PARAMETERS.window_pct
+    window_min_eur: Decimal = DEFAULT_TYPICAL_PRICE_PARAMETERS.window_min
+    min_support: int = DEFAULT_TYPICAL_PRICE_PARAMETERS.min_support
+
+    @field_validator("low_junk_ratio", "window_pct", "window_min_eur", mode="before")
+    @classmethod
+    def _parse_decimal(cls, value: object, info: ValidationInfo) -> Decimal:
+        return _parse_decimal_string(value, info.field_name)
+
+    @model_validator(mode="after")
+    def _validate_typical_settings(self) -> Self:
+        typical_only = sorted(self.model_fields_set - {"method"})
+        if self.method == "median" and typical_only:
+            raise ValueError(f'{", ".join(typical_only)} only apply to method = "typical"')
+        if self.method == "typical" and "group_selection" not in self.model_fields_set:
+            # Never price with a group strategy the user did not choose.
+            raise ValueError(
+                "con method = 'typical' debes elegir group_selection: "
+                "'cheapest_supported' o 'largest'"
+            )
+        self.typical_parameters()
+        return self
+
+    def typical_parameters(self) -> TypicalPriceParameters:
+        """The domain parameters of the typical price (validated there)."""
+        try:
+            return TypicalPriceParameters(
+                low_junk_ratio=self.low_junk_ratio,
+                window_pct=self.window_pct,
+                window_min=self.window_min_eur,
+                min_support=self.min_support,
+                group_selection=GroupSelection(self.group_selection),
+            )
+        except (TypeError, ValueError) as error:
+            raise ValueError(str(error)) from error
+
+
 class OutputConfig(_StrictFrozenConfigModel):
     """Enabled report destinations without performing filesystem access."""
 
@@ -533,6 +588,7 @@ class AppConfig(_StrictFrozenConfigModel):
     location: LocationConfig
     search: SearchConfig
     economics: EconomicsConfig
+    pricing: PricingConfig = Field(default_factory=PricingConfig)
     output: OutputConfig = Field(default_factory=OutputConfig)
     persistence: PersistenceConfig = Field(default_factory=PersistenceConfig)
     metadata: MetadataConfig = Field(default_factory=MetadataConfig)

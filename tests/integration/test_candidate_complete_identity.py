@@ -109,6 +109,8 @@ async def test_partial_name_requires_its_own_confirmed_identity(tmp_path, monkey
     ("GTA 5 PS4", "Juego fisico completo", "Grand Theft Auto V PS4"),
     ("Vendo Elden Ring PS5 precintado", "Juego fisico completo", "Elden Ring PS5"),
     ("GTA V PS4 juego individual", "Juego fisico completo", "Grand Theft Auto V PS4"),
+    # 3P-1: the alias in brackets is the same game, not an unconfirmed subtitle.
+    ("Grand Theft Auto V (GTA V) PS4", "Juego fisico completo", "Grand Theft Auto V PS4"),
     ("Juego PS5", "Elden Ring. Juego fisico completo", "Elden Ring PS5"),
     ("Elden Ring PS5", "Busco Elden Ring Nightreign PS5", "Elden Ring PS5"),
     ("Elden Ring PS5. Busco God of War Ragnarok PS5", "", "Elden Ring PS5"),

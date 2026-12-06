@@ -82,8 +82,9 @@ class DefaultMarketPriceEstimator(IMarketPriceEstimator):
             msg = "Cannot estimate price from empty dataset"
             raise EmptyDatasetError(msg)
 
-        # Get estimated price (median)
-        estimated_price = statistics.median_price
+        estimated_price, support_count, typical_price_supported = self._select_price(
+            dataset, statistics
+        )
 
         # Calculate confidence score
         confidence_score = self._calculate_confidence_score(
@@ -135,7 +136,18 @@ class DefaultMarketPriceEstimator(IMarketPriceEstimator):
             coefficient_of_variation=coefficient_of_variation,
             game=dataset.game,
             created_at=datetime.now(UTC),
+            support_count=support_count,
+            typical_price_supported=typical_price_supported,
         )
+
+    def _select_price(
+        self,
+        dataset: PriceDataset,
+        statistics: PriceStatisticsResult,
+    ) -> tuple[Decimal, int | None, bool | None]:
+        """Price, support and clear-group flag; the median has no support."""
+        del dataset
+        return statistics.median_price, None, None
 
     def _calculate_sample_size_factor(self, sample_size: int) -> float:
         """Calculate confidence factor based on sample size.

@@ -33,7 +33,7 @@ from domain.entities.game_valuation import GameValuation
 from domain.entities.lot_opportunity import LotOpportunity
 from domain.entities.resale_economics import EconomicBreakdown
 from domain.interfaces.arbitrage_opportunity_detector import ArbitrageOpportunity
-from presentation.cli.cost_assumptions import CostAssumptions
+from presentation.cli.cost_assumptions import CostAssumptions, PriceMethodAssumption
 
 _JsonScalar: TypeAlias = None | bool | int | float | str
 JsonValue: TypeAlias = _JsonScalar | list["JsonValue"] | dict[str, "JsonValue"]
@@ -215,6 +215,20 @@ def _acquisition_cost_fields(breakdown: EconomicBreakdown) -> dict[str, JsonValu
     }
 
 
+def _price_method_mapping(price_method: PriceMethodAssumption) -> dict[str, JsonValue]:
+    parameters = price_method.parameters
+    if parameters is None:
+        return {"method": price_method.method}
+    return {
+        "method": price_method.method,
+        "group_selection": parameters.group_selection.value,
+        "low_junk_ratio": str(parameters.low_junk_ratio),
+        "window_pct": str(parameters.window_pct),
+        "window_min_eur": str(parameters.window_min),
+        "min_support": parameters.min_support,
+    }
+
+
 def _cost_assumptions_mapping(assumptions: CostAssumptions) -> dict[str, JsonValue]:
     protection = assumptions.protection
     return {
@@ -231,6 +245,7 @@ def _cost_assumptions_mapping(assumptions: CostAssumptions) -> dict[str, JsonVal
                 "maximum_price": str(protection.maximum_price),
             }
         ),
+        "price_method": _price_method_mapping(assumptions.price_method),
         "selling_fee_rate": str(assumptions.selling_fee_rate),
         "safety_buffer_rate": str(assumptions.safety_buffer_rate),
         "individual_buy_thresholds": {

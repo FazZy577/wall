@@ -6,11 +6,12 @@ from contextlib import closing
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 from uuid import uuid4
 
 from application.interfaces.game_metadata import GameMetadata, IMetadataResolutionStore
 from domain.entities.candidate_listing import CandidateListing
-from domain.entities.detected_game import Platform
+from domain.entities.detected_game import DetectedGame, Platform
 from domain.entities.game_catalog_entry import GameCatalogEntry
 from domain.entities.game_record import (
     ExternalGameReference,
@@ -19,6 +20,7 @@ from domain.entities.game_record import (
     MediaFormat,
     ReleaseIdentity,
 )
+from domain.interfaces.game_names import IGameNameSource, names_of_identity
 from domain.interfaces.game_registry import IGameRegistry
 from infrastructure.matching.platform_lexical_matcher import PlatformLexicalMatcher
 
@@ -44,7 +46,7 @@ def create_registry_schema(connection: sqlite3.Connection) -> None:
         attempted_at TEXT NOT NULL)""")
 
 
-class SqliteGameRegistry(IGameRegistry, IMetadataResolutionStore):
+class SqliteGameRegistry(IGameRegistry, IGameNameSource, IMetadataResolutionStore):
     def __init__(self, database_path: Path) -> None:
         self.database_path = database_path
         database_path.parent.mkdir(parents=True, exist_ok=True)
@@ -112,18 +114,36 @@ class SqliteGameRegistry(IGameRegistry, IMetadataResolutionStore):
                 ON CONFLICT(release_id) DO UPDATE SET status=excluded.status, aliases_json=excluded.aliases_json""",
                 (release.release_id, *expected, release.status.value, json.dumps(aliases)))
 
-    def list_games(self) -> tuple[GameCatalogEntry, ...]:
-        with closing(sqlite3.connect(self.database_path)) as connection:
-            rows = connection.execute("""SELECT g.canonical_name, r.platform, r.aliases_json,
+    _CONFIRMED_ENTRIES = """SELECT g.canonical_name, r.platform, r.aliases_json,
                 g.aliases_json, g.game_id, r.release_id, r.edition, r.media_format
                 FROM game_releases r JOIN games g ON g.game_id=r.game_id
-                WHERE g.status='confirmed' AND r.status='confirmed'
-                ORDER BY g.game_id, r.release_id""").fetchall()
-        return tuple(GameCatalogEntry(
+                WHERE g.status='confirmed' AND r.status='confirmed'"""
+
+    def list_games(self) -> tuple[GameCatalogEntry, ...]:
+        with closing(sqlite3.connect(self.database_path)) as connection:
+            rows = connection.execute(
+                f"{self._CONFIRMED_ENTRIES} ORDER BY g.game_id, r.release_id"
+            ).fetchall()
+        return tuple(self._entry(row) for row in rows)
+
+    def names_for(self, game: DetectedGame) -> tuple[str, ...]:
+        """Current names of exactly this release, including aliases learned later."""
+        if game.release_identity is None:
+            return ()  # every registered entry has a stable release identity
+        with closing(sqlite3.connect(self.database_path)) as connection:
+            rows = connection.execute(
+                f"{self._CONFIRMED_ENTRIES} AND r.release_id=?",
+                (game.release_identity.release_id,),
+            ).fetchall()
+        return names_of_identity((self._entry(row) for row in rows), game)
+
+    @staticmethod
+    def _entry(row: tuple[Any, ...]) -> GameCatalogEntry:
+        return GameCatalogEntry(
             canonical_name=row[0], platform=Platform(row[1]),
             detection_aliases=tuple(dict.fromkeys([*json.loads(row[2]), *json.loads(row[3])])),
             release_identity=ReleaseIdentity(row[4], row[5], Platform(row[1]), row[6], MediaFormat(row[7])),
-        ) for row in rows)
+        )
 
     def record_resolution(
         self, listing: CandidateListing, query: str, platform: Platform,

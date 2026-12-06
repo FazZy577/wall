@@ -330,7 +330,7 @@ def test_examples_load_with_the_real_costs(tmp_path: Path, example: str) -> None
         eur.fixed_selling_cost_per_item,
         eur.acquisition_overhead,
         eur.acquisition_shipping_cost,
-    ) == (D("1.50"), D("0.50"), D("0.00"), D("2.75"))
+    ) == (D("0.50"), D("0.50"), D("0.00"), D("2.75"))  # 3P-2 closure: discount 1.50 -> 0.50
     assert economics.lot_min_net_profit_margin_percent == D("25.0")
     assert economics.lot_min_aggregate_confidence_score == 0.50
     acquisition = economics.acquisition
@@ -340,4 +340,15 @@ def test_examples_load_with_the_real_costs(tmp_path: Path, example: str) -> None
     assert model.protection.rounding == ROUND_DOWN
     policy, _ = _composed(config)
     oracle = policy.calculate([D("20"), D("25"), D("15")], D("30.00"), "EUR")
-    assert (oracle.total_acquisition_cost, oracle.net_profit) == (D("35.69"), D("15.535"))
+    # 3P-2 closure: the examples price with the cheapest clear group, so the
+    # quick-sale discount drops from 1.50 to 0.50 per game (was 55.50 / 15.535).
+    # The 2B oracles with their explicit configuration (15.535, 12.925) are unchanged.
+    assert (
+        oracle.expected_sale_revenue,
+        oracle.fixed_selling_costs,
+        oracle.safety_buffer,
+        oracle.total_acquisition_cost,
+        oracle.net_profit,
+    ) == (D("58.50"), D("1.50"), D("2.925"), D("35.69"), D("18.385"))
+    assert oracle.net_profit_margin_percentage.quantize(D("0.01")) == D("31.43")
+    assert oracle.net_roi_percentage.quantize(D("0.01")) == D("51.51")
