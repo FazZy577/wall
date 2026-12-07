@@ -72,3 +72,6 @@ validation_report.json
 # Claude Code / superpowers local files
 .superpowers/
 .claude/settings.local.json
+
+# Personal configuration in the repository root (never committed)
+/config.toml

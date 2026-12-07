@@ -1,7 +1,7 @@
 # Estado del proyecto wallapop-arbitrage
 
-Última actualización: 2026-12-06, tras 3A-commit (3A-1 y 3A-2 commiteados y
-subidos).
+Última actualización: 2026-12-08, tras 3B-commit (3B-1, 3B-2 y 3B-3
+commiteados y subidos).
 Este documento es la fuente de verdad del estado actual. Se lee al empezar
 cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 
@@ -60,7 +60,7 @@ cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 - Sin commit ni push salvo petición explícita.
 
 ## 3. Estado git
-Verificado con `git` el 2026-12-06, tras 3A-commit.
+Verificado con `git` el 2026-12-08, tras 3B-commit.
 - Rama `feat/multiplatform-support`, subida a `origin/feat/multiplatform-support`.
   `main` sin tocar (`f76897a`, igual que `origin/main`).
 - **Todo el trabajo está commiteado y subido.** Commits del sub-bloque 1C sobre
@@ -130,6 +130,33 @@ Verificado con `git` el 2026-12-06, tras 3A-commit.
     estado intermedio que nunca se ejecutó.
   - Copia `pre-3Acommit` (379 ficheros en `SHA256SUMS`, restauración
     verificada en un worktree: árbol idéntico).
+- Commits de 3B-commit (3B-1, 3B-2 y 3B-3) sobre `9f34f0b`, cada uno
+  verificado en su propio worktree normal (suite completa, mypy 0, ruff 7
+  `UP017`) y con su árbol comparado con el verificado:
+  | Commit | Mensaje | Suite |
+  |---|---|---|
+  | `b0cad9d` | feat(titles): keep titles whole across abbreviations; extract title candidates from lots (3B-1) | 3 727 |
+  | `a8834fe` | feat(registry): safe lot-title learning with seed linking, alias filter and migration (3B-2) | 3 805 |
+  | `3c6b26e` | feat(orchestrator): resolve unknown lot titles before classification; reports and simulation (3B-3) | 3 848 |
+  | este commit | docs: update project state after 3B-1..3B-3 | 3 848 |
+  - Cada fichero entra en su versión final en el commit de su sub-bloque.
+    Algunos los tocaron dos sub-bloques; entran enteros en el primero, sin
+    inventar estados intermedios: `sale_text_lexicon.py` y
+    `docs/lexicon/README.md` (3B-1, con las palabras de alias del 3B-2;
+    `test_title_candidates.py` lee el README), `title_candidates.py` (3B-1, con
+    `is_lot_title` del 3B-3) y los dos `title_resolver.py` (3B-2, con
+    `queries_used` del 3B-3). Por separado los cuatro quedan en verde.
+  - Mini-arreglo: `/config.toml` en `.gitignore` (configuración personal de la
+    raíz; `git check-ignore` lo confirma y deja fuera de la regla los dos TOML
+    de ejemplo y cualquier `config.toml` de una subcarpeta). Va en el commit de
+    docs.
+  - Antes de commitear: `r1_title_candidates.json` pasado de CRLF a LF (lo que
+    git guarda igualmente); revisión de secretos (las variables IGDB del
+    entorno no aparecen; solo valores de test falsos) y de privacidad (los 827
+    fragmentos de `r1_title_candidates.json` salen literales de `r1_lots.json`,
+    ya anonimizado; las métricas solo llevan ids `r1-NNN`).
+  - Copia `pre-3Bcommit` (396 ficheros en `SHA256SUMS`, restauración verificada:
+    árbol idéntico).
 - **Stash eliminado** tras el push. Era `54eeb9386f05a6f79a725348c5e4f8c7a4598173`
   (base `26bfdbb`, equivalente al contenido de `b4cb6c5` más
   `CORRECTION_PLAN.md` y el fichero basura `covery)…`). Exportado y comprobado en
@@ -157,6 +184,9 @@ Verificado con `git` el 2026-12-06, tras 3A-commit.
   - `pre-3commit` (370): con R1, 3-0, 3P-1 y 3P-2 sin commitear, antes de 3-commit.
   - `pre-3A1`: antes de 3A-1.
   - `pre-3Acommit` (379): con 3A-1 y 3A-2 sin commitear, antes de 3A-commit.
+  - `pre-3B1`, `pre-3B2`, `pre-3B3`: antes de 3B-1, 3B-2 y 3B-3.
+  - `pre-3Bcommit` (396): con 3B-1, 3B-2 y 3B-3 sin commitear, antes de
+    3B-commit.
 
 ## 4. Historial
 Números de suite: `pytest -m "not live"` (4 deseleccionados `live`).
@@ -459,6 +489,158 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
   Revisión: el agujero de `OWN_PACKAGING` con marca o plataforma detrás
   ("Funda original Nintendo") se arregló con tests en rojo primero.
 
+### 3B-0: diagnóstico del catálogo que crece con IGDB (2026-12-06, solo lectura)
+- IGDB solo se usa hoy para anuncios de un juego; el registro rechaza nombres
+  que chocan con la semilla (71 de 241 títulos reales de R1 lo hacen).
+- 686 candidatos a título en los `unknown_extra` de R1: reales 241, con errata o
+  ruido 68, no son juego 345, dudosos 32. Techo: 9 de los 76 AMBIGUOUS pasarían a
+  ELIGIBLE_LOT (4 limpios, 5 con tope MAYBE).
+- El usuario respondió con las 7 decisiones del bloque 3B (sección 5).
+
+### 3B-1: separador de títulos y candidatos a título (2026-12-06, commit `b0cad9d`)
+- Fixture de verdad `tests/fixtures/real_listings/r1_title_candidates.json`
+  (827 filas: a 289, b 83, c 430, d 25; `titulo_esperado` en a y b, `null` con
+  motivo en 30 b). Reglas en el README del fixture.
+- Separador de cláusulas (`_clauses` en `sale_terms.py`, solo el lector de la
+  lista): no parte tras una abreviatura de título (`TITLE_ABBREVIATIONS`: Bros.,
+  Dr., Mr., Mrs., Jr., St., Vol., vs., Lt.) ni en "Gear.Club" (letra.MAYÚSCULA);
+  nunca une contexto, ni una frase siguiente con lectura propia ("incluye",
+  "contiene", contexto, "por separado", riesgo). Categoría d) del léxico.
+- `extract_title_candidates` (`src/domain/entities/title_candidates.py`), pura
+  y sin red: elementos de las líneas con marcador de lista de los fragmentos
+  `unknown_extra`/`identity_conflict`, partidos en "," y "+", normalizados y
+  filtrados con categorías documentadas (`TITLE_CANDIDATE_CATEGORIES`).
+- Medida (`tools/benchmarks/title_candidates_benchmark.py`,
+  `r1_title_candidates_metrics.json`): recall de (a) 278/289 = 0,962 (objetivo
+  0,90); ningún (c) como título; (b) con título 28/53 = 0,528 (informativo); (d)
+  16/25 salen (informativo). Fallos de (a): 10 sin marcador de lista y r1-070
+  (GTA V detectado, otra plataforma). Las 12 salidas sin etiqueta se revisaron a
+  mano: todas son títulos (con errata, sin "New" o sin etiqueta propia).
+- R1: ninguna disposición ni razón cambia; 8 anuncios leen títulos unidos
+  (r1-014, 030, 074, 083, 085, 087, 091, 099, auditados uno a uno);
+  `unknown_extra` bloqueante 364 → 352; "otro" desaparece en r1-014, r1-083,
+  r1-085 y r1-087 (31 → 27); categoría única "juego no reconocido" 8 → 9.
+  Métricas regeneradas a propósito.
+- Revisión: dos agujeros del separador (el contexto o una frase de una unión
+  se tragaban un riesgo) y un efecto en r1-052 ("oferta.solo") se arreglaron
+  con tests en rojo primero.
+- Validación (`.venv`): suite 3 727 passed, 4 deselected (`live`); 85 tests
+  nuevos; mypy 0 (112 ficheros); ruff los mismos 7 `UP017`; formato de lo nuevo
+  limpio (los 6 bloques sin formato de `sale_terms.py` ya estaban en HEAD);
+  guard de invisibles en verde (17).
+- Ficheros: `sale_terms.py`, `sale_text_lexicon.py`, `title_candidates.py`
+  (nuevo), `tools/benchmarks/title_candidates_benchmark.py` (nuevo),
+  `r1_title_candidates.json` y `r1_title_candidates_metrics.json` (nuevos),
+  `r1_baseline_metrics.json`, los dos README y tres ficheros de test nuevos.
+
+### 3B-2: resolvedor de títulos de lote y aprendizaje en el registro (2026-12-07, commit `a8834fe`)
+- Puerto `ITitleResolver` (`application/interfaces/title_resolver.py`): estados
+  LEARNED, KNOWN, NOT_FOUND, AMBIGUOUS, DEFERRED, UNAVAILABLE con su motivo;
+  `TitleResolutionBudget` (20 por ejecución, 15 por anuncio, configurables).
+- `MetadataTitleResolver` (`infrastructure/metadata/title_resolver.py`), sin
+  integrar en el orquestador (eso es el 3B-3). Por candidato: sin plataforma →
+  AMBIGUOUS `no_platform`; registro local (`known_releases`) → KNOWN sin
+  proveedor (dos juegos → AMBIGUOUS `local_duplicates`); caché
+  `lot_title_resolutions` (texto normalizado + plataforma, 7 días, guarda la
+  release y la reconstruye); presupuestos → DEFERRED; proveedor caído o sin
+  credenciales → UNAVAILABLE sin excepciones; `select_title_match` (pura,
+  reglas 1-4); `learn_lot_title` (una transacción).
+- Aprendizaje (`infrastructure/catalogs/title_learning.py`): juego nuevo solo
+  si ningún juego confirmado tiene el nombre; enlace con la semilla solo con un
+  único juego del mismo nombre canónico, sin referencia de IGDB y plataformas
+  subconjunto; cualquier otro choque → AMBIGUOUS `name_taken`; referencia de
+  un juego no confirmado → `unconfirmed_game`. Nunca fusión por nombre.
+- Filtro de alias (`infrastructure/catalogs/alias_filter.py`): corto (≤3),
+  numérico, plataforma, genérico (`GENERIC_ALIAS_WORDS`, documentado en
+  `docs/lexicon/README.md`) y colisión; cada descarte en `discarded_aliases`.
+- Truncado: `MetadataTruncated` (subclase de `MetadataUnavailable`) en el
+  adaptador de IGDB (≥50 filas); la caché programada lo guarda con caducidad
+  de 7 días. Para B09 el resultado es el mismo (`provider_error`), solo cambia
+  el reintento: 7 días en vez de 5 minutos.
+- Migración: `games.source` ('seed'/'igdb'), `games.learned_at` (ISO UTC) y
+  `metadata_resolutions.subject` ('listing'/'lot_title') con `ALTER TABLE ADD
+  COLUMN`, idempotente; filas e ids intactos. B09 escribe ahora `source='igdb'`.
+- Privacidad: la evidencia de un título de lote guarda id del anuncio, título
+  normalizado y plataforma; título y descripción del vendedor vacíos.
+- Medida: casos sintéticos con precisión 100 % y 0 fusiones; propiedad (12
+  semillas × 40 pasos) sin violar ningún invariante (22 aprendidos: 20 nuevos y
+  2 enlaces). R1, comparables, oráculos y calibración sin cambios.
+- Revisión: tres arreglos con test en rojo primero (caché de una identidad sin
+  su entrada, referencia de un juego provisional, motivo `too_short`).
+- Validación (`.venv`): suite 3 805 passed, 4 deselected (`live`) (antes 3 727;
+  78 tests nuevos); mypy 0 (116 ficheros); ruff los mismos 7 `UP017`; formato
+  de lo nuevo limpio (en los ficheros tocados, solo quedan los bloques sin
+  formato que ya estaban en HEAD); guard de invisibles en verde (17); métricas
+  de R1 y de candidatos idénticas (sha256) a las de antes del 3B-2; tests de
+  B09 sin tocar.
+- Ficheros: `game_metadata.py`, `igdb.py`, `scheduled_provider.py`,
+  `sqlite_game_registry.py`, `sqlite_catalog_discovery_recorder.py` (INSERT con
+  columnas), `sale_text_lexicon.py`, `docs/lexicon/README.md`; nuevos
+  `title_resolver.py` (puerto e implementación), `title_learning.py`,
+  `alias_filter.py` y cuatro ficheros de test.
+
+### 3B-3: resolvedor de títulos de lote en el orquestador (2026-12-07, commit `3c6b26e`)
+- Flujo por anuncio cuyo TÍTULO anuncia un lote (`is_lot_title`: lote, lot,
+  pack, bundle o "N juegos", mismo léxico que `sale_terms`): detector →
+  `extract_title_candidates` → `resolve_titles` → si algún título es LEARNED, o
+  KNOWN con una identidad que el detector no vio, `detector.refresh()` y UNA
+  nueva detección → la política clasifica UNA vez. Lo no resuelto queda como
+  hoy (AMBIGUOUS o lote con extras desconocidos, tope MAYBE). `begin_run()` una
+  vez por ejecución. Si la nueva detección falla: `game_detection_error` y la
+  detección anterior; si falla el resolvedor: `metadata_resolution_error` con
+  mensaje fijo.
+- B09 sin cambios para un juego; un anuncio con título de lote ya no llama a
+  `resolve(listing)` (test).
+- Configuración `[metadata]`: `lot_titles_per_run` (20), `lot_titles_per_listing`
+  (15, nunca mayor que el de ejecución), `lot_title_ttl_seconds` (7 días);
+  validados y en los dos TOML de ejemplo. Solo con `enabled = true`. Comparte el
+  proveedor programado y el registro de B09. Sin `IGDB_CLIENT_ID` o
+  `IGDB_CLIENT_SECRET`: no se crea el resolvedor; un aviso por ejecución en el
+  log y en el informe ("IGDB no disponible: sin credenciales; los juegos
+  desconocidos no se aprenden"), sin valores de credenciales (test con caplog,
+  terminal y JSON). Con `enabled = false`: informe idéntico byte a byte (golden
+  generado con el código de antes del 3B-3).
+- Informes (aditivos): por lote "Aprendido: X (plataforma) vía IGDB" y "Sin
+  resolver: título - estado (motivo)"; en JSON `lot_titles` (learned,
+  unresolved). Resumen: "Títulos de lote (IGDB): consultas q/b, aprendidos,
+  enlazados con la semilla, aplazados" y el aviso.
+- Simulación R1 con "IGDB perfecto"
+  (`tools/benchmarks/title_resolution_simulation.py`, métricas en
+  `r1_title_resolution_simulation_metrics.json`): orquestador real, registro
+  sembrado; el proveedor falso responde solo a los `titulo_esperado` de clase
+  (a), con las plataformas de su anuncio, juego principal.
+  | Ejecución | ELIGIBLE_LOT | limpios / tope MAYBE | consultas | aprendidos / enlazados / aplazados |
+  |---|---|---|---|---|
+  | Apagado | 10 | 2 / 8 | 0 | 0 / 0 / 0 (idéntico a `r1_baseline_metrics`) |
+  | Presupuesto suficiente | 23 | 4 / 19 | 164 | 108 / 4 / 0 |
+  | 20 / 15 | 12 | 2 / 10 | 20 | 10 / 0 / 173 |
+  Del techo 3B-0 (9) entran 7. Faltan r1-014 y r1-022, y r1-006, 008 y 025
+  quedan con tope MAYBE en vez de limpios: en los tres casos un título se llama
+  igual que un juego de la semilla en otras plataformas y el falso solo da la
+  plataforma del anuncio, así que la regla del 3B-2 lo deja `name_taken` (con
+  el IGDB real, que da todas las plataformas, enlazaría). Entran 6 fuera del
+  techo: r1-038 (era IGNORED, el 3B-0 solo miró los AMBIGUOUS; 5 títulos reales,
+  limpio), r1-088 ("Leyendas Pokémon: Arceus"), r1-089, 098 y 106 (aprender
+  "Just Dance 2019/2020/2022" sustituye las detecciones falsas de Just Dance
+  2023/2024) y r1-030 (tras el separador del 3B-1; tope MAYBE con 10 extras).
+  Auditoría uno a uno: ninguna identidad falsa; ningún lote con un título sin
+  resolver sale limpio (comprobado en las tres ejecuciones).
+- 133 candidatos (a) quedan `no_platform`: el anuncio tiene juegos detectados
+  de varias plataformas o ninguno (3C).
+- Validación (`.venv`): suite 3 848 passed, 4 deselected (`live`) (antes 3 805;
+  43 tests nuevos); mypy 0 (116 ficheros); ruff los mismos 7 `UP017`; formato
+  de lo nuevo limpio (en los modificados solo quedan líneas sin formato que ya
+  estaban en HEAD); métricas de R1, candidatos y comparables idénticas; dos
+  arreglos de la revisión (fallo de la nueva detección etiquetado como del
+  proveedor; nombre de IGDB sin sanear en el JSON), el primero con test en rojo.
+- Ficheros: `default_search_orchestrator.py`, `search_orchestrator.py`,
+  `title_resolver.py` (puerto: `budget`, `queries_used`), `game_detector.py`
+  (`refresh`), `title_candidates.py` (`is_lot_title`), `composition.py`,
+  `config.py`, `terminal_report.py`, `json_report.py`, los dos TOML de ejemplo,
+  dos tests de firma actualizados; nuevos: la herramienta de simulación, sus
+  métricas, dos goldens de informe (`tests/fixtures/golden/`, fuera del
+  `reports/` que ignora `.gitignore`) y cinco ficheros de test.
+
 
 ## 5. Decisiones de producto
 - **Tipos de fragmento** (`SaleFragmentKind`): `KNOWN_ITEM`, `NOISE`,
@@ -528,6 +710,23 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
   anuncios VÁLIDOS del fixture; el filtro se mide aparte con recall. Silencio
   sobre la caja = completo; ediciones con nombre, región japonesa y formato
   ambiguo ("formato tarjeta", "cartucho de juego") = dudoso (excluidos).
+- **Catálogo que crece con IGDB (bloque 3B, decisiones del usuario del
+  2026-12-06, tras el diagnóstico 3B-0)**:
+  1. Enlace con la semilla: SÍ, solo si hay un único juego local con el mismo
+     nombre exacto, sin referencia de IGDB y con plataformas que sean
+     subconjunto de las del candidato.
+  2. Alias de IGDB: SÍ, con filtro: fuera los de 3 caracteres o menos, los solo
+     numéricos, los que coinciden con un nombre de plataforma o con una palabra
+     genérica ("collection", "edition", "remastered", "deluxe"…) y los que chocan
+     con otra identidad.
+  3. Mismo nombre con varias versiones en la plataforma → sigue DESCONOCIDO.
+  4. Presupuesto de búsquedas: 20 por ejecución y 15 por anuncio, configurables.
+     En el 3B-4, una ejecución de "calentamiento" con más presupuesto.
+  5. Respuestas reales de IGDB como fixtures: solo campos mínimos (id, name,
+     alternative_names, platforms, game_type) y solo de los juegos que usan los
+     tests (pendiente: el usuario confirma si el repositorio es público).
+  6. Orden: 3B-1 → 3B-4, después 3A-3, 3E, 3D y 3C.
+  7. r1-022 ("Call of Duty WWII -> ... no me funciona bien") → deuda del 3D.
 
 ## 6. Recorrido de un anuncio de lote
 1. `src/presentation/cli/main.py` `main()` → `composition.py`
@@ -586,6 +785,32 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
 
 ## 8. Deuda aplazada
 Ninguno de estos puntos produce un BUY falso salvo que se indique.
+- Candidatos a título (3B-1), límites documentados en `docs/lexicon/README.md`:
+  un título sin marcador de lista no sale (10 de los 289 títulos reales de R1:
+  r1-001, r1-031 ×3, r1-075 ×2, r1-103 ×2, r1-106 ×2); un título que contiene
+  una plataforma la pierde ("Wii Sports" → "sports"); uno con "juego" dentro no
+  sale ("Juego de Tronos"); r1-070 "Grand Theft Auto V" en la línea de Xbox One
+  no sale porque es un juego detectado (multiplataforma, 3C). Separador: una
+  frase que acaba justo en "Bros.", "Dr.", "Vol."… o "fijo.Envío" (sin espacio
+  y con mayúscula) no se parte.
+- Migración 3B-2: los juegos que B09 aprendió de IGDB antes del 3B-2 quedan
+  como `source='seed'` y sin `learned_at` (su referencia de IGDB sí está).
+- Truncado (3B-2): una consulta de IGDB con ≥50 filas queda AMBIGUOUS 7 días;
+  B09 tampoco la reintenta hasta entonces.
+- `known_releases` recorre todas las releases de la plataforma por título;
+  suficiente con el catálogo actual.
+- r1-022 ("Call of Duty WWII -> Este juego es el único que no me funciona
+  bien…"): riesgo por juego, deuda del 3D (decisión del usuario).
+- r1-030 (3B-3): "algo dañadas las carátulas y las cajas" y "(carátula falsa)"
+  no son riesgo en el léxico; con IGDB el lote pasa a ELIGIBLE con tope MAYBE
+  (nunca BUY). Deuda del 3D, igual que r1-022.
+- 3B-3: `FuzzyGameDetector.refresh()` recompila todos los patrones (~1,4 s con
+  la semilla) por cada lote que aprende algo; acotado por el presupuesto
+  (≤ 20 por ejecución). El presupuesto del resumen es `lot_titles_per_run`, pero
+  el proveedor programado compartido con B09 también corta en
+  `max_queries_per_scan`.
+- 3B-3: un anuncio de lote sin palabra de lote en el título ("Far Cry 6 (PS5)"
+  con "lote" solo en la descripción) no pasa por el resolvedor (18 en R1).
 - Falsos negativos de comparables que quedan tras 3A-2 (fuera de su alcance,
   solo bajan el recall):
   - "Incluye el modo Funky" (ruta "incluye X" fuera de lote): 13 (DKC).
@@ -731,9 +956,21 @@ fragmentos unknown_extra menos).
 0,9737 → 1,0; GTA V en el benchmark con etiquetas de verdad; métrica de
 bloqueantes por anuncio en R1).
 **3A-commit hecho**: 3A-1 y 3A-2 commiteados juntos (`2702067`) y subidos.
-**Siguiente: 3B-0: diagnóstico y diseño del catálogo que crece con IGDB.** La
-métrica de bloqueantes lo respalda: "juego no reconocido" aparece en 70 de los
-76 AMBIGUOUS de R1 y es la única categoría de 8 de ellos.
+**3B-0 hecho** (diagnóstico de IGDB y del catálogo; 7 decisiones del usuario
+en la sección 5).
+**3B-1 hecho** (separador de títulos y `extract_title_candidates`:
+recall de títulos reales 0,962, ningún "no es juego" como título; R1 sin
+cambios de disposición).
+**3B-2 hecho** (resolvedor de títulos de lote offline con
+proveedor falso, aprendizaje en el registro sin fusiones, migración de
+`games`).
+**3B-3 hecho** (resolvedor en el orquestador; R1 con IGDB perfecto
+10 → 23 ELIGIBLE_LOT, 4 limpios; apagado idéntico).
+**3B-commit hecho**: 3B-1, 3B-2 y 3B-3 commiteados por separado (`b0cad9d`,
+`a8834fe`, `3c6b26e`) y subidos, con `/config.toml` en `.gitignore`.
+**Siguiente: 3B-4: primera prueba real con IGDB (calentamiento) y después
+ROB-1: pausa entre búsquedas y parada ante bloqueo de Wallapop.** Después,
+3A-3, 3E, 3D y 3C. El usuario dicta el prompt.
 
 ## 10. Correcciones al documento de contexto antiguo
 - **El clasificador con IA nunca existió.** Sin rastro de `anthropic`, LLM ni
