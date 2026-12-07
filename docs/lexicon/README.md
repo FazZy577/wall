@@ -93,6 +93,26 @@ carátula de un juego, y sigue bloqueando. "Carátula falsa" también bloquea.
 - `inicial con punto`: no se corta la cláusula en ". " tras una mayúscula sola
   ("Crash Bandicoot N. Sane Trilogy"). Excepción: los numerales romanos I, V y X,
   porque "GTA V." sí termina frase.
+- `abreviatura de título` (3B-1): tampoco se corta tras una abreviatura típica de
+  títulos, como palabra entera y sin distinguir mayúsculas (`TITLE_ABBREVIATIONS`):
+  Bros., Dr., Mr., Mrs., Jr., St., Vol., vs. y Lt. ("Super Smash Bros. Ultimate",
+  "Brain Training del Dr. Kawashima", "30 in 1 Game Collection Vol. 2"). Siguen
+  partiendo "Incluye GTA V. Mando incluido.", "Precio fijo. Envío rápido.",
+  "Probado en el test. Envío rápido." y "Vendo Mario Kart 8 Deluxe. Dr. Mario
+  también" (parte en "Deluxe." y no en "Dr."). Límite conocido: una frase que
+  termina justo en una de esas abreviaturas no se parte. Tras una frase de
+  contexto ("busco", "no incluye", "también vendo", "por separado") el punto
+  siempre parte, con abreviatura o sin ella, para que el contexto no se trague
+  la frase siguiente ("Busco Super Mario Bros. Mando roto" conserva el riesgo).
+  Tampoco se une una frase siguiente con lectura propia: contexto, "incluye" o
+  "contiene", "por separado" o riesgo ("Juego Super Mario Bros. Incluye funda
+  rota" sigue leyendo "Incluye funda rota" aparte).
+- `palabra.Palabra` (3B-1): un punto sin espacio entre una letra y una
+  MAYÚSCULA es parte del título ("Gear.Club Unlimited 2"). Entre minúsculas sigue
+  partiendo ("en español.estan probados.con manual" son tres cláusulas). Límite
+  conocido: "Precio fijo.Envío rápido", sin espacio y con mayúscula, queda como
+  una cláusula. Solo cambia el separador del lector de la lista; el de precios y
+  cantidades de `assess_sale_terms` no cambia.
 
 ## Comparables (3A-2)
 
@@ -144,6 +164,65 @@ precio no debe contar: se rechaza con el léxico de riesgo de siempre.
 - `no incluye = sin`, `no viene con = sin` (`MISSING_PART`, también "no trae"):
   "No incluye la carátula" se lee "sin carátula". "No incluye DLC" no es riesgo.
 - Las frases de contexto ("busco", "cambio por", "también vendo") no cuentan.
+
+## Candidatos a título (3B-1)
+
+`extract_title_candidates` (`src/domain/entities/title_candidates.py`) elige
+qué títulos buscar fuera del catálogo. No decide nada: no convierte ningún
+fragmento en ruido ni ningún lote en elegible. Lee los MISMOS fragmentos del
+lector de la lista (`assess_sale_terms`), solo los `unknown_extra` e
+`identity_conflict` que empiezan con marcador de lista ("- ", "• ", "* ",
+"2. "), y los parte en "," y "+" (no en "&", "y" ni "and", que forman parte de
+títulos; ";" ya cierra la cláusula). Cada elemento se normaliza: sin marcador,
+precio ("15€", "(5 euros)", "20e"), plataforma (`PLATFORM_NAMES`, tras
+`PLATFORM_SPELLING`; la marca sola sigue: "Nintendo Labo"), "videojuego" o
+"vendo" al principio y palabras neutras al final (ruido y estado, salvo las de
+lote: "Hasbro Family Fun Pack"). Se descarta si contiene un juego detectado,
+riesgo (`CONDITION_RISK`), contexto (`CONTEXT`), "no incluido", "por separado",
+si empieza por "incluye", "contiene", "edición" o "versión"
+(`TITLE_REMARK_LEADS`), si solo quedan números o palabras neutras, si contiene
+"juego(s)", "videojuego(s)" o "título(s)" (`TITLE_GAME_WORDS`), un conector de
+frase (`TITLE_SENTENCE_WORDS`) o una palabra de estas categorías
+(`TITLE_CANDIDATE_CATEGORIES`):
+
+- `venta`: `compra`, `compras`, `descuento`, `descuentos`, `hago`, `lotes`,
+  `navidad`, `perfil`, `precios`, `reservada`, `reservado`, `vendida`,
+  `vendido`, `vendidos`.
+- `logística`: `correos`, `envios`, `inpost`, `mensajeria`.
+- `desgaste`: `aranazos`, `falsa`, `falso`, `golpes`, `marcas`, `rayas`,
+  `senales`.
+- `unidades`: `cajas`, `caratulas`, `cartuchos`, `discos`, `fundas`,
+  `manuales` (en plural hablan de las copias del lote).
+- `región y clasificación`: `clasificacion`, `espana`, `ntsc`, `pal`, `pegi`.
+- `accesorios y otros productos`: `auriculares`, `cable`, `cables`, `carcasa`,
+  `carcasas`, `cascos`, `figura`, `figuras`, `mando`, `mandos`, `muneca`,
+  `placa`, `volante`, `volantes`.
+- `funcionamiento`: `error`, `errores`, `falla`, `fallo`, `instalar`.
+
+Límites conocidos: un título sin marcador de lista no sale (10 de los 289
+títulos reales de R1); un título que contiene una plataforma la pierde ("Wii
+Sports" -> "sports"); uno que contiene una de estas palabras no sale ("Juego de
+Tronos"). Contra-ejemplos en `tests/unit/test_title_candidates.py`; medida
+sobre R1 en `tests/fixtures/real_listings/README.md`.
+
+## Alias de IGDB (3B-2)
+
+Antes de guardar los nombres alternativos de un juego aprendido de IGDB,
+`filter_aliases` (`src/infrastructure/catalogs/alias_filter.py`) descarta, en
+este orden y guardando el motivo en `discarded_aliases`: los de 3 caracteres o
+menos (`short`), los solo numéricos (`numeric`), los que son un nombre de
+plataforma (`platform`, `PLATFORM_NAMES` tras `PLATFORM_SPELLING`), los iguales
+a una palabra genérica (`generic`) y los que ya son nombre de otra identidad
+(`collision`). La comparación es con el texto normalizado y por igualdad: "Sea
+Quest Deluxe" se queda, "Deluxe" no. Palabras genéricas
+(`GENERIC_ALIAS_WORDS`): `anniversary`, `anniversary edition`, `bundle`,
+`classic`, `coleccion`, `collection`, `collectors edition`, `complete`,
+`complete edition`, `definitive`, `definitive edition`, `deluxe`,
+`deluxe edition`, `edicion`, `edition`, `game of the year`,
+`game of the year edition`, `gold`, `gold edition`, `goty`, `goty edition`,
+`hd`, `limited edition`, `pack`, `premium`, `premium edition`, `remaster`,
+`remastered`, `special edition`, `standard`, `standard edition`, `trilogy`,
+`ultimate`, `ultimate edition`.
 
 ## Fuera de alcance (no tocado en 3A-1)
 

@@ -24,7 +24,7 @@
     }
   },
   "blocking_fragments_in_ambiguous_by_kind": {
-    "unknown_extra": 364,
+    "unknown_extra": 352,
     "identity_conflict": 25,
     "condition_risk": 11
   },
@@ -100,14 +100,14 @@
   "blockers_per_ambiguous_listing": {
     "ambiguous_listings": 76,
     "listings_by_category_count": {
-      "1": 10,
-      "2": 33,
-      "3": 24,
+      "1": 11,
+      "2": 35,
+      "3": 21,
       "4": 5,
       "5": 4
     },
     "single_category": {
-      "juego_no_reconocido": 8,
+      "juego_no_reconocido": 9,
       "edicion": 0,
       "riesgo_por_juego": 1,
       "multiplataforma": 0,
@@ -122,10 +122,10 @@
       "multiplataforma": 22,
       "precio_por_juego": 17,
       "alias_o_subtitulo": 17,
-      "otro": 31
+      "otro": 27
     },
     "unlockable_if_category_removed": {
-      "juego_no_reconocido": 8,
+      "juego_no_reconocido": 9,
       "edicion": 0,
       "riesgo_por_juego": 1,
       "multiplataforma": 0,

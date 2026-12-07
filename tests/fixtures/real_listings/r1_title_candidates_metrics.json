@@ -1,0 +1,133 @@
+{
+  "labels": "tests/fixtures/real_listings/r1_title_candidates.json",
+  "rows": 827,
+  "rows_by_class": {
+    "a": 289,
+    "b": 83,
+    "c": 430,
+    "d": 25
+  },
+  "recall_a": {
+    "expected": 289,
+    "found": 278,
+    "recall": "0.962"
+  },
+  "recall_b_informative": {
+    "expected": 53,
+    "found": 28,
+    "recall": "0.528"
+  },
+  "c_as_title": [],
+  "d_returned_informative": {
+    "rows": 25,
+    "returned": 16
+  },
+  "missed_a": [
+    [
+      "r1-001",
+      "ratchet and clank",
+      "sin marcador de lista"
+    ],
+    [
+      "r1-031",
+      "god of war ragnarok",
+      "sin marcador de lista"
+    ],
+    [
+      "r1-031",
+      "the last of us part ii",
+      "sin marcador de lista"
+    ],
+    [
+      "r1-031",
+      "ghost of tsushima",
+      "sin marcador de lista"
+    ],
+    [
+      "r1-070",
+      "grand theft auto v",
+      "contiene un juego detectado"
+    ],
+    [
+      "r1-075",
+      "darksiders ii deathinitive edition",
+      "sin marcador de lista"
+    ],
+    [
+      "r1-075",
+      "assassin s creed iii remastered",
+      "sin marcador de lista"
+    ],
+    [
+      "r1-103",
+      "rayman legends definitive edition",
+      "sin marcador de lista"
+    ],
+    [
+      "r1-103",
+      "uglydolls an imperfect adventure",
+      "sin marcador de lista"
+    ],
+    [
+      "r1-106",
+      "minecraft",
+      "sin marcador de lista"
+    ],
+    [
+      "r1-106",
+      "just dance 2019",
+      "sin marcador de lista"
+    ]
+  ],
+  "unlabelled_outputs": [
+    [
+      "r1-023",
+      "street figther"
+    ],
+    [
+      "r1-023",
+      "resident evil villague"
+    ],
+    [
+      "r1-049",
+      "uncharted el legado de los ladrones"
+    ],
+    [
+      "r1-049",
+      "alan wake ii deluxe edition"
+    ],
+    [
+      "r1-066",
+      "metal gear solid snake eater"
+    ],
+    [
+      "r1-066",
+      "little iii"
+    ],
+    [
+      "r1-066",
+      "red redemption i"
+    ],
+    [
+      "r1-066",
+      "red redemption 2"
+    ],
+    [
+      "r1-083",
+      "super mario bros u deluxe"
+    ],
+    [
+      "r1-083",
+      "30 in 1 game collection vol 1"
+    ],
+    [
+      "r1-084",
+      "monopoly"
+    ],
+    [
+      "r1-085",
+      "super mario bros u deluxe"
+    ]
+  ],
+  "candidates": 357
+}

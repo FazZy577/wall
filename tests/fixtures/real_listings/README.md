@@ -53,6 +53,51 @@ for the extractor (detection + eligibility policy). It is public listing text.
   deterministic and matches `r1_baseline_metrics.json`. When the extractor
   changes on purpose, regenerate the metrics with
   `python -m tools.benchmarks.extraction_benchmark --write` and review the diff.
+- 3B-1 regenerated it on purpose: the clause splitter keeps the dot of a title
+  abbreviation ("Bros.", "vs.", "Dr.", "Vol.") and of "Gear.Club" inside the
+  title, so 8 listings read joined titles (r1-014, r1-030, r1-074, r1-083,
+  r1-085, r1-087, r1-091, r1-099; each change audited by hand). Blocking
+  `unknown_extra` 364 -> 352; dispositions and reasons unchanged.
+
+# Title candidates of the R1 lots (3B-0 / 3B-1)
+
+`r1_title_candidates.json` is GROUND TRUTH, not behaviour: the candidate titles
+that 3B-0 read in the `unknown_extra` fragments of `r1_lots.json`, labelled by
+hand, one row per listing and candidate (827 rows, same synthetic ids `r1-NNN`).
+Each row has:
+
+- `texto`: the candidate as the 3B-0 reading gave it (normalized, list marker,
+  price and platform removed). Titles split by the old clause splitter are kept
+  split here ("plants vs", "zombies garden warfare"), as they came out then.
+- `plataforma`: the platforms named in the listing (`?` when none).
+- `clase` and `justificacion`:
+  - `a`: a real game title, complete (289);
+  - `b`: a real title with a typo, an abbreviation, a subtitle, attached noise
+    ("precintado", "con caja", a price) or split in two (83);
+  - `c`: not a game: a header, sale, logistics, language or state wording, an
+    accessory or another product, a console name (430);
+  - `d`: doubtful: a title that may not exist with that name, or several titles
+    in one text (25).
+- `fragmento`: the original text of the fragment it comes from.
+- `titulo_esperado` (only `a` and `b`): the clean, complete title to look up in
+  IGDB, normalized like the extractor (lower case, no accents or punctuation).
+  Titles split in two get the joined title on both halves ("plants vs zombies
+  garden warfare", "super smash bros ultimate", "brain training del dr
+  kawashima"). Noise attached to a `b` is removed ("elden ring precintado" ->
+  "elden ring"); an extra prefix too ("ctr crash team racing ..."). The rules
+  never invent a word the seller did not write: when the exact title cannot be
+  looked up from the text (an abbreviation like "fc24", a missing word like
+  "Super Mario Bros. U Deluxe" without "New", two titles in one text), the
+  value is `null` and `motivo_sin_titulo` says why (30 of the 83).
+
+`tools/benchmarks/title_candidates_benchmark.py` runs `extract_title_candidates`
+on every listing (detected games as the policy includes them) and writes
+`r1_title_candidates_metrics.json`: recall of `a` (gate: at least 90 %), the
+same for `b` with a title (informative), every `c` text that comes out (gate:
+none), the `d` texts that come out (informative), the missed `a` rows with
+their reason, and every output that matches no label, to review by hand.
+`tests/unit/test_title_candidates_benchmark.py` checks both gates, the rules of
+this fixture and that the saved metrics are current.
 
 # Real comparables: "Grand Theft Auto V PS4" (3-0 / 3P-1)
 

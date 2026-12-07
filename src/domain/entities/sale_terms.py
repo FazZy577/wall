@@ -216,8 +216,58 @@ _CONTEXT = lexicon.CONTEXT
 # letter alone ("Crash Bandicoot N. Sane Trilogy"). Roman numerals I, V and X
 # are not initials ("Incluye GTA V. Envio rapido." is two clauses). 3A-1 d).
 _CLAUSE_SPLIT = re.compile(r"[;\n]|(?<!\d)(?<![^A-Za-z0-9][A-HJ-UWYZ])(?<!^[A-HJ-UWYZ])\.(?!\d)")
+# 3B-1 d): nor after a title abbreviation or between two letters ("Gear.Club").
+_TITLE_ABBREVIATION_END = re.compile(
+    r"(?<![A-Za-z0-9])(?:"
+    + "|".join(sorted(lexicon.TITLE_ABBREVIATIONS, key=lambda word: (-len(word), word)))
+    + r")$",
+    re.IGNORECASE,
+)
 _LIST_MARKER = re.compile(r"^\s*(?:[-*•]\s*|\d+[.)]\s+)")
 _MONEY = re.compile(r"\b\d+(?:[.,]\d{1,2})?\s*(?:€|euros?\b|eur\b)", re.IGNORECASE)
+
+
+def _is_title_dot(section: str, start: int, position: int) -> bool:
+    """A dot that belongs to a title: "Bros.", "Dr.", "Vol." or "Gear.Club".
+
+    Without a space, only a capital after the dot continues the title:
+    "oferta.solo lote" is still two sentences. Nothing that has its own reading
+    is joined: context before the dot ("Busco Mario Bros. Mando roto"), nor a
+    next sentence that is context, "incluye/contiene" or a risk ("Super Mario
+    Bros. Incluye funda rota"), so the risk stays its own clause as before.
+    """
+    before = _normalize(section[start:position])
+    if _CONTEXT.search(before) or lexicon.SOLD_SEPARATELY.search(before):
+        return False
+    following = _CLAUSE_SPLIT.search(section, position + 1)
+    after = _normalize(section[position + 1 : following.start() if following else None])
+    if (
+        _CONTEXT.match(after)
+        or lexicon.INCLUDES.match(after)
+        or lexicon.CONDITION_RISK.search(after)
+        or lexicon.SOLD_SEPARATELY.search(after)
+    ):
+        return False
+    if _TITLE_ABBREVIATION_END.search(section, start, position):
+        return True
+    return (
+        position > start
+        and section[position - 1].isalpha()
+        and section[position + 1 : position + 2].isupper()
+    )
+
+
+def _clauses(section: str) -> list[str]:
+    """Split a section like _CLAUSE_SPLIT, keeping the title dots inside the clause."""
+    clauses: list[str] = []
+    start = 0
+    for separator in _CLAUSE_SPLIT.finditer(section):
+        if separator.group() == "." and _is_title_dot(section, start, separator.start()):
+            continue
+        clauses.append(section[start : separator.start()])
+        start = separator.end()
+    clauses.append(section[start:])
+    return clauses
 
 
 def _count(value: str) -> int:
@@ -404,7 +454,7 @@ class _ItemListReader:
         lot_context = False
         item_list_seen = False
         for section in (listing.title, listing.description):
-            for clause in _CLAUSE_SPLIT.split(section):
+            for clause in _clauses(section):
                 sequence = _sequence(_MONEY.sub("", _LIST_MARKER.sub("", clause)))
                 normalized = " ".join(sequence.replace("+", " ").split())
                 if not normalized:

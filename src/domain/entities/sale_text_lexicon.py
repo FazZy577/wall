@@ -351,6 +351,117 @@ PACKAGING_WORDS: Final = GAME_MEDIA_WORDS | {"caja", "manual"}
 # detected platforms are removed, so a parenthesis holding only the platform
 # ("(PlayStation 4)") is noise; any other platform keeps blocking (3C).
 PLATFORM_SPELLING: Final = re.compile(r"\b(?:playstation|play station) ([2-5])\b")
+# A dot after a title abbreviation ("Super Smash Bros. Ultimate", "Dr. Kawashima",
+# "Vol. 2") or between two letters without a space ("Gear.Club") is part of the
+# title, not the end of a clause (3B-1). Whole words only: "test." still ends one.
+TITLE_ABBREVIATIONS: Final = frozenset({"bros", "dr", "mr", "mrs", "jr", "st", "vol", "vs", "lt"})
+
+# --- 3B-1: title candidates ------------------------------------------------------
+# What a list element of a lot is when it is not a title. Documented, category by
+# category, in docs/lexicon/README.md ("Candidatos a título"). Only used to pick the
+# titles to look up; they never make a fragment noise or a lot eligible.
+TITLE_CANDIDATE_CATEGORIES: Final = {
+    "venta": (
+        "compra",
+        "compras",
+        "descuento",
+        "descuentos",
+        "hago",
+        "lotes",
+        "navidad",
+        "perfil",
+        "precios",
+        "reservada",
+        "reservado",
+        "vendida",
+        "vendido",
+        "vendidos",
+    ),
+    "logística": ("correos", "envios", "inpost", "mensajeria"),
+    "desgaste": ("aranazos", "falsa", "falso", "golpes", "marcas", "rayas", "senales"),
+    "unidades": ("cajas", "caratulas", "cartuchos", "discos", "fundas", "manuales"),
+    "región y clasificación": ("clasificacion", "espana", "ntsc", "pal", "pegi"),
+    "accesorios y otros productos": (
+        "auriculares",
+        "cable",
+        "cables",
+        "carcasa",
+        "carcasas",
+        "cascos",
+        "figura",
+        "figuras",
+        "mando",
+        "mandos",
+        "muneca",
+        "placa",
+        "volante",
+        "volantes",
+    ),
+    "funcionamiento": ("error", "errores", "falla", "fallo", "instalar"),
+}
+TITLE_STOP_WORDS: Final = frozenset(
+    word for words in TITLE_CANDIDATE_CATEGORIES.values() for word in words
+)
+# A Spanish word for "game" or "title" makes an element a sentence about the lot.
+TITLE_GAME_WORDS: Final = frozenset(
+    {"juego", "juegos", "videojuego", "videojuegos", "titulo", "titulos"}
+)
+# Connectors of a sentence, never of a list element.
+TITLE_SENTENCE_WORDS: Final = frozenset({"aunque", "cuando", "pero", "porque", "tambien"})
+# Words that open a remark on the copy, not a title: "edición precintada".
+TITLE_REMARK_LEADS: Final = frozenset({"edicion", "version"})
+# Platform names, removed wherever they are in a normalized element (after
+# PLATFORM_SPELLING). A title that contains one ("Wii Sports") loses it; the
+# brand alone stays ("Nintendo Labo").
+PLATFORM_NAMES: Final = re.compile(
+    r"\b(?:ps ?[1-5]|psx|ps ?one|psp|ps ?vita|vita"
+    r"|xbox(?: series [xs]| series| one| 360)?"
+    r"|(?:nintendo )?switch(?: 2| oled| lite)?|(?:nintendo )?wii(?: u)?"
+    r"|(?:nintendo |new )?(?:3ds|2ds)|nintendo ds|nds|ds|(?:nintendo )?game ?cube)\b"
+)
+
+# --- 3B-2: IGDB aliases ----------------------------------------------------------
+# An alternative name equal (once normalized) to one of these is an edition or a
+# product family, not a name of one game: it is never stored as an alias.
+# Documented in docs/lexicon/README.md ("Alias de IGDB (3B-2)").
+GENERIC_ALIAS_WORDS: Final = frozenset(
+    {
+        "anniversary",
+        "anniversary edition",
+        "bundle",
+        "classic",
+        "coleccion",
+        "collection",
+        "collectors edition",
+        "complete",
+        "complete edition",
+        "definitive",
+        "definitive edition",
+        "deluxe",
+        "deluxe edition",
+        "edicion",
+        "edition",
+        "game of the year",
+        "game of the year edition",
+        "gold",
+        "gold edition",
+        "goty",
+        "goty edition",
+        "hd",
+        "limited edition",
+        "pack",
+        "premium",
+        "premium edition",
+        "remaster",
+        "remastered",
+        "special edition",
+        "standard",
+        "standard edition",
+        "trilogy",
+        "ultimate",
+        "ultimate edition",
+    }
+)
 
 LOT_LEXICON_CATEGORIES: Final = {
     "a": tuple(sorted(HEADER_LOT_WORDS | HEADER_GAME_WORDS | HEADER_CONNECTORS | HEADER_ADJECTIVES))
@@ -371,7 +482,13 @@ LOT_LEXICON_CATEGORIES: Final = {
         "solo recogida",
     ),
     "c": tuple(sorted(STATE_WORDS)) + ("referencia a las fotos",),
-    "d": ("PlayStation N = psN", "inicial con punto", "(plataforma)"),
+    "d": (
+        "PlayStation N = psN",
+        "inicial con punto",
+        "(plataforma)",
+        "abreviatura de título",
+        "palabra.Palabra",
+    ),
 }
 
 # --- 3A-2: the comparable filter ----------------------------------------------
