@@ -13,10 +13,12 @@ from application.interfaces.search_orchestrator import (
     CandidateItemFailureRecord,
     CandidateRoutingFailure,
     CandidateRoutingRecord,
+    ListingTitleResolutions,
     SearchOrchestrationResult,
     SearchQueryFailure,
 )
 from application.interfaces.search_plan_generator import SearchPlanGenerationResult
+from application.interfaces.title_resolver import TitleResolutionStatus
 from domain.entities.game_valuation import GameValuation
 from domain.entities.lot_opportunity import LotReasonCode
 from domain.entities.resale_economics import EconomicBreakdown
@@ -328,11 +330,44 @@ def _render_game_valuation(lines: list[str], valuation: GameValuation) -> None:
     )
 
 
+_UNRESOLVED_TITLES = frozenset(
+    {
+        TitleResolutionStatus.NOT_FOUND,
+        TitleResolutionStatus.AMBIGUOUS,
+        TitleResolutionStatus.DEFERRED,
+        TitleResolutionStatus.UNAVAILABLE,
+    }
+)
+
+
+def _render_lot_titles(lines: list[str], record: ListingTitleResolutions | None) -> None:
+    """3B-3: titles learned in this run and the ones that still block, with why."""
+    if record is None:
+        return
+    for item in record.resolutions:
+        if item.status is TitleResolutionStatus.LEARNED:
+            name = item.entry.canonical_name if item.entry is not None else item.title
+            platform = item.platform.value if item.platform is not None else "N/A"
+            lines.append(f"   Aprendido: {_one_line(name)} ({platform}) vía IGDB")
+        elif item.status in _UNRESOLVED_TITLES:
+            lines.append(
+                f"   Sin resolver: {_fragment(item.title)} - {item.status.value} "
+                f"({_one_line(item.reason)})"
+            )
+
+
+def _titles_by_listing(
+    execution: SearchOrchestrationResult,
+) -> dict[str, ListingTitleResolutions]:
+    return {record.listing_id: record for record in execution.lot_title_resolutions}
+
+
 def _render_lot_result(
     lines: list[str],
     result: LotScanResult,
     position: int,
     assumptions: CostAssumptions | None,
+    titles: ListingTitleResolutions | None = None,
 ) -> None:
     listing = result.listing
     lines.extend(
@@ -365,6 +400,7 @@ def _render_lot_result(
             lines.append(
                 f"   - {_one_line(game.canonical_name)} / {game.platform.value}"
             )
+    _render_lot_titles(lines, titles)
     lines.append("   Game valuations:")
     if result.game_valuations:
         for valuation in result.game_valuations:
@@ -416,8 +452,11 @@ def _render_lots(
     if not execution.lot_results:
         lines.append("No lot results.")
         return []
+    titles = _titles_by_listing(execution)
     for position, result in enumerate(execution.lot_results, 1):
-        _render_lot_result(lines, result, position, assumptions)
+        _render_lot_result(
+            lines, result, position, assumptions, titles.get(result.listing.listing_id)
+        )
     return list(execution.lot_results)
 
 
@@ -426,6 +465,7 @@ def _render_candidate_records(
     heading: str,
     empty_message: str,
     records: tuple[CandidateRoutingRecord, ...],
+    titles: dict[str, ListingTitleResolutions] | None = None,
 ) -> None:
     lines.append(heading)
     if not records:
@@ -439,6 +479,7 @@ def _render_candidate_records(
                 f"   Reason: {record.reason.value}",
             )
         )
+        _render_lot_titles(lines, (titles or {}).get(record.listing_id))
 
 
 def _append_verbose_error(
@@ -629,6 +670,17 @@ def _render_summary(
             f"BUY={lot_counts[0]}, MAYBE={lot_counts[1]}, SKIP={lot_counts[2]}",
         )
     )
+    summary = execution.title_resolution
+    if summary is None:
+        return
+    if summary.query_budget:
+        lines.append(
+            f"Títulos de lote (IGDB): consultas {summary.queries_used}/{summary.query_budget}, "
+            f"aprendidos {summary.learned}, enlazados con la semilla {summary.linked}, "
+            f"aplazados {summary.deferred}"
+        )
+    if summary.notice is not None:
+        lines.append(f"Aviso: {_one_line(summary.notice)}")
 
 
 def render_terminal_report(
@@ -669,6 +721,7 @@ def render_terminal_report(
         "IGNORED CANDIDATES",
         "No ignored candidates.",
         execution.ignored_candidates,
+        _titles_by_listing(execution),
     )
     lines.append("")
     _render_candidate_records(
@@ -676,6 +729,7 @@ def render_terminal_report(
         "AMBIGUOUS CANDIDATES",
         "No ambiguous candidates.",
         execution.ambiguous_candidates,
+        _titles_by_listing(execution),
     )
     lines.append("")
     total_failures = _render_failures(lines, execution, verbose)

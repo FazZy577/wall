@@ -1103,6 +1103,9 @@ async def test_orchestrator_does_not_close_dependencies_or_expose_ranker(
         "observation_recorder",
         "unknown_game_resolver",
         "identity_needs_resolution",
+        # 3B-3: optional lot title resolver and its run-level notice.
+        "title_resolver",
+        "title_resolution_notice",
     ]
     assert all(closer.call_count == 0 for closer in closers)
 

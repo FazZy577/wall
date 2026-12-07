@@ -101,3 +101,8 @@ maintenance_limit = 5
 metadata_ttl_seconds = 604800
 pending_retry_seconds = 86400
 error_retry_seconds = 300
+# Lot titles not recognized locally (3B-3): IGDB requests per run and per listing,
+# and how long a title answer is remembered. Without credentials nothing is learned.
+lot_titles_per_run = 20
+lot_titles_per_listing = 15
+lot_title_ttl_seconds = 604800

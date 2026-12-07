@@ -13,6 +13,7 @@ from application.interfaces.candidate_search import (
 )
 from application.interfaces.lot_opportunity_scanner import LotScanResult
 from application.interfaces.opportunity_scanner import ScanResult
+from application.interfaces.title_resolver import TitleResolution
 from domain.entities.candidate_classification import (
     CandidateClassification,
     CandidateClassificationReason,
@@ -156,6 +157,43 @@ class CandidateRoutingRecord:
 
 
 @dataclass(frozen=True)
+class ListingTitleResolutions:
+    """What the title resolver answered for the unknown titles of one lot (3B-3)."""
+
+    listing_id: str
+    resolutions: tuple[TitleResolution, ...]
+
+    def __post_init__(self) -> None:
+        validate_listing_id(self.listing_id)
+        if type(self.resolutions) is not tuple or any(
+            not isinstance(item, TitleResolution) for item in self.resolutions
+        ):
+            raise TypeError("resolutions must be a tuple of TitleResolution")
+
+
+@dataclass(frozen=True)
+class TitleResolutionSummary:
+    """Lot titles in one run: provider requests against the budget and outcomes.
+
+    ``learned`` counts new games and new releases; ``linked`` the seed games that
+    got their IGDB identity; ``notice`` a run-level warning (never a credential).
+    """
+
+    queries_used: int
+    query_budget: int
+    learned: int
+    linked: int
+    deferred: int
+    notice: str | None = None
+
+    def __post_init__(self) -> None:
+        for name in ("queries_used", "query_budget", "learned", "linked", "deferred"):
+            _require_non_negative_integer(name, getattr(self, name))
+        if self.notice is not None:
+            _require_non_empty_string("notice", self.notice)
+
+
+@dataclass(frozen=True)
 class SearchOrchestrationResult:
     """Aggregate existing scanner results and orchestration-level failures."""
 
@@ -179,8 +217,19 @@ class SearchOrchestrationResult:
     ignored_candidates: tuple[CandidateRoutingRecord, ...] = ()
     ambiguous_candidates: tuple[CandidateRoutingRecord, ...] = ()
     query_scans: tuple[QueryScan, ...] = ()
+    # 3B-3, additive: empty and None when no lot title was looked up.
+    lot_title_resolutions: tuple[ListingTitleResolutions, ...] = ()
+    title_resolution: TitleResolutionSummary | None = None
 
     def __post_init__(self) -> None:
+        lot_title_resolutions = tuple(self.lot_title_resolutions)
+        if any(not isinstance(item, ListingTitleResolutions) for item in lot_title_resolutions):
+            raise TypeError("lot_title_resolutions must contain only ListingTitleResolutions")
+        object.__setattr__(self, "lot_title_resolutions", lot_title_resolutions)
+        if self.title_resolution is not None and not isinstance(
+            self.title_resolution, TitleResolutionSummary
+        ):
+            raise TypeError("title_resolution must be TitleResolutionSummary or None")
         lot_results = tuple(self.lot_results)
         query_failures = tuple(self.query_failures)
         item_failures = tuple(self.item_failures)

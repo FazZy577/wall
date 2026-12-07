@@ -33,6 +33,7 @@ from application.interfaces.search_plan_generator import (
     SearchPlanGenerationResult,
     SearchPlanGenerationStrategy,
 )
+from application.interfaces.title_resolver import ITitleResolver
 from application.use_cases.default_lot_opportunity_scanner import (
     DefaultLotOpportunityScanner,
 )
@@ -238,6 +239,8 @@ def test_search_orchestrator_injects_only_application_and_domain_ports() -> None
         "observation_recorder",
         "unknown_game_resolver",
         "identity_needs_resolution",
+        "title_resolver",
+        "title_resolution_notice",
     ]
     assert hints["candidate_search"] is ICandidateSearch
     assert hints["game_detector"] is IGameDetector
@@ -250,7 +253,12 @@ def test_search_orchestrator_injects_only_application_and_domain_ports() -> None
     }
     assert hints["identity_needs_resolution"] == Callable[[CandidateListing, tuple[DetectedGame, ...]], bool] | None
     assert parameters["identity_needs_resolution"].default is None
-    required_parameters = tuple(parameters.values())[:-4]
+    # 3B-3: the lot title resolver is an application port too, optional like B09's.
+    assert set(get_args(hints["title_resolver"])) == {ITitleResolver, type(None)}
+    assert hints["title_resolution_notice"] == str | None
+    assert parameters["title_resolver"].default is None
+    assert parameters["title_resolution_notice"].default is None
+    required_parameters = tuple(parameters.values())[:-6]
     assert all(
         parameter.default is inspect.Parameter.empty
         for parameter in required_parameters

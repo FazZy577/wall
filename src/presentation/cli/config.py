@@ -579,6 +579,17 @@ class MetadataConfig(_StrictFrozenConfigModel):
     metadata_ttl_seconds: int = Field(default=604800, ge=60, le=31536000)
     pending_retry_seconds: int = Field(default=86400, ge=60, le=31536000)
     error_retry_seconds: int = Field(default=300, ge=30, le=86400)
+    # 3B-3: unknown titles of a lot. Provider requests per run and per listing, and
+    # how long a lot title answer (found, not found or ambiguous) is reused.
+    lot_titles_per_run: int = Field(default=20, ge=1, le=200)
+    lot_titles_per_listing: int = Field(default=15, ge=1, le=200)
+    lot_title_ttl_seconds: int = Field(default=604800, ge=60, le=31536000)
+
+    @model_validator(mode="after")
+    def _validate_lot_title_budgets(self) -> Self:
+        if self.lot_titles_per_listing > self.lot_titles_per_run:
+            raise ValueError("lot_titles_per_listing must not exceed lot_titles_per_run")
+        return self
 
 
 class AppConfig(_StrictFrozenConfigModel):

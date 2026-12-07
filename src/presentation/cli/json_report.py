@@ -25,10 +25,12 @@ from application.interfaces.search_orchestrator import (
     CandidateItemFailureRecord,
     CandidateRoutingFailure,
     CandidateRoutingRecord,
+    ListingTitleResolutions,
     SearchOrchestrationResult,
     SearchQueryFailure,
 )
 from application.interfaces.search_plan_generator import SearchPlanGenerationResult
+from application.interfaces.title_resolver import TitleResolutionStatus
 from domain.entities.game_valuation import GameValuation
 from domain.entities.lot_opportunity import LotOpportunity
 from domain.entities.resale_economics import EconomicBreakdown
@@ -307,7 +309,9 @@ def _lot_opportunity_mapping(opportunity: LotOpportunity) -> dict[str, JsonValue
     }
 
 
-def _lot_mapping(result: LotScanResult) -> dict[str, JsonValue]:
+def _lot_mapping(
+    result: LotScanResult, titles: Mapping[str, ListingTitleResolutions] | None = None
+) -> dict[str, JsonValue]:
     listing = result.listing
     return {
         "listing_id": listing.listing_id,
@@ -334,6 +338,7 @@ def _lot_mapping(result: LotScanResult) -> dict[str, JsonValue]:
             if result.opportunity is not None
             else None
         ),
+        **_lot_titles_field((titles or {}).get(listing.listing_id)),
     }
 
 
@@ -372,13 +377,44 @@ def _routing_failure_mapping(failure: CandidateRoutingFailure) -> dict[str, Json
 
 def _candidate_routing_mapping(
     record: CandidateRoutingRecord,
+    titles: Mapping[str, ListingTitleResolutions] | None = None,
 ) -> dict[str, JsonValue]:
     return {
         "listing_id": record.listing_id,
         "listing_title": _one_line(record.listing_title),
         "disposition": record.disposition.value,
         "reason": record.reason.value,
+        **_lot_titles_field((titles or {}).get(record.listing_id)),
     }
+
+
+def _lot_titles_field(record: ListingTitleResolutions | None) -> dict[str, JsonValue]:
+    """3B-3, additive: present only on a lot whose unknown titles were looked up."""
+    if record is None:
+        return {}
+    learned: list[dict[str, JsonValue]] = []
+    unresolved: list[dict[str, JsonValue]] = []
+    for item in record.resolutions:
+        if item.status is TitleResolutionStatus.LEARNED:
+            learned.append(
+                {
+                    "title": _one_line(item.title),
+                    "game": _one_line(item.entry.canonical_name)
+                    if item.entry is not None
+                    else None,
+                    "platform": item.platform.value if item.platform is not None else None,
+                    "reason": item.reason,
+                }
+            )
+        elif item.status is not TitleResolutionStatus.KNOWN:
+            unresolved.append(
+                {
+                    "title": _one_line(item.title),
+                    "status": item.status.value,
+                    "reason": item.reason,
+                }
+            )
+    return {"lot_titles": {"learned": _json_list(learned), "unresolved": _json_list(unresolved)}}
 
 
 def _scan_failure_mapping(failure: FailureInfo) -> dict[str, JsonValue]:
@@ -462,15 +498,31 @@ def build_json_report(
     individual_json = _json_list(
         [_opportunity_mapping(opportunity) for opportunity in individual_opportunities]
     )
-    lot_json = _json_list([_lot_mapping(result) for result in execution.lot_results])
+    titles = {record.listing_id: record for record in execution.lot_title_resolutions}
+    lot_json = _json_list([_lot_mapping(result, titles) for result in execution.lot_results])
     ignored_candidates_json = _json_list(
-        [_candidate_routing_mapping(record) for record in execution.ignored_candidates]
+        [_candidate_routing_mapping(record, titles) for record in execution.ignored_candidates]
     )
     ambiguous_candidates_json = _json_list(
         [
-            _candidate_routing_mapping(record)
+            _candidate_routing_mapping(record, titles)
             for record in execution.ambiguous_candidates
         ]
+    )
+    title_summary = execution.title_resolution
+    lot_titles_summary: dict[str, JsonValue] = (
+        {}
+        if title_summary is None
+        else {
+            "lot_titles": {
+                "queries_used": title_summary.queries_used,
+                "query_budget": title_summary.query_budget,
+                "learned": title_summary.learned,
+                "linked": title_summary.linked,
+                "deferred": title_summary.deferred,
+                "notice": title_summary.notice,
+            }
+        }
     )
     query_failures_json = _json_list(
         [_query_failure_mapping(failure) for failure in execution.query_failures]
@@ -545,6 +597,7 @@ def build_json_report(
                 "individual": cast(JsonValue, individual_counts),
                 "lots": cast(JsonValue, lot_counts),
             },
+            **lot_titles_summary,
         },
     }
 

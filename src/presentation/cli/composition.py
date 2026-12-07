@@ -16,6 +16,7 @@ from application.interfaces.listing_observation_recorder import (
 )
 from application.interfaces.search_orchestrator import ISearchOrchestrator
 from application.interfaces.search_plan_generator import ISearchPlanGenerator
+from application.interfaces.title_resolver import ITitleResolver, TitleResolutionBudget
 from application.use_cases.default_lot_opportunity_scanner import (
     DefaultLotOpportunityScanner,
 )
@@ -78,6 +79,7 @@ from infrastructure.matching.candidate_identity import needs_identity_resolution
 from infrastructure.metadata.igdb import IgdbMetadataProvider
 from infrastructure.metadata.resolver import VerifiedMetadataResolver
 from infrastructure.metadata.scheduled_provider import ScheduledMetadataProvider
+from infrastructure.metadata.title_resolver import MetadataTitleResolver
 from infrastructure.outliers.default_outlier_removal import DefaultOutlierRemoval
 from infrastructure.outliers.resale_outlier_removal import ResaleOutlierRemoval
 from infrastructure.rankers.default_opportunity_ranker import (
@@ -87,6 +89,12 @@ from infrastructure.statistics.default_price_statistics import (
     DefaultPriceStatistics,
 )
 from presentation.cli.config import AppConfig
+
+# 3B-3: one warning per run when metadata is on but IGDB cannot be used. Fixed
+# text: it never carries a credential value, only says which feature is off.
+NO_CREDENTIALS_NOTICE = (
+    "IGDB no disponible: sin credenciales; los juegos desconocidos no se aprenden"
+)
 
 
 @dataclass(frozen=True)
@@ -218,11 +226,14 @@ def build_operational_runtime(
     candidate_search = WallapopCandidateSearchAdapter(marketplace_search)
     candidate_eligibility_policy = RuleBasedCandidateEligibilityPolicy()
     unknown_game_resolver: IUnknownGameResolver | None = None
+    title_resolver: ITitleResolver | None = None
+    title_resolution_notice: str | None = None
     if config.metadata.enabled:
         assert isinstance(catalog, SqliteGameRegistry)
+        client_id = os.environ.get("IGDB_CLIENT_ID", "")
+        client_secret = os.environ.get("IGDB_CLIENT_SECRET", "")
         scheduled_provider = ScheduledMetadataProvider(
-            IgdbMetadataProvider(os.environ.get("IGDB_CLIENT_ID", ""),
-                                 os.environ.get("IGDB_CLIENT_SECRET", "")),
+            IgdbMetadataProvider(client_id, client_secret),
             catalog.database_path, config.metadata.provider,
             max_queries=config.metadata.max_queries_per_scan,
             metadata_ttl_seconds=config.metadata.metadata_ttl_seconds,
@@ -236,6 +247,19 @@ def build_operational_runtime(
             # Reserve half for fresh observations when the budget permits it.
             maintenance_limit=min(config.metadata.maintenance_limit, max(1, config.metadata.max_queries_per_scan // 2)),
         )
+        if client_id.strip() and client_secret.strip():
+            # Same scheduled provider (cache, lease, run budget) and registry as B09.
+            title_resolver = MetadataTitleResolver(
+                scheduled_provider,
+                catalog,
+                budget=TitleResolutionBudget(
+                    per_run=config.metadata.lot_titles_per_run,
+                    per_listing=config.metadata.lot_titles_per_listing,
+                ),
+                title_ttl_seconds=config.metadata.lot_title_ttl_seconds,
+            )
+        else:
+            title_resolution_notice = NO_CREDENTIALS_NOTICE
     catalog_discovery_recorder = NullCatalogDiscoveryRecorder()
     search_orchestrator = DefaultSearchOrchestrator(
         candidate_search=candidate_search,
@@ -247,6 +271,8 @@ def build_operational_runtime(
         observation_recorder=observation_recorder,
         unknown_game_resolver=unknown_game_resolver,
         identity_needs_resolution=partial(needs_identity_resolution, game_names=game_names),
+        title_resolver=title_resolver,
+        title_resolution_notice=title_resolution_notice,
     )
 
     return OperationalRuntime(

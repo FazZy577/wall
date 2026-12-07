@@ -1,0 +1,898 @@
+{
+  "dataset": "tests/fixtures/real_listings/r1_lots.json",
+  "answers": "class (a) titulo_esperado of r1_title_candidates.json, main game, listing platforms",
+  "perfect_titles": 212,
+  "budgets": {
+    "sufficient": [
+      1000,
+      200
+    ],
+    "small": [
+      20,
+      15
+    ]
+  },
+  "runs": {
+    "off": {
+      "by_disposition": {
+        "ambiguous": 76,
+        "eligible_lot": 10,
+        "ignored": 23
+      },
+      "eligible_lot_clean": 2,
+      "eligible_lot_capped_maybe": 8,
+      "listings_sent_to_resolver": 0,
+      "clean_lots_with_unresolved_titles": [],
+      "title_statuses": {},
+      "title_reasons": {},
+      "queries_used": 0,
+      "query_budget": 0,
+      "learned": 0,
+      "linked": 0,
+      "deferred": 0,
+      "metadata_routing_failures": 0
+    },
+    "sufficient": {
+      "by_disposition": {
+        "ambiguous": 66,
+        "eligible_lot": 23,
+        "ignored": 20
+      },
+      "eligible_lot_clean": 4,
+      "eligible_lot_capped_maybe": 19,
+      "listings_sent_to_resolver": 79,
+      "clean_lots_with_unresolved_titles": [],
+      "title_statuses": {
+        "ambiguous": 181,
+        "known": 6,
+        "learned": 112,
+        "not_found": 36
+      },
+      "title_reasons": {
+        "ambiguous:name_taken": 48,
+        "ambiguous:no_platform": 133,
+        "known:local": 6,
+        "learned:new_game": 104,
+        "learned:new_release": 4,
+        "learned:seed_link": 4,
+        "not_found:not_found": 36
+      },
+      "queries_used": 164,
+      "query_budget": 1000,
+      "learned": 108,
+      "linked": 4,
+      "deferred": 0,
+      "metadata_routing_failures": 0
+    },
+    "small": {
+      "by_disposition": {
+        "ambiguous": 76,
+        "eligible_lot": 12,
+        "ignored": 21
+      },
+      "eligible_lot_clean": 2,
+      "eligible_lot_capped_maybe": 10,
+      "listings_sent_to_resolver": 79,
+      "clean_lots_with_unresolved_titles": [],
+      "title_statuses": {
+        "ambiguous": 157,
+        "deferred": 173,
+        "known": 6,
+        "learned": 10,
+        "not_found": 1
+      },
+      "title_reasons": {
+        "ambiguous:name_taken": 23,
+        "ambiguous:no_platform": 134,
+        "deferred:budget": 173,
+        "known:local": 6,
+        "learned:new_game": 10,
+        "not_found:not_found": 1
+      },
+      "queries_used": 20,
+      "query_budget": 20,
+      "learned": 10,
+      "linked": 0,
+      "deferred": 173,
+      "metadata_routing_failures": 0
+    }
+  },
+  "ceiling_3b0": {
+    "listings": [
+      "r1-002",
+      "r1-006",
+      "r1-008",
+      "r1-009",
+      "r1-014",
+      "r1-022",
+      "r1-025",
+      "r1-082",
+      "r1-108"
+    ],
+    "clean": [
+      "r1-006",
+      "r1-008",
+      "r1-025",
+      "r1-108"
+    ]
+  },
+  "new_eligible_lots_sufficient": [
+    "r1-002",
+    "r1-006",
+    "r1-008",
+    "r1-009",
+    "r1-025",
+    "r1-030",
+    "r1-038",
+    "r1-082",
+    "r1-088",
+    "r1-089",
+    "r1-098",
+    "r1-106",
+    "r1-108"
+  ],
+  "missing_from_ceiling": [
+    "r1-014",
+    "r1-022"
+  ],
+  "beyond_ceiling": [
+    "r1-030",
+    "r1-038",
+    "r1-088",
+    "r1-089",
+    "r1-098",
+    "r1-106"
+  ],
+  "changed_listings_sufficient": {
+    "r1-002": {
+      "off": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 3,
+        "unknown_extras": 3
+      }
+    },
+    "r1-006": {
+      "off": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 4,
+        "unknown_extras": 1
+      }
+    },
+    "r1-008": {
+      "off": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 4,
+        "unknown_extras": 1
+      }
+    },
+    "r1-009": {
+      "off": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 3,
+        "unknown_extras": 3
+      }
+    },
+    "r1-017": {
+      "off": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 3,
+        "unknown_extras": 4
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 4,
+        "unknown_extras": 3
+      }
+    },
+    "r1-025": {
+      "off": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 2,
+        "unknown_extras": 2
+      }
+    },
+    "r1-030": {
+      "off": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 4,
+        "unknown_extras": 10
+      }
+    },
+    "r1-036": {
+      "off": {
+        "disposition": "ignored",
+        "reason": "no_included_game"
+      },
+      "on": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      }
+    },
+    "r1-038": {
+      "off": {
+        "disposition": "ignored",
+        "reason": "no_included_game"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 5,
+        "unknown_extras": 0
+      }
+    },
+    "r1-039": {
+      "off": {
+        "disposition": "ignored",
+        "reason": "no_included_game"
+      },
+      "on": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      }
+    },
+    "r1-076": {
+      "off": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 2,
+        "unknown_extras": 2
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 3,
+        "unknown_extras": 1
+      }
+    },
+    "r1-082": {
+      "off": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 2,
+        "unknown_extras": 5
+      }
+    },
+    "r1-088": {
+      "off": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 5,
+        "unknown_extras": 2
+      }
+    },
+    "r1-089": {
+      "off": {
+        "disposition": "ambiguous",
+        "reason": "contextual_reference_only"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 3,
+        "unknown_extras": 4
+      }
+    },
+    "r1-091": {
+      "off": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 6,
+        "unknown_extras": 6
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 8,
+        "unknown_extras": 4
+      }
+    },
+    "r1-093": {
+      "off": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 3,
+        "unknown_extras": 2
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 4,
+        "unknown_extras": 1
+      }
+    },
+    "r1-098": {
+      "off": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 3,
+        "unknown_extras": 2
+      }
+    },
+    "r1-106": {
+      "off": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 2,
+        "unknown_extras": 10
+      }
+    },
+    "r1-108": {
+      "off": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 4,
+        "unknown_extras": 0
+      }
+    }
+  },
+  "changed_listings_small": {
+    "r1-002": {
+      "off": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 3,
+        "unknown_extras": 3
+      }
+    },
+    "r1-006": {
+      "off": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 4,
+        "unknown_extras": 1
+      }
+    },
+    "r1-017": {
+      "off": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 3,
+        "unknown_extras": 4
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 4,
+        "unknown_extras": 3
+      }
+    },
+    "r1-038": {
+      "off": {
+        "disposition": "ignored",
+        "reason": "no_included_game"
+      },
+      "on": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      }
+    },
+    "r1-039": {
+      "off": {
+        "disposition": "ignored",
+        "reason": "no_included_game"
+      },
+      "on": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      }
+    }
+  },
+  "off_listings": {
+    "r1-001": {
+      "disposition": "ignored",
+      "reason": "unsupported_format"
+    },
+    "r1-002": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-003": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-004": {
+      "disposition": "eligible_lot",
+      "reason": "eligible_multi_game_lot",
+      "games": 3,
+      "unknown_extras": 0
+    },
+    "r1-005": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-006": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-007": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-008": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-009": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-010": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-011": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-012": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-013": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-014": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-015": {
+      "disposition": "ignored",
+      "reason": "no_included_game"
+    },
+    "r1-016": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-017": {
+      "disposition": "eligible_lot",
+      "reason": "eligible_multi_game_lot",
+      "games": 3,
+      "unknown_extras": 4
+    },
+    "r1-018": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-019": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-020": {
+      "disposition": "ignored",
+      "reason": "no_included_game"
+    },
+    "r1-021": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-022": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-023": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-024": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-025": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-026": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-027": {
+      "disposition": "ignored",
+      "reason": "no_included_game"
+    },
+    "r1-028": {
+      "disposition": "ignored",
+      "reason": "no_included_game"
+    },
+    "r1-029": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-030": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-031": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-032": {
+      "disposition": "eligible_lot",
+      "reason": "eligible_multi_game_lot",
+      "games": 4,
+      "unknown_extras": 5
+    },
+    "r1-033": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-034": {
+      "disposition": "ignored",
+      "reason": "no_included_game"
+    },
+    "r1-035": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-036": {
+      "disposition": "ignored",
+      "reason": "no_included_game"
+    },
+    "r1-037": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-038": {
+      "disposition": "ignored",
+      "reason": "no_included_game"
+    },
+    "r1-039": {
+      "disposition": "ignored",
+      "reason": "no_included_game"
+    },
+    "r1-040": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-041": {
+      "disposition": "eligible_lot",
+      "reason": "eligible_multi_game_lot",
+      "games": 2,
+      "unknown_extras": 1
+    },
+    "r1-042": {
+      "disposition": "ignored",
+      "reason": "no_included_game"
+    },
+    "r1-043": {
+      "disposition": "ignored",
+      "reason": "no_included_game"
+    },
+    "r1-044": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-045": {
+      "disposition": "ignored",
+      "reason": "unsupported_hardware"
+    },
+    "r1-046": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-047": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-048": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-049": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-050": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-051": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-052": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-053": {
+      "disposition": "ignored",
+      "reason": "no_included_game"
+    },
+    "r1-054": {
+      "disposition": "ignored",
+      "reason": "no_included_game"
+    },
+    "r1-055": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-056": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-057": {
+      "disposition": "ignored",
+      "reason": "no_included_game"
+    },
+    "r1-058": {
+      "disposition": "ignored",
+      "reason": "no_included_game"
+    },
+    "r1-059": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-060": {
+      "disposition": "eligible_lot",
+      "reason": "eligible_multi_game_lot",
+      "games": 2,
+      "unknown_extras": 5
+    },
+    "r1-061": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-062": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-063": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-064": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-065": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-066": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-067": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-068": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-069": {
+      "disposition": "ignored",
+      "reason": "no_included_game"
+    },
+    "r1-070": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-071": {
+      "disposition": "ignored",
+      "reason": "unsupported_hardware"
+    },
+    "r1-072": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-073": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-074": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-075": {
+      "disposition": "eligible_lot",
+      "reason": "eligible_multi_game_lot",
+      "games": 6,
+      "unknown_extras": 7
+    },
+    "r1-076": {
+      "disposition": "eligible_lot",
+      "reason": "eligible_multi_game_lot",
+      "games": 2,
+      "unknown_extras": 2
+    },
+    "r1-077": {
+      "disposition": "ignored",
+      "reason": "no_included_game"
+    },
+    "r1-078": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-079": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-080": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-081": {
+      "disposition": "eligible_lot",
+      "reason": "eligible_multi_game_lot",
+      "games": 3,
+      "unknown_extras": 0
+    },
+    "r1-082": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-083": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-084": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-085": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-086": {
+      "disposition": "ignored",
+      "reason": "no_included_game"
+    },
+    "r1-087": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-088": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-089": {
+      "disposition": "ambiguous",
+      "reason": "contextual_reference_only"
+    },
+    "r1-090": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-091": {
+      "disposition": "eligible_lot",
+      "reason": "eligible_multi_game_lot",
+      "games": 6,
+      "unknown_extras": 6
+    },
+    "r1-092": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-093": {
+      "disposition": "eligible_lot",
+      "reason": "eligible_multi_game_lot",
+      "games": 3,
+      "unknown_extras": 2
+    },
+    "r1-094": {
+      "disposition": "ignored",
+      "reason": "accessory_or_controller"
+    },
+    "r1-095": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-096": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-097": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-098": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-099": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-100": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-101": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-102": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-103": {
+      "disposition": "ambiguous",
+      "reason": "unsupported_edition"
+    },
+    "r1-104": {
+      "disposition": "ambiguous",
+      "reason": "ambiguous_multiplatform"
+    },
+    "r1-105": {
+      "disposition": "ignored",
+      "reason": "no_included_game"
+    },
+    "r1-106": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-107": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-108": {
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    },
+    "r1-109": {
+      "disposition": "ignored",
+      "reason": "accessory_or_controller"
+    }
+  }
+}

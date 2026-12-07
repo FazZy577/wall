@@ -53,3 +53,6 @@ class IGameDetector(ABC):
             List of detected games with confidence scores
         """
         pass
+
+    def refresh(self) -> None:  # noqa: B027 - optional hook, a no-op by default
+        """Reload the names to detect after the catalog learned a game (3B-3)."""

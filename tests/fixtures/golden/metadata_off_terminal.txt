@@ -1,0 +1,72 @@
+SEARCH PLAN GENERATION
+Targets received: 1
+Queries generated: 1
+Duplicate queries removed: 0
+Queries:
+1. Grand Theft Auto V PS4
+   Location: 40.4168, -3.7038
+   Max results: 10
+
+SEARCH EXECUTION
+Total queries: 1
+Executed queries: 1
+Duplicate queries: 0
+Total items received: 2
+Duplicate candidates: 0
+Unique candidates: 2
+Individual candidates: 1
+Lot candidates: 0
+Undetected candidates: 0
+Ignored candidates: 0
+Ambiguous candidates: 1
+Processing time: 0.250000 seconds
+Query 1 coverage: pages=unknown, page limit=unknown, result limit=10, stop=unreported
+Coverage applies only to each requested search, not the entire marketplace.
+
+INDIVIDUAL OPPORTUNITIES
+1. Grand Theft Auto V - PS4
+   Listing ID: single-1
+   Title: GTA V PS4 juego individual
+   URL: https://es.wallapop.com/item/single-1
+   Purchase price: 5.00 EUR
+   Market value: 20.00 EUR
+   Purchase: 5.00 + Protection 0.00 + shipping 0.00 + overhead 2.00 = 7.00 EUR
+   Selling: expected revenue 18.50 - fees 1.85 - fixed 0.75 - buffer 0.92 = 14.98 EUR
+   Net profit: 7.98 EUR
+   Net margin: 43.11%
+   Net ROI: 113.93%
+   Confidence: 0.93
+   Recommendation: BUY
+   Reason code: undervalued
+   Opportunity score: 75.05
+
+LOT OPPORTUNITIES
+No lot results.
+
+IGNORED CANDIDATES
+No ignored candidates.
+
+AMBIGUOUS CANDIDATES
+1. Lote 3 juegos PS4
+   Listing ID: lot-1
+   Reason: unresolved_sale_terms
+
+FAILURES
+Query failures: 0
+Item failures: 0
+Routing failures: 0
+Individual scanner failures: 0
+Lot failures: 0
+No failures.
+
+SUMMARY
+Queries generated: 1
+Queries executed: 1
+Unique candidates: 2
+Individual opportunities: 1
+Lot results: 0
+Ignored candidates: 0
+Ambiguous candidates: 1
+Structured failures: 0
+Individual recommendations: BUY=1, MAYBE=0, SKIP=0
+Lot recommendations: BUY=0, MAYBE=0, SKIP=0

@@ -1,0 +1,118 @@
+{
+  "schema_version": 2,
+  "cost_assumptions": null,
+  "generation": {
+    "targets_received": 1,
+    "queries_generated": 1,
+    "duplicate_queries_removed": 0,
+    "queries": [
+      {
+        "keywords": "Grand Theft Auto V PS4",
+        "latitude": 40.4168,
+        "longitude": -3.7038,
+        "max_results": 10
+      }
+    ]
+  },
+  "execution": {
+    "query_scans": [
+      {
+        "run_id": "golden",
+        "query_index": 0,
+        "query": {
+          "keywords": "Grand Theft Auto V PS4",
+          "latitude": 40.4168,
+          "longitude": -3.7038,
+          "max_results": 10
+        },
+        "pages_received": null,
+        "max_pages": null,
+        "items_received": null,
+        "stop_reason": "unreported",
+        "started_at": "2026-12-07T10:00:00Z",
+        "completed_at": "2026-12-07T10:00:00Z",
+        "error_type": null
+      }
+    ],
+    "created_at": "2026-12-07T10:00:00Z",
+    "processing_time_seconds": 0.25,
+    "queries": {
+      "total": 1,
+      "executed": 1,
+      "duplicates": 0,
+      "failed": 0
+    },
+    "candidates": {
+      "received": 2,
+      "duplicates": 0,
+      "unique": 2,
+      "individual": 1,
+      "lots": 0,
+      "undetected": 0,
+      "ignored": 0,
+      "ambiguous": 1
+    }
+  },
+  "individual_opportunities": [
+    {
+      "listing_id": "single-1",
+      "title": "GTA V PS4 juego individual",
+      "url": "https://es.wallapop.com/item/single-1",
+      "game": "Grand Theft Auto V",
+      "platform": "PS4",
+      "purchase_price": "5.00",
+      "estimated_market_value": "20",
+      "net_profit": "7.9750",
+      "margin": "43.10810810810810810810810811",
+      "roi": "113.9285714285714285714285714",
+      "confidence": 0.93,
+      "recommendation": "buy",
+      "reason_code": "undervalued",
+      "opportunity_score": 75.04898648648648,
+      "currency": "EUR",
+      "protection_fee": "0",
+      "acquisition_shipping_cost": "0",
+      "protection_available": true,
+      "total_acquisition_cost": "7.00"
+    }
+  ],
+  "lot_results": [],
+  "ignored_candidates": [],
+  "ambiguous_candidates": [
+    {
+      "listing_id": "lot-1",
+      "listing_title": "Lote 3 juegos PS4",
+      "disposition": "ambiguous",
+      "reason": "unresolved_sale_terms"
+    }
+  ],
+  "failures": {
+    "queries": [],
+    "items": [],
+    "routing": [],
+    "individual_pipeline": [],
+    "lots": []
+  },
+  "summary": {
+    "queries_generated": 1,
+    "queries_executed": 1,
+    "unique_candidates": 2,
+    "individual_opportunities": 1,
+    "lot_results": 0,
+    "ignored_candidates": 0,
+    "ambiguous_candidates": 1,
+    "structured_failures": 0,
+    "recommendations": {
+      "individual": {
+        "buy": 1,
+        "maybe": 0,
+        "skip": 0
+      },
+      "lots": {
+        "buy": 0,
+        "maybe": 0,
+        "skip": 0
+      }
+    }
+  }
+}

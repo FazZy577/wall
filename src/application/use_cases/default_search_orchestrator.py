@@ -39,10 +39,13 @@ from application.interfaces.search_orchestrator import (
     CandidateRoutingFailureKind,
     CandidateRoutingRecord,
     ISearchOrchestrator,
+    ListingTitleResolutions,
     SearchOrchestrationResult,
     SearchPlan,
     SearchQueryFailure,
+    TitleResolutionSummary,
 )
+from application.interfaces.title_resolver import ITitleResolver, TitleResolutionStatus
 from domain.entities.candidate_classification import (
     CandidateClassification,
     CandidateClassificationReason,
@@ -56,6 +59,7 @@ from domain.entities.search_coverage import (
     SearchCoverage,
     SearchStopReason,
 )
+from domain.entities.title_candidates import extract_title_candidates, is_lot_title
 from domain.interfaces.candidate_eligibility_policy import (
     ICandidateEligibilityPolicy,
 )
@@ -87,8 +91,13 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
         observation_recorder: IListingObservationRecorder | None = None,
         unknown_game_resolver: IUnknownGameResolver | None = None,
         identity_needs_resolution: Callable[[CandidateListing, tuple[DetectedGame, ...]], bool] | None = None,
+        title_resolver: ITitleResolver | None = None,
+        title_resolution_notice: str | None = None,
     ) -> None:
         self.unknown_game_resolver = unknown_game_resolver
+        # 3B-3: unknown titles of a lot, resolved before the policy classifies it.
+        self.title_resolver = title_resolver
+        self.title_resolution_notice = title_resolution_notice
         self.identity_needs_resolution = identity_needs_resolution
         self.candidate_search = candidate_search
         self.observation_recorder = (
@@ -134,6 +143,11 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
                     reason="Metadata maintenance failed; current candidate processing continues",
                     error_type=type(error).__name__, error_message="Metadata schedule unavailable",
                 ))
+        if self.title_resolver is not None:
+            self.title_resolver.begin_run()
+        if self.title_resolution_notice is not None:
+            logger.warning("%s", self.title_resolution_notice)
+        lot_title_resolutions: list[ListingTitleResolutions] = []
         logger.info("Starting search plan with %d queries", len(plan.queries))
 
         unique_queries, duplicate_queries = self._deduplicate_queries(plan)
@@ -278,6 +292,12 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
                 )
                 continue
 
+            lot_title = is_lot_title(listing.title)
+            if self.title_resolver is not None and lot_title:
+                detected_candidate = await self._resolve_lot_titles(
+                    self.title_resolver, detected_candidate, lot_title_resolutions, routing_failures
+                )
+
             try:
                 classification = self.candidate_eligibility_policy.classify(
                     listing,
@@ -319,7 +339,8 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
                     CandidateClassificationReason.UNCONFIRMED_IDENTITY, (),
                 )
             pending_content = bool(classification.unresolved_items)
-            if self.unknown_game_resolver is not None and not pending_content and (
+            # A lot title ("lote 5 juegos") never confirms one game: no wasted query (3B-3).
+            if self.unknown_game_resolver is not None and not pending_content and not lot_title and (
                 classification.reason is CandidateClassificationReason.NO_INCLUDED_GAME
                 or classification.disposition is CandidateDisposition.AMBIGUOUS
             ):
@@ -432,6 +453,80 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
             ignored_candidates=tuple(ignored_candidates),
             ambiguous_candidates=tuple(ambiguous_candidates),
             query_scans=tuple(query_scans),
+            lot_title_resolutions=tuple(lot_title_resolutions),
+            title_resolution=self._title_resolution_summary(lot_title_resolutions),
+        )
+
+    async def _resolve_lot_titles(
+        self,
+        resolver: ITitleResolver,
+        candidate: DetectedCandidate,
+        records: list[ListingTitleResolutions],
+        failures: list[CandidateRoutingFailure],
+    ) -> DetectedCandidate:
+        """Look up the unknown titles of a lot; detect ONCE more only if one is new.
+
+        Unresolved titles change nothing: the lot stays as the policy reads it today.
+        """
+        listing = candidate.listing
+        titles = extract_title_candidates(listing, candidate.detected_games)
+        if not titles:
+            return candidate
+        try:
+            resolutions = tuple(await resolver.resolve_titles(listing.listing_id, titles))
+            records.append(ListingTitleResolutions(listing.listing_id, resolutions))
+            seen = {game.release_identity for game in candidate.detected_games}
+            if not any(
+                item.status is TitleResolutionStatus.LEARNED
+                or (
+                    item.status is TitleResolutionStatus.KNOWN
+                    and item.entry is not None
+                    and item.entry.release_identity not in seen
+                )
+                for item in resolutions
+            ):
+                return candidate
+        except Exception as error:
+            failures.append(
+                CandidateRoutingFailure(
+                    listing_id=listing.listing_id,
+                    kind=CandidateRoutingFailureKind.METADATA_RESOLUTION_ERROR,
+                    reason="Lot title resolution failed; unknown titles remain unknown",
+                    error_type=type(error).__name__,
+                    error_message="Metadata provider or local registry unavailable",
+                )
+            )
+            return candidate
+        try:
+            self.game_detector.refresh()
+            games = self.game_detector.detect_games(ListingText(listing.title, listing.description))
+        except Exception as error:
+            # The titles were learned; only this listing keeps the detection it had.
+            failures.append(
+                self._routing_failure(
+                    listing_id=listing.listing_id,
+                    kind=CandidateRoutingFailureKind.GAME_DETECTION_ERROR,
+                    reason="Game detection failed after learning lot titles",
+                    error=error,
+                )
+            )
+            return candidate
+        return DetectedCandidate(listing=listing, detected_games=tuple(games))
+
+    def _title_resolution_summary(
+        self, records: list[ListingTitleResolutions]
+    ) -> TitleResolutionSummary | None:
+        if self.title_resolver is None and self.title_resolution_notice is None:
+            return None
+        resolutions = [item for record in records for item in record.resolutions]
+        learned = [item for item in resolutions if item.status is TitleResolutionStatus.LEARNED]
+        return TitleResolutionSummary(
+            queries_used=self.title_resolver.queries_used if self.title_resolver else 0,
+            query_budget=self.title_resolver.budget.per_run if self.title_resolver else 0,
+            learned=sum(item.reason != "seed_link" for item in learned),
+            linked=sum(item.reason == "seed_link" for item in learned),
+            deferred=sum(item.status is TitleResolutionStatus.DEFERRED for item in resolutions),
+            notice=self.title_resolution_notice,
         )
 
     async def _record_query_scan(
