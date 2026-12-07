@@ -39,6 +39,14 @@ class MetadataUnavailable(RuntimeError):
     """Safe, credential-free provider failure."""
 
 
+class MetadataTruncated(MetadataUnavailable):
+    """The provider hit its row limit: the answer is incomplete, never a partial success.
+
+    A MetadataUnavailable for callers that do not tell it apart (B09); lot titles
+    treat it as ambiguous and let it expire instead of retrying every few minutes.
+    """
+
+
 class MetadataDeferred(RuntimeError):
     """Query awaits the next run's budget or another worker's active request."""
 

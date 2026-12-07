@@ -170,7 +170,8 @@ class SqliteCatalogDiscoveryRecorder(ICatalogDiscoveryRecorder, IListingObservat
                           marketplace: str, listing_id: str, title: str) -> None:
         provisional_id = str(uuid5(NAMESPACE_URL,
             f"wallapop-arbitrage:provisional:{marketplace}:{listing_id}"))
-        connection.execute("INSERT OR IGNORE INTO games VALUES (?, ?, '[]', 'provisional')",
+        connection.execute("""INSERT OR IGNORE INTO games (game_id, canonical_name, aliases_json, status)
+            VALUES (?, ?, '[]', 'provisional')""",
                            (provisional_id, title))
         connection.execute("UPDATE listing_observations SET provisional_game_id=? WHERE observation_id=?",
                            (provisional_id, observation_id))

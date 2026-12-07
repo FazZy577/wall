@@ -16,6 +16,7 @@ from application.interfaces.game_metadata import (
     IGameMetadataProvider,
     IMetadataSchedule,
     MetadataDeferred,
+    MetadataTruncated,
     MetadataUnavailable,
 )
 from domain.entities.candidate_listing import CandidateListing
@@ -143,6 +144,8 @@ class ScheduledMetadataProvider(IGameMetadataProvider, IMetadataSchedule):
             if row is not None and row[2] > now:
                 if row[0] == "provider_error":
                     raise MetadataUnavailable("Metadata provider is in its retry interval")
+                if row[0] == "truncated":
+                    raise MetadataTruncated("Metadata answer was truncated; waiting for expiry")
                 return self._decode(row[1])
             if row is not None and row[3] > now:
                 raise MetadataDeferred("Metadata request is already in progress")
@@ -161,6 +164,10 @@ class ScheduledMetadataProvider(IGameMetadataProvider, IMetadataSchedule):
                     for candidate in candidates
                 ):
                     raise MetadataUnavailable("Invalid metadata provider response")
+            except MetadataTruncated:
+                # Too broad a query stays too broad: it expires like an answer (3B-2).
+                self._finish(name, owner, "truncated", (), self.metadata_ttl_seconds)
+                raise MetadataTruncated("Metadata answer was truncated") from None
             except Exception:
                 self._finish(name, owner, "provider_error", (), self.error_retry_seconds)
                 raise MetadataUnavailable("Metadata provider request failed") from None

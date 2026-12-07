@@ -22,6 +22,7 @@ from domain.entities.game_record import (
 )
 from domain.interfaces.game_names import IGameNameSource, names_of_identity
 from domain.interfaces.game_registry import IGameRegistry
+from infrastructure.catalogs.title_learning import LotTitleOutcome, learn
 from infrastructure.matching.platform_lexical_matcher import PlatformLexicalMatcher
 
 
@@ -44,6 +45,27 @@ def create_registry_schema(connection: sqlite3.Connection) -> None:
         platform TEXT NOT NULL, status TEXT NOT NULL, candidates_json TEXT NOT NULL,
         game_id TEXT REFERENCES games(game_id), release_id TEXT REFERENCES game_releases(release_id),
         attempted_at TEXT NOT NULL)""")
+    connection.execute("""CREATE TABLE IF NOT EXISTS discarded_aliases (
+        provider TEXT NOT NULL, external_id TEXT NOT NULL, alias TEXT NOT NULL,
+        reason TEXT NOT NULL, recorded_at TEXT NOT NULL,
+        PRIMARY KEY(provider, external_id, alias))""")
+    _add_missing_columns(connection)
+
+
+# 3B-2: columns added to earlier databases without rewriting any row. Existing games
+# stay "seed"; B09 and lot titles write "igdb" with the UTC time they were learned.
+_ADDED_COLUMNS = (
+    ("games", "source", "TEXT NOT NULL DEFAULT 'seed'"),
+    ("games", "learned_at", "TEXT"),
+    ("metadata_resolutions", "subject", "TEXT NOT NULL DEFAULT 'listing'"),
+)
+
+
+def _add_missing_columns(connection: sqlite3.Connection) -> None:
+    for table, column, definition in _ADDED_COLUMNS:
+        present = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
+        if column not in present:
+            connection.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
 
 
 class SqliteGameRegistry(IGameRegistry, IGameNameSource, IMetadataResolutionStore):
@@ -61,7 +83,8 @@ class SqliteGameRegistry(IGameRegistry, IGameNameSource, IMetadataResolutionStor
                 identity = entry.release_identity
                 if identity is None:
                     raise ValueError("Seed migration requires explicit stable IDs")
-                connection.execute("INSERT OR IGNORE INTO games VALUES (?, ?, ?, ?)", (
+                connection.execute("""INSERT OR IGNORE INTO games
+                    (game_id, canonical_name, aliases_json, status) VALUES (?, ?, ?, ?)""", (
                     identity.game_id, entry.canonical_name, "[]", IdentityStatus.CONFIRMED.value,
                 ))
                 existing = connection.execute(
@@ -92,8 +115,8 @@ class SqliteGameRegistry(IGameRegistry, IGameNameSource, IMetadataResolutionStor
             aliases = list(game.aliases)
             if existing and existing[0] != game.canonical_name:
                 aliases = list(dict.fromkeys([*json.loads(existing[1]), existing[0], *aliases]))
-            connection.execute("""INSERT INTO games VALUES (?, ?, ?, ?)
-                ON CONFLICT(game_id) DO UPDATE SET canonical_name=excluded.canonical_name,
+            connection.execute("""INSERT INTO games (game_id, canonical_name, aliases_json, status)
+                VALUES (?, ?, ?, ?) ON CONFLICT(game_id) DO UPDATE SET canonical_name=excluded.canonical_name,
                 aliases_json=excluded.aliases_json, status=excluded.status""",
                 (game.game_id, game.canonical_name, json.dumps(aliases), game.status.value))
             connection.execute("DELETE FROM external_game_references WHERE game_id=?", (game.game_id,))
@@ -181,8 +204,10 @@ class SqliteGameRegistry(IGameRegistry, IGameNameSource, IMetadataResolutionStor
                         status = "ambiguous"
                     else:
                         game_id = str(uuid4())
-                        connection.execute("INSERT INTO games VALUES (?, ?, ?, 'confirmed')",
-                                           (game_id, selected.name, json.dumps(selected.aliases)))
+                        connection.execute("""INSERT INTO games (game_id, canonical_name, aliases_json,
+                            status, source, learned_at) VALUES (?, ?, ?, 'confirmed', 'igdb', ?)""",
+                                           (game_id, selected.name, json.dumps(selected.aliases),
+                                            datetime.now(UTC).isoformat()))
                         connection.execute("INSERT INTO external_game_references VALUES (?, ?, ?)",
                                            (selected.provider, selected.external_id, game_id))
                         ref = (game_id,)
@@ -236,3 +261,81 @@ class SqliteGameRegistry(IGameRegistry, IGameNameSource, IMetadataResolutionStor
                     datetime.now(UTC).isoformat(),
                 ))
         return entry
+
+    def known_releases(self, query: str, platform: Platform) -> tuple[GameCatalogEntry, ...]:
+        """Confirmed releases of this platform whose game has exactly this normalized name.
+
+        One entry per game: two different games with the name are two entries.
+        """
+        normalize = PlatformLexicalMatcher.normalize_text
+        with closing(sqlite3.connect(self.database_path)) as connection:
+            rows = connection.execute(
+                f"{self._CONFIRMED_ENTRIES} AND r.platform=? ORDER BY g.game_id, r.release_id",
+                (platform.value,),
+            ).fetchall()
+        found: dict[str, GameCatalogEntry] = {}
+        for row in rows:
+            entry = self._entry(row)
+            names = (entry.canonical_name, *entry.detection_aliases)
+            if row[4] not in found and query in {normalize(name) for name in names}:
+                found[row[4]] = entry
+        return tuple(found.values())
+
+    def confirmed_release(self, release_id: str) -> GameCatalogEntry | None:
+        """The entry of one confirmed release of a confirmed game, or None."""
+        with closing(sqlite3.connect(self.database_path)) as connection:
+            row = connection.execute(
+                f"{self._CONFIRMED_ENTRIES} AND r.release_id=?", (release_id,)
+            ).fetchone()
+        return None if row is None else self._entry(row)
+
+    def learn_lot_title(
+        self,
+        listing_id: str,
+        query: str,
+        platform: Platform,
+        status: str,
+        candidates: tuple[GameMetadata, ...],
+        selected: GameMetadata | None = None,
+    ) -> LotTitleOutcome:
+        """Learn (or link) the selected identity and record the evidence, atomically.
+
+        The evidence of a lot title keeps the listing id, the normalized title and the
+        platform; never the seller's title or description (3B-2 rule 11). An outcome
+        that is not learned or known leaves the games untouched.
+        """
+        if (selected is None) == (status == "confirmed"):
+            raise ValueError("A selected identity goes with the 'confirmed' status only")
+        if selected is not None and (
+            selected not in candidates or platform not in selected.platforms
+        ):
+            raise ValueError("Selected metadata must be a candidate of this platform")
+        now = datetime.now(UTC).isoformat()
+        outcome = LotTitleOutcome(status, status)
+        with closing(sqlite3.connect(self.database_path)) as connection, connection:
+            connection.execute("PRAGMA foreign_keys = ON")
+            connection.execute("BEGIN IMMEDIATE")
+            if selected is not None:
+                connection.execute("SAVEPOINT learn_lot_title")
+                outcome = learn(connection, platform, selected, now)
+                if outcome.entry is None:
+                    connection.execute("ROLLBACK TO learn_lot_title")
+                connection.execute("RELEASE learn_lot_title")
+            identity = outcome.entry.release_identity if outcome.entry else None
+            connection.execute(
+                """INSERT INTO metadata_resolutions
+                (listing_id,title,description,query,platform,status,candidates_json,game_id,
+                 release_id,attempted_at,subject)
+                VALUES (?, '', '', ?, ?, ?, ?, ?, ?, ?, 'lot_title')""",
+                (
+                    listing_id,
+                    query,
+                    platform.value,
+                    outcome.status,
+                    json.dumps([asdict(candidate) for candidate in candidates], ensure_ascii=False),
+                    identity.game_id if identity else None,
+                    identity.release_id if identity else None,
+                    now,
+                ),
+            )
+        return outcome

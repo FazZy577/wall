@@ -10,6 +10,7 @@ import httpx
 from application.interfaces.game_metadata import (
     GameMetadata,
     IGameMetadataProvider,
+    MetadataTruncated,
     MetadataUnavailable,
 )
 from domain.entities.detected_game import Platform
@@ -68,8 +69,10 @@ class IgdbMetadataProvider(IGameMetadataProvider):
                         self._expires_at = 0
                     response.raise_for_status()
                     rows = response.json()
-                    if not isinstance(rows, list) or len(rows) >= 50:
-                        raise ValueError("Invalid or truncated metadata response")
+                    if not isinstance(rows, list):
+                        raise ValueError("Invalid metadata response")
+                    if len(rows) >= 50:
+                        raise MetadataTruncated("IGDB returned a truncated metadata response")
                     return tuple(self._parse(row) for row in rows)
             except (httpx.HTTPError, ValueError, TypeError, KeyError, AttributeError):
                 # No upstream response body, token, URL parameters or exception text escapes.
