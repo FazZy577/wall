@@ -106,3 +106,7 @@ error_retry_seconds = 300
 lot_titles_per_run = 20
 lot_titles_per_listing = 15
 lot_title_ttl_seconds = 604800
+# A title is never learned when IGDB has this many different games with exactly
+# that name (3B-5): "Monopoly" has 22. 4: with 3, Killer Instinct for Xbox One (correct)
+# was lost; names with exactly 3 exact matches are watched by hand.
+lot_title_generic_threshold = 4

@@ -230,8 +230,9 @@ def build_operational_runtime(
     title_resolution_notice: str | None = None
     if config.metadata.enabled:
         assert isinstance(catalog, SqliteGameRegistry)
-        client_id = os.environ.get("IGDB_CLIENT_ID", "")
-        client_secret = os.environ.get("IGDB_CLIENT_SECRET", "")
+        # 3B-5: a stray space or newline in a variable made Twitch refuse the token.
+        client_id = os.environ.get("IGDB_CLIENT_ID", "").strip()
+        client_secret = os.environ.get("IGDB_CLIENT_SECRET", "").strip()
         scheduled_provider = ScheduledMetadataProvider(
             IgdbMetadataProvider(client_id, client_secret),
             catalog.database_path, config.metadata.provider,
@@ -247,7 +248,7 @@ def build_operational_runtime(
             # Reserve half for fresh observations when the budget permits it.
             maintenance_limit=min(config.metadata.maintenance_limit, max(1, config.metadata.max_queries_per_scan // 2)),
         )
-        if client_id.strip() and client_secret.strip():
+        if client_id and client_secret:
             # Same scheduled provider (cache, lease, run budget) and registry as B09.
             title_resolver = MetadataTitleResolver(
                 scheduled_provider,
@@ -257,6 +258,7 @@ def build_operational_runtime(
                     per_listing=config.metadata.lot_titles_per_listing,
                 ),
                 title_ttl_seconds=config.metadata.lot_title_ttl_seconds,
+                generic_threshold=config.metadata.lot_title_generic_threshold,
             )
         else:
             title_resolution_notice = NO_CREDENTIALS_NOTICE

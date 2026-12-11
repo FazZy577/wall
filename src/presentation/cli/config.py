@@ -584,6 +584,8 @@ class MetadataConfig(_StrictFrozenConfigModel):
     lot_titles_per_run: int = Field(default=20, ge=1, le=200)
     lot_titles_per_listing: int = Field(default=15, ge=1, le=200)
     lot_title_ttl_seconds: int = Field(default=604800, ge=60, le=31536000)
+    # 3B-5: this many different IGDB games named exactly the title make it generic.
+    lot_title_generic_threshold: int = Field(default=3, ge=2, le=50)
 
     @model_validator(mode="after")
     def _validate_lot_title_budgets(self) -> Self:

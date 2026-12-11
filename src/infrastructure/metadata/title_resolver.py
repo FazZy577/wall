@@ -11,6 +11,7 @@ import sqlite3
 import time
 from collections.abc import Callable
 from contextlib import closing
+from dataclasses import replace
 from typing import Final
 
 from application.interfaces.game_metadata import (
@@ -31,7 +32,14 @@ from infrastructure.matching.platform_lexical_matcher import PlatformLexicalMatc
 from infrastructure.metadata.scheduled_provider import ScheduledMetadataProvider
 
 S = TitleResolutionStatus
+CREDENTIALS_REJECTED_NOTICE: Final = (
+    "IGDB ha rechazado las credenciales: revisa IGDB_CLIENT_ID e IGDB_CLIENT_SECRET"
+)
 LEARNABLE_CONTENT: Final = frozenset({"main game", "remake", "remaster", "port"})
+DEFAULT_GENERIC_THRESHOLD: Final = 3
+_OWN_DEPENDENTS: Final = frozenset({"bundle", "pack", "pack / addon"})
+_SAME_GAME_VERSIONS: Final = frozenset({"port", "remaster"})
+_UNRELEASED_STATUSES: Final = frozenset({"alpha", "beta", "early access", "cancelled", "rumored"})
 _BY_OUTCOME: Final = {
     "learned": S.LEARNED,
     "known": S.KNOWN,
@@ -39,6 +47,8 @@ _BY_OUTCOME: Final = {
     "truncated": S.AMBIGUOUS,
     "not_found": S.NOT_FOUND,
     "unsupported_content": S.NOT_FOUND,
+    "unreleased": S.NOT_FOUND,
+    "generic_name": S.AMBIGUOUS,
     "deferred": S.DEFERRED,
     "unavailable": S.UNAVAILABLE,
 }
@@ -46,11 +56,28 @@ _CACHED: Final = frozenset({S.LEARNED, S.KNOWN, S.NOT_FOUND, S.AMBIGUOUS})
 
 
 def select_title_match(
-    query: str, platform: Platform, candidates: tuple[GameMetadata, ...]
+    query: str,
+    platform: Platform,
+    candidates: tuple[GameMetadata, ...],
+    *,
+    now: float,
+    generic_threshold: int = DEFAULT_GENERIC_THRESHOLD,
 ) -> tuple[str, GameMetadata | None]:
-    """Rules 1-4: exact normalized name or alternative name (never a prefix or a fuzzy
-    match), the platform among the game's, exactly one such identity, and only a
-    main game, remake, remaster or port without edition."""
+    """Rules 1-4 (3B-2) with the 3B-5 corrections, in this order:
+
+    1. Exact normalized name or alternative name on the platform (never a prefix or
+       a fuzzy match); none: ``not_found``.
+    2. A generic name: ``generic_threshold`` or more different games named exactly
+       the query, on any platform (fix 1): ``generic_name``.
+    3. An edition, bundle or pack of a matched learnable game does not compete with
+       it (fix 3); two or more matches left: ``ambiguous``.
+    4. Only a main game, remake, remaster or port that is not an edition:
+       ``unsupported_content``.
+    5. Released: a past first release date and no pre-release or cancelled status
+       (fix 2): ``unreleased``.
+    6. A port or remaster with the name of its parent game IS that game (fix 4): the
+       selected identity is the parent, with the platforms of both.
+    """
     normalize = PlatformLexicalMatcher.normalize_text
     matches = [
         candidate
@@ -60,12 +87,60 @@ def select_title_match(
     ]
     if not matches:
         return "not_found", None
+    if _namesakes(query, candidates) >= generic_threshold:
+        return "generic_name", None
+    principals = {candidate.external_id for candidate in matches if _learnable(candidate)}
+    matches = [candidate for candidate in matches if not _own_dependent(candidate, principals)]
     if len(matches) > 1:
         return "ambiguous", None
     (match,) = matches
-    if match.content_type not in LEARNABLE_CONTENT or match.edition:
+    if not _learnable(match):
         return "unsupported_content", None
-    return "confirmed", match
+    if _unreleased(match, now):
+        return "unreleased", None
+    return "confirmed", _identity(match, candidates)
+
+
+def _learnable(candidate: GameMetadata) -> bool:
+    return candidate.content_type in LEARNABLE_CONTENT and not candidate.edition
+
+
+def _own_dependent(candidate: GameMetadata, principals: set[str]) -> bool:
+    """An edition, bundle or pack of one of the matched games (never of another one)."""
+    return candidate.parent_external_id in principals and (
+        candidate.edition or candidate.content_type in _OWN_DEPENDENTS
+    )
+
+
+def _namesakes(query: str, candidates: tuple[GameMetadata, ...]) -> int:
+    """Different learnable games named exactly ``query`` (aliases do not count).
+
+    A row derived from another counted row (a port, a remaster) is not another game.
+    """
+    normalize = PlatformLexicalMatcher.normalize_text
+    named = [c for c in candidates if _learnable(c) and normalize(c.name) == query]
+    ids = {candidate.external_id for candidate in named}
+    return sum(candidate.parent_external_id not in ids for candidate in named)
+
+
+def _unreleased(candidate: GameMetadata, now: float) -> bool:
+    released = candidate.first_release_date
+    return released is None or released > now or candidate.release_status in _UNRELEASED_STATUSES
+
+
+def _identity(match: GameMetadata, candidates: tuple[GameMetadata, ...]) -> GameMetadata:
+    """The parent game for a same-name port or remaster in the answer, else the match."""
+    if match.content_type not in _SAME_GAME_VERSIONS or not match.parent_external_id:
+        return match
+    normalize = PlatformLexicalMatcher.normalize_text
+    parent = next(
+        (c for c in candidates if c.external_id == match.parent_external_id and _learnable(c)),
+        None,
+    )
+    if parent is None or normalize(parent.name) != normalize(match.name):
+        return match  # its own identity: never merged with a game it was not linked to
+    platforms = tuple(dict.fromkeys((*parent.platforms, *match.platforms)))
+    return replace(parent, platforms=platforms)
 
 
 class MetadataTitleResolver(ITitleResolver):
@@ -77,14 +152,18 @@ class MetadataTitleResolver(ITitleResolver):
         budget: TitleResolutionBudget | None = None,
         title_ttl_seconds: int = 604800,
         clock: Callable[[], float] = time.time,
+        generic_threshold: int = DEFAULT_GENERIC_THRESHOLD,
     ) -> None:
         if type(title_ttl_seconds) is not int or title_ttl_seconds <= 0:
             raise ValueError("The title cache expiry must be a positive integer")
+        if type(generic_threshold) is not int or generic_threshold < 2:
+            raise ValueError("The generic name threshold must be an integer of at least 2")
         self.provider = provider
         self.registry = registry
         self.budget = budget or TitleResolutionBudget()
         self.title_ttl_seconds = title_ttl_seconds
         self.clock = clock
+        self.generic_threshold = generic_threshold
         self._run_queries = 0
         self._unavailable = False
         with closing(sqlite3.connect(registry.database_path)) as connection, connection:
@@ -97,6 +176,11 @@ class MetadataTitleResolver(ITitleResolver):
     @property
     def queries_used(self) -> int:
         return self._run_queries
+
+    @property
+    def notice(self) -> str | None:
+        """A run-level warning when IGDB rejected the credentials (never their values)."""
+        return CREDENTIALS_REJECTED_NOTICE if self.provider.credentials_rejected else None
 
     def begin_run(self) -> None:
         self._run_queries = 0
@@ -166,7 +250,13 @@ class MetadataTitleResolver(ITitleResolver):
         except Exception:  # MetadataUnavailable or any other failure: never escapes
             self._unavailable = True
             return "unavailable", (), None
-        status, selected = select_title_match(query, platform, candidates)
+        status, selected = select_title_match(
+            query,
+            platform,
+            candidates,
+            now=self.clock(),
+            generic_threshold=self.generic_threshold,
+        )
         return status, candidates, selected
 
     def _cached(self, query: str, platform: Platform) -> TitleResolution | None:

@@ -82,6 +82,9 @@ FIXED_NOW = 1_800_000_000.0
 S = TitleResolutionStatus
 
 
+SIMULATED_RELEASE_DATE = 946684800  # 2000-01-01, synthetic
+
+
 def perfect_answers(path: Path = CANDIDATES) -> dict[str, tuple[GameMetadata, ...]]:
     """One main game per class (a) expected title, on the platforms of its listings.
 
@@ -108,6 +111,8 @@ def perfect_answers(path: Path = CANDIDATES) -> dict[str, tuple[GameMetadata, ..
                 (),
                 "main game",
                 False,
+                # 3B-5: the perfect IGDB says the game is out (a synthetic past date).
+                first_release_date=SIMULATED_RELEASE_DATE,
             ),
         )
         for index, query in enumerate(sorted(names))

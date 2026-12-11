@@ -18,6 +18,16 @@ class GameMetadata:
     content_type: str = "unknown"
     edition: bool = False
     source_url: str = ""
+    # 3B-5. The provider's id of the game this row derives from (an edition's
+    # version_parent or a port's parent_game), empty for an independent game.
+    parent_external_id: str = ""
+    # The provider's kind of each alias, in the order of ``aliases`` (casefolded; ""
+    # when the provider gave none). Empty: no alias has a known kind.
+    alias_kinds: tuple[str, ...] = ()
+    # First release date (Unix seconds) and release status (casefolded, "" when
+    # absent). No date means "not known to be released": never learned.
+    first_release_date: int | None = None
+    release_status: str = ""
 
     def __post_init__(self) -> None:
         if any(not isinstance(value, str) or not value.strip()
@@ -31,8 +41,19 @@ class GameMetadata:
             raise ValueError("Metadata platforms must be concrete")
         if any(not isinstance(alias, str) or not alias.strip() for alias in self.aliases):
             raise ValueError("Metadata aliases must be non-empty strings")
+        if not isinstance(self.parent_external_id, str) or not isinstance(self.release_status, str):
+            raise ValueError("Invalid metadata parent or release status")
+        if isinstance(self.alias_kinds, (str, bytes)) or any(
+            not isinstance(kind, str) for kind in self.alias_kinds
+        ):
+            raise ValueError("Metadata alias kinds must be strings")
+        if self.alias_kinds and len(tuple(self.alias_kinds)) != len(tuple(self.aliases)):
+            raise ValueError("Metadata alias kinds must follow the aliases")
+        if self.first_release_date is not None and type(self.first_release_date) is not int:
+            raise ValueError("Metadata release date must be Unix seconds")
         object.__setattr__(self, "platforms", tuple(self.platforms))
         object.__setattr__(self, "aliases", tuple(self.aliases))
+        object.__setattr__(self, "alias_kinds", tuple(self.alias_kinds))
 
 
 class MetadataUnavailable(RuntimeError):
@@ -45,6 +66,10 @@ class MetadataTruncated(MetadataUnavailable):
     A MetadataUnavailable for callers that do not tell it apart (B09); lot titles
     treat it as ambiguous and let it expire instead of retrying every few minutes.
     """
+
+
+class MetadataAuthRejected(MetadataUnavailable):
+    """The provider rejected the configured credentials: not retried in this process."""
 
 
 class MetadataDeferred(RuntimeError):
@@ -70,6 +95,11 @@ class IMetadataSchedule(ABC):
 
 
 class IGameMetadataProvider(ABC):
+    @property
+    def credentials_rejected(self) -> bool:
+        """Whether the provider rejected the credentials (3B-5); never their values."""
+        return False
+
     @abstractmethod
     async def search(self, name: str) -> tuple[GameMetadata, ...]:
         """Return complete bounded candidate results or raise MetadataUnavailable."""

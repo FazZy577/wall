@@ -37,6 +37,7 @@ pytestmark = pytest.mark.integration
 
 S = TitleResolutionStatus
 DAY = 86400
+RELEASED = 1_500_000_000  # 2017-07-14: before the test clock
 
 
 class Clock:
@@ -73,7 +74,21 @@ def game(
     content_type: str = "main game",
     edition: bool = False,
 ) -> GameMetadata:
-    return GameMetadata("igdb", external_id, name, platforms, aliases, content_type, edition)
+    # 3B-5: a released game (fix 2) whose aliases have an allowed kind (fix 5), so the
+    # 3B-2 rules keep being tested on their own; the 3B-5 rules have their own tests.
+    # 3B-7: the kind is a translated title, exempt from new_words, for the same reason
+    # (test_alias_rule_3b7.py tests new_words).
+    return GameMetadata(
+        "igdb",
+        external_id,
+        name,
+        platforms,
+        aliases,
+        content_type,
+        edition,
+        alias_kinds=("spanish title",) * len(aliases),
+        first_release_date=RELEASED,
+    )
 
 
 class Setup:
@@ -365,7 +380,9 @@ async def test_a_seed_alias_with_the_name_is_a_clash_not_a_link(tmp_path: Path) 
     s.registry.import_seed(
         (
             GameCatalogEntry(
-                "FIFA Seventeen",
+                # 3B-9: not "FIFA Seventeen", which is now the same name as "FIFA 17"
+                # (seventeen = 17) and would rightly link; the point is a seed ALIAS.
+                "EA Sports Football Seventeen",
                 Platform.PS3,
                 ("FIFA 17",),
                 ReleaseIdentity("seed-x", "seed-x-ps3", Platform.PS3),

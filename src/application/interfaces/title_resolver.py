@@ -51,6 +51,11 @@ class ITitleResolver(ABC):
     def queries_used(self) -> int:
         """Provider requests spent in this run (cache hits and known titles excluded)."""
 
+    @property
+    def notice(self) -> str | None:
+        """A run-level warning about the provider (3B-5), never a credential value."""
+        return None
+
     @abstractmethod
     def begin_run(self) -> None:
         """Start a run: reset the run budget and forget a provider failure."""

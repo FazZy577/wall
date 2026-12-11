@@ -101,6 +101,11 @@ class ScheduledMetadataProvider(IGameMetadataProvider, IMetadataSchedule):
                                (self.provider_name, query, platform.value, *row[:5], datetime.fromisoformat(row[5]).timestamp()))
         connection.execute("INSERT INTO metadata_schedule_migrations VALUES (?)", (self.provider_name,))
 
+    @property
+    def credentials_rejected(self) -> bool:
+        """The wrapped provider's own answer (3B-5); a mock or a fake says no."""
+        return getattr(self.provider, "credentials_rejected", False) is True
+
     def begin_run(self) -> None:
         self.queries_used = 0
 
@@ -196,8 +201,14 @@ class ScheduledMetadataProvider(IGameMetadataProvider, IMetadataSchedule):
     @staticmethod
     def _decode(payload: str) -> tuple[GameMetadata, ...]:
         rows = json.loads(payload)
+        # Rows cached before 3B-5 lack the new fields: no parent, no alias kinds and
+        # no release date (so a lot title never learns from them until they expire).
         return tuple(GameMetadata(
             row["provider"], row["external_id"], row["name"],
             tuple(Platform(platform) for platform in row["platforms"]), tuple(row["aliases"]),
             row["content_type"], row["edition"], row["source_url"],
+            parent_external_id=row.get("parent_external_id", ""),
+            alias_kinds=tuple(row.get("alias_kinds", ())),
+            first_release_date=row.get("first_release_date"),
+            release_status=row.get("release_status", ""),
         ) for row in rows)
