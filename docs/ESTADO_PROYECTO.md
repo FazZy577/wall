@@ -1,7 +1,8 @@
 # Estado del proyecto wallapop-arbitrage
 
-Última actualización: 2026-12-11, tras ROB-1 (pausa global, parada ante
-bloqueo y presupuesto de peticiones; commiteado y subido).
+Última actualización: 2026-12-11, tras P-1 (primera prueba real supervisada
+con Wallapop: terminó con código 70 por un fallo de codificación del informe;
+pendiente de revisión).
 Este documento es la fuente de verdad del estado actual. Se lee al empezar
 cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 
@@ -1007,6 +1008,52 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
   debajo de 2 s en tests de CLI y los clientes falsos (`pacer` en lugar de
   `request_delay`). Benchmarks idénticos (los 4, sin `--write`).
 
+### P-1: primera prueba real supervisada con Wallapop (2026-12-11, sin cambios de código)
+- Una sola ejecución live, con visto bueno del usuario: discovery con 2
+  búsquedas ("Nintendo Switch" y "PS4"; el modo discovery solo admite
+  plataformas, no "lote juegos ..."), 1 página, 20 resultados, pausa 4,0 s +
+  jitter 3,0 s, presupuesto 40, costes reales, IGDB activo (credenciales
+  presentes), base de datos nueva en `output/`. Salidas solo en `output/p1/`.
+- Duración 32 s. **Código de salida 70** ("Internal error while running
+  scan."), sin informe en terminal ni JSON.
+- Lo que hizo (de su propia base de datos): 3 peticiones a Wallapop (2
+  búsquedas y 1 de comparables), todas OK; ningún 403, 429, desafío ni falta
+  de respuesta. Estado real COMPLETE (sin parada), presupuesto 3 de 40, 0
+  rechazadas, 0 búsquedas sin hacer; el `run_status` se perdió con el informe.
+- Ritmo: no hay tiempos por petición en el log. Solo cotas: la segunda
+  búsqueda (pausa + carga) duró 7,8 s desde su inicio registrado, dentro de lo
+  esperado (pausa 4-7 s).
+- Causa del 70, reproducida offline repitiendo las respuestas guardadas de la
+  ejecución (sin red): `sys.stdout.write(terminal_report)` lanza
+  `UnicodeEncodeError` con la consola en cp1251 por el carácter "≥" del texto
+  fijo del informe ("support ≥ 3"). El JSON se escribe después del informe de
+  terminal, así que también se pierde. Con salida UTF-8 la repetición termina
+  con código 0.
+- Recuentos (repetición offline con UTF-8, mismas respuestas, IGDB sin
+  credenciales; la base de la ejecución real da lo mismo: 32 ignorados + 5
+  desconocidos, 2 ambiguos, 1 identificado): 40 anuncios vistos; IGNORED 37
+  (21 hardware, 11 accesorios, 5 sin juego incluido); AMBIGUOUS 2 (1
+  multiplataforma, 1 condiciones de venta sin resolver); ELIGIBLE 1 individual
+  y 0 lotes; BUY 0, MAYBE 0, SKIP 1 (sobreprecio); tope MAYBE 0.
+- IGDB en la ejecución real: 4 consultas (fragmentos de títulos, ninguno era
+  un juego), 0 títulos aprendidos, 0 enlazados.
+- Hallazgos (sin arreglar):
+  1. BLOQUEANTE (ROB): el informe de terminal falla si la salida no es UTF-8
+     (consola Windows cp1251 o salida redirigida) y arrastra el JSON: la
+     ejecución se pierde entera aunque las búsquedas fueran bien.
+  2. IMPORTANTE (ROB): el código 70 no deja la causa sin `--verbose`; un fallo
+     tras ejecutar las búsquedas no deja ni el `run_status`.
+  3. IMPORTANTE (5): discovery solo busca por plataforma; con 2 búsquedas
+     salieron 0 lotes y 37 de 40 anuncios ignorados. Para probar lotes hace
+     falta búsqueda por palabras ("lote juegos ...").
+  4. MENOR (ROB): sin tiempos por petición en el log no se puede medir la
+     pausa real.
+  5. MENOR (3E): IGDB gasta consultas en fragmentos que no son juegos (4 de 4
+     en esta ejecución).
+  6. IMPORTANTE (ROB): la persistencia guarda título y descripción de cada
+     anuncio (texto del vendedor, que puede contener datos de contacto);
+     revisar frente a la regla de ROB-1 de no guardar datos de vendedores.
+
 ## 5. Decisiones de producto
 - **Tipos de fragmento** (`SaleFragmentKind`): `KNOWN_ITEM`, `NOISE`,
   `COUNT_CLAIM`, `CONTEXT_REFERENCE`, `UNKNOWN_EXTRA`, `COUNT_CONFLICT`,
@@ -1370,9 +1417,9 @@ de docs). Marcadores:
 **ROB-1 TERMINADO, commiteado y subido** (pausa global con jitter, parada ante
 403/429/desafío/respuesta ausente/error, presupuesto por ejecución, informe
 parcial marcado y códigos de salida 9-11).
-**Siguiente: P-1: primera prueba real del usuario con Wallapop (pocas
-búsquedas, supervisada).** Después, 3A-3, 3E, 3D y 3C. El usuario dicta el
-prompt.
+**P-1 hecho** (una ejecución live: 3 peticiones OK, sin bloqueo; código 70 por
+la codificación del informe, reproducido offline; 6 hallazgos).
+**Siguiente: pendiente de revisión de P-1.**
 
 ## 10. Correcciones al documento de contexto antiguo
 - **El clasificador con IA nunca existió.** Sin rastro de `anthropic`, LLM ni
