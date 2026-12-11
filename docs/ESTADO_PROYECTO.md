@@ -1,7 +1,7 @@
 # Estado del proyecto wallapop-arbitrage
 
-Última actualización: 2026-12-11, tras 3B-10 y 3B-commit 2 (bloque 3B
-TERMINADO: 3B-4 a 3B-10 commiteados y subidos).
+Última actualización: 2026-12-11, tras ROB-1 (pausa global, parada ante
+bloqueo y presupuesto de peticiones; commiteado y subido).
 Este documento es la fuente de verdad del estado actual. Se lee al empezar
 cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 
@@ -60,7 +60,7 @@ cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 - Sin commit ni push salvo petición explícita.
 
 ## 3. Estado git
-Verificado con `git` el 2026-12-11, tras 3B-commit 2.
+Verificado con `git` el 2026-12-11, tras ROB-1.
 - Rama `feat/multiplatform-support`, subida a `origin/feat/multiplatform-support`.
   `main` sin tocar (`f76897a`, igual que `origin/main`).
 - **Todo el trabajo está commiteado y subido.** Commits del sub-bloque 1C sobre
@@ -187,6 +187,17 @@ Verificado con `git` el 2026-12-11, tras 3B-commit 2.
     IGDB; las métricas de R1 solo llevan recuentos e ids `r1-NNN`.
   - Copia `pre-3B2commit` (425 entradas en `SHA256SUMS`, restauración
     verificada en un worktree: los 40 cambios, idénticos byte a byte).
+- Commits de ROB-1 sobre `8faaae2`, cada uno verificado en su propio worktree
+  normal (suite completa, mypy 0, ruff 7 `UP017`):
+  | Commit | Mensaje | Suite |
+  |---|---|---|
+  | `5374d03` | feat(scraping): global request pacing, stop on block signals and per-run request budget (ROB-1) | 4 208 |
+  | este commit | docs: project state after ROB-1 | 4 208 |
+  - Copia `pre-ROB1` (411 entradas en `SHA256SUMS`, restauración verificada en
+    un worktree: árbol idéntico).
+  - Antes de cada commit, sobre el índice: 0 apariciones de las credenciales
+    del entorno, sin `Bearer`, `access_token` ni correo, ningún fichero de
+    `output/` ni JSON con forma de respuesta de IGDB.
 - **Stash eliminado** tras el push. Era `54eeb9386f05a6f79a725348c5e4f8c7a4598173`
   (base `26bfdbb`, equivalente al contenido de `b4cb6c5` más
   `CORRECTION_PLAN.md` y el fichero basura `covery)…`). Exportado y comprobado en
@@ -219,6 +230,7 @@ Verificado con `git` el 2026-12-11, tras 3B-commit 2.
     3B-commit.
   - `pre-3B5`, `pre-3B6`, `pre-3B7`, `pre-3B8`, `pre-3B9` y `pre-3B10`: antes de cada uno de esos sub-bloques.
   - `pre-3B2commit` (425): con 3B-4 a 3B-10 sin commitear, antes de 3B-commit 2.
+  - `pre-ROB1` (411): árbol limpio en `8faaae2`, antes de ROB-1.
 
 ## 4. Historial
 Números de suite: `pytest -m "not live"` (4 deseleccionados `live`).
@@ -949,6 +961,52 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
   numeral, el enlace ocurre tras IGDB (p. ej. una semilla "Mega Man X" solo en
   Switch y un IGDB "Mega Man 10" en Switch).
 
+### ROB-1: pausa global, parada ante bloqueo y presupuesto (2026-12-11, offline, commit `5374d03`)
+- Punto único de paso: `IRequestPacer` (`domain/interfaces/request_pacer.py`) y
+  `RequestPacer` (`infrastructure/marketplaces/request_pacer.py`, reloj, sleeper
+  y fuente de jitter inyectables). El cliente Playwright lo exige en el
+  constructor y toda petición (navegación de la búsqueda y scroll de cada
+  página) pasa por `_send`, que primero espera al pacer. Un pacer por
+  ejecución, compartido por las búsquedas de candidatos, sus páginas y las de
+  comparables; la pausa de páginas es la misma (sin doble pausa).
+- Pausa = `request_delay` (mínimo) + jitter uniforme en [0, `request_jitter`],
+  antes de cada petición salvo la primera de la ejecución, contada desde la
+  última respuesta. Suelo fijo en código `MIN_REQUEST_DELAY_FLOOR` = 2,0 s.
+- Valores (`[wallapop]` en los dos TOML de ejemplo y por defecto):
+  `request_delay = 4.0`, `request_jitter = 3.0` (4-7 s entre peticiones, ritmo
+  de una persona que mira resultados), `max_requests_per_run = 60` (unos 5-7
+  min; cubre ~10 búsquedas de 1 página y las de comparables de unos pocos
+  lotes; si no alcanza, parada limpia con informe parcial). No existe
+  `config.toml` en la raíz: solo se tocaron los ejemplos.
+- Resultado de cada petición (`RequestOutcome`): OK (JSON capturado, aunque
+  tenga 0 ítems), BLOCKED_HTTP (403/429 en la API o en la navegación),
+  BLOCKED_CHALLENGE (URL de la página o de un frame con "captcha" o
+  "challenge" en host o ruta; título con "captcha", "just a moment",
+  "attention required" o "access denied", quitando antes las palabras
+  buscadas), NO_RESPONSE (sin JSON en el timeout) y ERROR (otro estado,
+  JSON roto, error del navegador). Solo OK cuenta como resultados.
+- Política: BLOCKED_* y NO_RESPONSE → STOPPED_BLOCKED; ERROR → STOPPED_ERROR
+  (un error desconocido puede ser un bloqueo disfrazado: se para también);
+  presupuesto agotado → STOPPED_BUDGET. Tras la parada el pacer rechaza toda
+  petición sin esperar ni reintentar; el orquestador no empieza más búsquedas
+  y los lotes ya recibidos se analizan sin red (sus comparables se rechazan).
+- Informe: con pacer, sección `RUN STATUS` y `run_status` en el JSON (estado,
+  búsqueda donde paró, señal, detalle sin datos de la página, peticiones
+  hechas/rechazadas, presupuesto, búsquedas sin hacer). Si no es COMPLETE,
+  banner "INFORME PARCIAL", lotes con `[PARCIAL]` y `"partial": true`.
+- Códigos de salida: 9 STOPPED_BLOCKED, 10 STOPPED_BUDGET, 11 STOPPED_ERROR
+  (prioridad sobre 0, 1 y 6). Resto sin cambios: 2 sin `--confirm-live`,
+  3 configuración, 4 objetivo desconocido, 5 límite del plan, 6 fallo del
+  marketplace, 7 informe JSON, 8 almacenamiento, 70 interno, 130 cancelado.
+- Tests: 4 ficheros nuevos (`test_request_pacer_rob1.py`,
+  `test_playwright_client_pacing_rob1.py`, `test_run_stop_rob1.py`,
+  `test_pacing_config_rob1.py`), en rojo primero; incluyen un test AST que
+  falla si una llamada de navegación del cliente no pasa por `_send` y otro
+  que exige que solo el cliente pausado y el legado (no compuesto) hablen con
+  Wallapop. Ajustados por el suelo nuevo: los valores de `request_delay` por
+  debajo de 2 s en tests de CLI y los clientes falsos (`pacer` en lugar de
+  `request_delay`). Benchmarks idénticos (los 4, sin `--write`).
+
 ## 5. Decisiones de producto
 - **Tipos de fragmento** (`SaleFragmentKind`): `KNOWN_ITEM`, `NOISE`,
   `COUNT_CLAIM`, `CONTEXT_REFERENCE`, `UNKNOWN_EXTRA`, `COUNT_CONFLICT`,
@@ -1092,6 +1150,16 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
 
 ## 8. Deuda aplazada
 Ninguno de estos puntos produce un BUY falso salvo que se indique.
+- Para el 3E (de la revisión del 3B-10): (i) enlace con la semilla por numeral
+  equivalente solo si IGDB tiene el nombre de la semilla como nombre
+  alternativo; (ii) recall de la selección exacta de IGDB ("black ops 3" →
+  `not_found`).
+- ROB-1, revisión: el cliente legado httpx (`marketplaces/wallapop/client.py`)
+  no pasa por el pacer (no se compone; un test lo impide); `debug_response_dir`
+  del cliente Playwright puede guardar respuestas con datos de vendedores
+  (la composición pasa siempre `None`). Las señales de desafío son genéricas:
+  si P-1 para con BLOCKED_CHALLENGE, revisar el detalle (host y ruta o marcador
+  del título) antes de tocar nada.
 - Candidatos a título (3B-1), límites documentados en `docs/lexicon/README.md`:
   un título sin marcador de lista no sale (10 de los 289 títulos reales de R1:
   r1-001, r1-031 ×3, r1-075 ×2, r1-103 ×2, r1-106 ×2); un título que contiene
@@ -1299,8 +1367,12 @@ de docs). Marcadores:
   falsos; repetición offline del 3B-10: 120 identidades iguales a las reales,
   ninguna con numeral distinto.
 - Comparables sin cambios (recall 0,7985, precisión 1,0).
-**Siguiente: ROB-1: pausa entre búsquedas y parada ante bloqueo de Wallapop.**
-Después, 3A-3, 3E, 3D y 3C. El usuario dicta el prompt.
+**ROB-1 TERMINADO, commiteado y subido** (pausa global con jitter, parada ante
+403/429/desafío/respuesta ausente/error, presupuesto por ejecución, informe
+parcial marcado y códigos de salida 9-11).
+**Siguiente: P-1: primera prueba real del usuario con Wallapop (pocas
+búsquedas, supervisada).** Después, 3A-3, 3E, 3D y 3C. El usuario dicta el
+prompt.
 
 ## 10. Correcciones al documento de contexto antiguo
 - **El clasificador con IA nunca existió.** Sin rastro de `anthropic`, LLM ni
