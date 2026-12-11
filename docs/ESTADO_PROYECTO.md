@@ -1,7 +1,7 @@
 # Estado del proyecto wallapop-arbitrage
 
-Última actualización: 2026-12-08, tras 3B-commit (3B-1, 3B-2 y 3B-3
-commiteados y subidos).
+Última actualización: 2026-12-11, tras 3B-10 y 3B-commit 2 (bloque 3B
+TERMINADO: 3B-4 a 3B-10 commiteados y subidos).
 Este documento es la fuente de verdad del estado actual. Se lee al empezar
 cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 
@@ -60,7 +60,7 @@ cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 - Sin commit ni push salvo petición explícita.
 
 ## 3. Estado git
-Verificado con `git` el 2026-12-08, tras 3B-commit.
+Verificado con `git` el 2026-12-11, tras 3B-commit 2.
 - Rama `feat/multiplatform-support`, subida a `origin/feat/multiplatform-support`.
   `main` sin tocar (`f76897a`, igual que `origin/main`).
 - **Todo el trabajo está commiteado y subido.** Commits del sub-bloque 1C sobre
@@ -157,6 +157,36 @@ Verificado con `git` el 2026-12-08, tras 3B-commit.
     ya anonimizado; las métricas solo llevan ids `r1-NNN`).
   - Copia `pre-3Bcommit` (396 ficheros en `SHA256SUMS`, restauración verificada:
     árbol idéntico).
+- Commits de 3B-commit 2 (3B-4 a 3B-10) sobre `f51b499`, cada uno
+  verificado en su propio worktree normal (suite completa, mypy 0, ruff 7
+  `UP017`; el de código, además, con su árbol comparado byte a byte con el
+  estado verificado de la parte 1):
+  | Commit | Mensaje | Suite |
+  |---|---|---|
+  | `abe4e41` | fix(igdb): unreleased games, editions, remasters and ports, generic names, alias kinds, credential handling (3B-5) | 3 848 |
+  | `2171524` | feat(aliases): alias rule, saga prefixes, numerals and listing platform; KNOWN only on identical names (3B-5, 3B-7 to 3B-10) | 4 123 |
+  | este commit | docs: project state after block 3B, with the real IGDB runs and their markers | 4 123 |
+  - Los commits 2 y 3 del plan van juntos: el filtro de alias, el aprendizaje
+    de títulos y el registro, en su versión final, importan el helper de
+    numerales del 3B-9, y el detector aproximado lleva a la vez la plataforma
+    del anuncio (3B-8) y la regla de numerales (3B-9). Separarlos obligaba a
+    inventar estados intermedios.
+  - El 3B-5 se reparte: su parte de proveedor (IGDB, metadatos, resolvedor,
+    configuración, simulación) en `abe4e41`; su parte de registro (ports con su
+    juego padre, tipos de alias) y `test_lot_title_resolver_3b5.py` en
+    `2171524`, porque esos ficheros los tocaron también 3B-7 a 3B-10. El aviso
+    de credenciales rechazadas en el informe llega con el orquestador, en
+    `2171524`.
+  - Cada fichero entra en su versión final. `test_lot_title_resolver.py` entra
+    en `abe4e41` (con los ajustes de 3B-7 y 3B-9, que ya pasan ahí);
+    `docs/lexicon/README.md` en `2171524`.
+  - Antes de cada commit (en el primero, justo después y antes del push):
+    credenciales del entorno 0 apariciones (comparadas en memoria), sin
+    `Bearer` ni `access_token`, sin correo, ningún fichero de `output/`
+    (`git check-ignore` lo confirma) y ningún JSON con forma de respuesta de
+    IGDB; las métricas de R1 solo llevan recuentos e ids `r1-NNN`.
+  - Copia `pre-3B2commit` (425 entradas en `SHA256SUMS`, restauración
+    verificada en un worktree: los 40 cambios, idénticos byte a byte).
 - **Stash eliminado** tras el push. Era `54eeb9386f05a6f79a725348c5e4f8c7a4598173`
   (base `26bfdbb`, equivalente al contenido de `b4cb6c5` más
   `CORRECTION_PLAN.md` y el fichero basura `covery)…`). Exportado y comprobado en
@@ -187,6 +217,8 @@ Verificado con `git` el 2026-12-08, tras 3B-commit.
   - `pre-3B1`, `pre-3B2`, `pre-3B3`: antes de 3B-1, 3B-2 y 3B-3.
   - `pre-3Bcommit` (396): con 3B-1, 3B-2 y 3B-3 sin commitear, antes de
     3B-commit.
+  - `pre-3B5`, `pre-3B6`, `pre-3B7`, `pre-3B8`, `pre-3B9` y `pre-3B10`: antes de cada uno de esos sub-bloques.
+  - `pre-3B2commit` (425): con 3B-4 a 3B-10 sin commitear, antes de 3B-commit 2.
 
 ## 4. Historial
 Números de suite: `pytest -m "not live"` (4 deseleccionados `live`).
@@ -642,6 +674,281 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
   `reports/` que ignora `.gitignore`) y cinco ficheros de test.
 
 
+### 3B-4: primera prueba real con IGDB (2026-12-08, PARADA por un aprendizaje incorrecto)
+- Script fuera del repo versionado (`output/r3b4/run_3b4.py` y `review_3b4.py`,
+  ignorados): orquestador real con los 109 anuncios guardados de R1, registro
+  nuevo en `output/r3b4/registry.sqlite`, adaptador real de IGDB con un
+  transporte que solo permite `id.twitch.tv` y `api.igdb.com`, se para al
+  primer error y guarda solo campos mínimos en `output/r3b4/igdb_responses/`.
+- Intento 0: token 400 por un espacio final en `IGDB_CLIENT_ID` (corregido por
+  el usuario). El código no limpia la variable: `composition.py:233-236`
+  (solo `:250` usa `strip()`). Artefactos en `output/r3b4/attempt0_twitch400/`.
+- Intento 1 (primera pasada, presupuesto 250/25): 162 consultas a IGDB, 1 token,
+  solo 200, 99 s. Por título: aprendidos 59 (57 nuevos, 2 releases nuevas),
+  enlazados con la semilla 11, KNOWN 8, NOT_FOUND 81 (54 sin coincidencia, 27
+  `unsupported_content`), AMBIGUOUS 168 (132 `no_platform`, 23 varios
+  candidatos, 9 `name_taken`, 4 truncados: thief, god of war, mario, connect),
+  DEFERRED 0, UNAVAILABLE 0.
+- R1 (ELIGIBLE limpios / tope MAYBE / AMBIGUOUS / IGNORED): apagado 2/8/76/23;
+  IGDB perfecto 4/19/66/20; IGDB real 3/19/65/22.
+- Revisión uno a uno de los 70 aprendidos o enlazados: 68 correctos, 1 dudoso
+  (r1-046 "Star Wars: Galactic Racer", etiqueta (d), juego sin publicar) y
+  **1 INCORRECTO**: r1-084 "Monopoly para Nintendo Switch + Monopoly Madness" →
+  candidato "monopoly" → IGDB #305234 "Monopoly" (2024). El vendedor tiene el
+  pack #178280 "Monopoly and Monopoly Madness" (Switch). Fallaron dos reglas
+  juntas: el extractor quita la plataforma del título ("para Nintendo Switch",
+  deuda del 3B-1) y deja un nombre genérico, y la unicidad por plataforma no
+  basta cuando IGDB tiene decenas de juegos con ese mismo nombre exacto (22
+  "Monopoly", uno solo en Switch). **Prueba parada**: sin segunda pasada.
+- Hallazgos sin arreglar (para un sub-bloque propio):
+  - `igdb.py:93` marca como edición toda fila con `parent_game`, así que
+    remaster, remake y port nunca se aprenden aunque `LEARNABLE_CONTENT` los
+    admita (NFS Hot Pursuit Remastered, FIFA 18 de Switch, Pikmin 1).
+  - Ediciones con el nombre base como alias ("Just Cause 4: Gold Edition")
+    cuentan como segunda coincidencia exacta → AMBIGUOUS (23 casos).
+  - El filtro de alias guarda nombres en clave (`Olympus`, `Project Z`,
+    `Project 2017`), ejecutables (`*.exe`) y otros juegos (`Call of Duty:
+    Warzone` como alias de Modern Warfare 2019).
+- Hechos de IGDB verificados: ids de plataforma PS2 8, PS3 9, Xbox 360 12, PS4
+  48, Xbox One 49, Switch 130, PS5 167, "Xbox Series X|S" 169, "Nintendo Switch
+  2" 508 (el nombre coincide con `Platform.SWITCH_2`). La API no devolvió
+  cabeceras de límite de peticiones.
+- Escaneo de credenciales en `output/r3b4/`: 0 apariciones (171 ficheros).
+
+### 3B-5: correcciones de la prueba real de IGDB (2026-12-10, offline, commits `abe4e41` y `2171524`)
+- Arreglo 1, nombre genérico: si IGDB tiene `lot_title_generic_threshold` (3 por
+  defecto, 2-50, en `[metadata]` y en los dos TOML de ejemplo) o más juegos
+  distintos con EXACTAMENTE ese nombre (cualquier plataforma; sin ediciones,
+  packs, DLC ni bundles; un port o remaster del mismo nombre cuenta con su
+  padre), el título no se aprende: AMBIGUOUS `generic_name`. Caso Monopoly (22).
+- Arreglo 2, sin publicar: se piden `first_release_date` y `game_status.status`
+  (SIN VERIFICAR contra una respuesta real). Sin fecha, con fecha futura o con
+  estado alpha, beta, early access, cancelled o rumored: NOT_FOUND `unreleased`.
+  Si el campo no llega, NADA se aprende (lado seguro) y todo sale `unreleased`.
+- Arreglo 3: una edición, bundle o pack cuyo padre es un juego coincidente no
+  compite con él (Just Cause 4 + Gold/Complete/Reloaded → Just Cause 4). La de
+  otro juego, o un DLC del mismo, sigue compitiendo → AMBIGUOUS.
+- Arreglo 4 (`igdb.py`): solo `version_parent` o `version_title` hacen edición;
+  `parent_game` ya no. Nuevo `GameMetadata.parent_external_id`. Un port o
+  remaster con el mismo nombre que su padre (presente en la respuesta) se aprende
+  COMO el padre (referencia del padre, release de la plataforma, sin duplicado:
+  FIFA 18 de Switch). Nombre distinto → juego nuevo (NFS Hot Pursuit
+  Remastered). Un remake, o un port sin su padre en la respuesta, es su propia
+  identidad (nunca fusión; si choca por nombre, `name_taken`). Dos versiones en
+  la misma plataforma → AMBIGUOUS (Ratchet & Clank en PS4).
+- Arreglo 5 (`alias_filter.screen_provider_aliases`, antes de las reglas del
+  3B-2): se pide `alternative_names.comment`; se guardan solo los tipos
+  permitidos (abreviatura, acrónimo, grafía alternativa, estilizado, título
+  español o inglés; valores SIN VERIFICAR); fuera `file_name` (`.exe`…),
+  `other_game` (nombre o alias de otro juego de la misma respuesta), `no_kind`
+  (sin comentario: por defecto se descarta) y `name_kind`. Documentado en
+  `docs/lexicon/README.md`. La coincidencia sigue usando todos los nombres.
+- Arreglo 6: `composition.py` hace `strip()` de las dos variables. Twitch
+  400/401/403, IGDB 403 o dos 401 seguidos con token nuevo → `MetadataAuthRejected`,
+  el adaptador no vuelve a llamar en el proceso, y un aviso por ejecución en el
+  log, la terminal y el JSON: "IGDB ha rechazado las credenciales: revisa
+  IGDB_CLIENT_ID e IGDB_CLIENT_SECRET", sin valores. Un 429 o 500 no es rechazo.
+- B09: solo cambia por el arreglo 4 (puede confirmar remaster, remake o port con
+  `parent_game`; un port del mismo nombre crea su propia identidad). Sigue
+  guardando los alias sin filtrar (deuda).
+- Repetición offline (`output/r3b5/replay_3b5.py`, sin red ni versionar) de la
+  primera pasada del 3B-4 con las respuestas grabadas. Sin fecha ni comentario
+  en las grabaciones, tal cual: 74 `unreleased`, nada aprendido (el arreglo 2
+  bloquea, como debe). Con fecha sintética y tipo permitido (aísla 1, 3 y 4):
+  de los 70 del 3B-4 se mantienen 68 y se pierden 2, Monopoly (el incorrecto)
+  y Killer Instinct de Xbox One (correcto, 3 juegos con ese nombre); con umbral
+  4 se mantienen 69 y solo se pierde Monopoly. 22 aprendizajes nuevos, 21
+  correctos y 1 dudoso (AC Black Flag Resynced, r1-046, depende del arreglo 2).
+  Star Wars: Galactic Racer sigue aprendido en la repetición (fecha sintética).
+  R1: 4 limpios / 19 tope MAYBE / 64 AMBIGUOUS / 22 IGNORED (3B-4 real 3/19/65/22;
+  r1-014 pasa a limpio, r1-025 entra con tope); igual sin tipos de alias.
+- Tests: casos sintéticos (ids e idiomas inventados; ninguna respuesta de IGDB
+  versionada). El helper `game()` del 3B-2 crea un juego publicado con alias de
+  tipo permitido; la propiedad "nunca fusión por nombre" genera además padres,
+  tipos de alias y fechas (21 aprendizajes en 12 semillas, verde); la simulación
+  del 3B-3 marca su IGDB perfecto como publicado (fecha sintética).
+- Validación (`.venv`): suite 3 933 passed, 4 deselected (`live`) (antes 3 848; 85
+  tests nuevos); simulación R1 del 3B-3 y goldens idénticos; mypy 0; ruff los
+  mismos 7 `UP017`; formato de lo nuevo limpio. Revisión: 4 hallazgos menores o
+  previos, anotados en la deuda.
+- Por verificar con red: los nombres de campo `first_release_date` y
+  `game_status.status`, los valores de `alternative_names.comment`, el umbral
+  (3 o 4) y una segunda pasada.
+
+### 3B-6: prueba real con IGDB tras el 3B-5 (2026-12-10, PARADA tras la primera pasada por alias incorrectos)
+- Script `output/r3b6/run_3b6.py` y revisión `review_3b6.py` (ignorados):
+  registro y caché nuevos en `output/r3b6/`, umbral 4, presupuesto 250/25,
+  transporte restringido a `id.twitch.tv` y `api.igdb.com`.
+- Paso 0, campos verificados con 4 consultas sueltas: `first_release_date` llega
+  (Witcher 3, 16/16 filas); `game_status.status` es el nombre real: Scalebound
+  `Cancelled`, Subnautica 2 `Early Access` (con fecha pasada → `unreleased`);
+  sin estado en juegos publicados (IGDB omite los nulos). Star Wars: Galactic
+  Racer: fecha 2026-10-06, sin estado (ya publicado según IGDB).
+- Valores reales de `alternative_names.comment` vistos: permitidos
+  `Abbreviation`, `Acronym`, `Alternative spelling`, `Alternative title`
+  (permitido desde el 3B-6, con test en rojo primero), `Stylized title`,
+  `Spanish title`; descartados (`name_kind`) `Working title`, `Common Name`,
+  `Other`, `Windows Executable`, títulos chinos, japoneses, coreanos, rusos,
+  checos, polacos, franceses, alemanes, italianos y neerlandeses. Lista en
+  `docs/lexicon/README.md`.
+- Umbral 4 en los dos TOML de ejemplo (motivo: Killer Instinct de Xbox One) y
+  la aserción de `test_lot_title_resolver_3b5.py` a 4; el valor por defecto del
+  código sigue en 3.
+- Primera pasada: 162 consultas, 1 token, solo 200, 112 s. LEARNED 73 (68
+  nuevos, 5 releases), enlazados 18, KNOWN 8, NOT_FOUND 69 (54 sin coincidencia,
+  15 `unsupported_content`, 0 `unreleased`), AMBIGUOUS 152 (131 `no_platform`,
+  10 `name_taken`, 6 varios candidatos, 4 truncados, 1 `generic_name`:
+  Monopoly), DEFERRED 0, UNAVAILABLE 0.
+- Revisión de los 91 aprendidos o enlazados: las 91 IDENTIDADES son correctas
+  (Star Wars: Galactic Racer y AC Black Flag Resynced, publicados según IGDB, se
+  aprenden). Marcas: 1 con exactamente 3 coincidencias (Killer Instinct, Xbox
+  One, correcto); 3 unidos a su padre (Rayman Legends PS4 por el port #1968,
+  FIFA 18 y FIFA 19 de Switch); 22 que el 3B-4 no aprendía; del 3B-4 solo se
+  pierde Monopoly.
+- **Parada: alias incorrectos guardados.** IGDB tipifica mal algunos nombres y
+  la regla `other_game` solo ve los juegos de la misma respuesta:
+  `Call of Duty: Warzone` (`Alternative title`) en Modern Warfare 2019 (Warzone
+  no venía en esa respuesta), `Project Z` (`Alternative spelling`, nombre en
+  clave) en Dragon Ball Z: Kakarot, `Assassin's Creed Victory` (`Alternative
+  title`; la variante con dos puntos sí cayó como `Working title`) en AC
+  Syndicate, y `Roman Rumble in Las Vegum: Asterix & Obelix XXL 2` (el juego de
+  2005) en el remaster. Bien descartados: `Olympus`, `Gods & Monsters`,
+  `Assassin's Creed: Victory` (`Working title`), 36 `.exe` (`file_name`).
+  Sin segunda pasada.
+- R1 con la primera pasada: 4 limpios / 19 tope MAYBE / 64 AMBIGUOUS / 22
+  IGNORED (igual que la repetición offline del 3B-5). Los 4 limpios (r1-004,
+  r1-014, r1-017, r1-081) revisados a mano: 14 juegos, todos coincidencia exacta
+  de una línea de la descripción y correctos.
+- Escaneo de credenciales en `output/r3b6/`: 0 apariciones (180 ficheros).
+
+### 3B-7: regla de alias por texto (`new_words`) y prueba real final (2026-12-10, commit `2171524`)
+- Regla nueva en `alias_filter.py` (`introduces_new_words`, `screen_new_words`,
+  `screen_learned_aliases`): un alias solo se guarda si cada palabra viene del
+  nombre (palabra del nombre, vacía, numeral equivalente, sigla de un tramo o
+  palabras juntas/separadas) y trae al menos una distintiva; si no, motivo
+  `new_words`. Exentos: `Spanish title`/`English title` (y variantes). Documentada
+  con ejemplos en `docs/lexicon/README.md`.
+- B09 (`record_resolution`) usa ya el mismo filtro completo
+  (`screen_learned_aliases` + `filter_aliases`) y registra los descartes en
+  `discarded_aliases`; la comprobación de colisión de B09 sigue siendo estricta
+  sobre los alias sin filtrar (ambiguous).
+- Tests: 2 ficheros nuevos (`tests/unit/test_alias_new_words.py`,
+  `tests/integration/test_alias_rule_3b7.py`), 19 en rojo primero. Ajustados por
+  el cambio de comportamiento: el `game()` de `test_lot_title_resolver.py` (tipo
+  `spanish title`), `metadata()` de `test_external_game_metadata.py` (tipo
+  `Spanish title`), el alias nuevo de `test_metadata_schedule.py` y `CoD MW` en
+  `test_lot_title_resolver_3b5.py`.
+- Repetición offline con las grabaciones del 3B-6 (`output/r3b7/offline/`): de
+  los 72 alias que el 3B-6 guardaba, 35 se guardan y 37 caen por `new_words`,
+  entre ellos los 4 falsos. Identidades: 91 iguales. R1 4/19/64/22.
+- Prueba real (`output/r3b7/`, solo `id.twitch.tv` y `api.igdb.com`): pasada 1
+  con 162 consultas y 1 token, todo 200, idéntica a la offline (91 identidades
+  iguales a las del 3B-6, R1 4/19/64/22, 35 alias guardados, 0 falsos, 2 dudosos:
+  `MGSV` y `Metal Gear Solid V`). Pasada 2 con 4 consultas y 3 aprendizajes
+  nuevos correctos (Tennis World Tour, Little Friends: Puppy Island; UFC 3 se
+  repite con el mismo juego): R1 4/22/64/19, mismos 4 limpios.
+- La pasada 2 NO repite la 1 por el ORDEN: r1-012, r1-054, r1-077 y r1-086
+  detectan juegos que aprendió un anuncio POSTERIOR en la pasada 1; un lote sin
+  ningún juego detectado se ignora sin resolver sus títulos. Previo al 3B-7.
+- Escaneo de credenciales en `output/r3b7/`: 0 apariciones.
+
+### 3B-8: alias de saga, plataforma del anuncio y colisión B09 filtrada (2026-12-10, commit `2171524`)
+- Alias (`alias_filter.py`): `drops_numeral` (un alias nunca quita un numeral
+  del nombre, en ninguna forma equivalente) y `series_prefix` (un alias que
+  quita el subtítulo o es sigla del tramo sin él solo se guarda si ningún otro
+  juego de la misma respuesta, fuera de la familia del propio juego, ni del
+  registro empieza por él). Se aplican a todos los tipos, también traducciones.
+  Documentado en `docs/lexicon/README.md`.
+- Plataforma del anuncio: `IGameDetector.listing_platforms` (por defecto `()`),
+  implementado en `FuzzyGameDetector` con el mismo matcher y la regla de
+  "compatible con". `extract_title_candidates(..., listing_platforms=...)` la usa
+  solo si los juegos detectados no dan una y el anuncio menciona EXACTAMENTE una.
+  El orquestador la pasa (un fallo se registra y deja `()`).
+- B09: la colisión se comprueba sobre los alias YA filtrados (un alias
+  descartado no bloquea; el nombre sí) y los descartes se guardan solo si se
+  aprende o refresca. Cambian dos tests: `test_alias_rule_3b7` (renombrado a
+  `test_b09_drops_an_alias_that_names_another_game_and_learns_the_game`) y
+  `test_metadata_schedule::test_refresh_rejects_alias_of_another_identity...`
+  (de ambiguous a confirmed con el alias descartado).
+- Offline (grabaciones del 3B-7, regla 2 apagada): 91 identidades iguales; de
+  los 35 alias caen 7 (5 de MGSV: buscado; `Marvel Ultimate Alliance 3` y `MUA3`
+  por un Expansion Pass sin padre en la respuesta: coste). `no_platform`: de 131
+  a 77 (54 candidatos de 15 anuncios con una sola plataforma, revisados: ninguno
+  mal asignado).
+- Prueba real (`output/r3b8/`, base y caché nuevas, 400/25): pasada 1 = 203
+  consultas, todas 200; 98 aprendidos + 22 enlazados (32 nuevos frente al 3B-7,
+  revisados uno a uno: todos correctos). Alias guardados: 39, 0 falsos; MGSV y
+  `Metal Gear Solid V` descartados (`series_prefix`). Pasada 2 = 0 consultas
+  (3B-7: 4). Marcador R1 (limpios/tope MAYBE/AMBIGUOUS/IGNORED): pasada 1 =
+  4/25/71/9, pasada 2 = 4/23/74/8 (3B-7: 4/19/64/22). Los 4 limpios son los
+  mismos (r1-004, r1-014, r1-017, r1-081): ningún lote limpio nuevo. Escaneo de
+  credenciales: 0.
+- Pendiente detectado: (1) el detector difuso casa "Formula One 06" con "Formula
+  One 2003" (numeral distinto; acaba AMBIGUOUS, seguro pero falso); (2) "Call of
+  Duty: Black Ops III" se aprende como juego nuevo junto a la semilla "Black Ops
+  3" (ya pasaba en el 3B-7); (3) el marcador aún cambia entre pasadas por orden
+  (5 anuncios, todos hacia AMBIGUOUS salvo r1-012, que queda con tope MAYBE).
+
+### 3B-9: los numerales tienen que coincidir (2026-12-10, offline, commit `2171524`)
+- Helper de dominio único `domain/value_objects/numerals.py` (`numeral_value`,
+  `numerals_equivalent`, `same_numerals`, `same_name`, `has_name`): árabes,
+  romanos i-xx (+ `iiii`), palabras en inglés y español 1-20, años 2↔4 cifras solo
+  19xx/20xx. `alias_filter` deja sus tablas propias y lo usa.
+- Detector aproximado: se descarta la coincidencia aproximada si los numerales
+  del texto y del nombre no son equivalentes (sin sustituirla por otra). Las
+  exactas no cambian.
+- Registro: semilla, KNOWN (`known_releases`), nombre ocupado (lotes y B09) y
+  colisión/otro juego de alias comparan con `has_name`.
+- Propiedad del 3B-2: vocabulario con "Star Road II/Two/3/III", 24 semillas e
+  invariante 5 nuevo (un aprendizaje apunta a un juego del MISMO título, con
+  oráculo escrito a mano); una mutación (todos los numerales iguales) la rompe.
+- Repetición offline con las grabaciones del 3B-8 (`output/r3b9/offline/`): 120
+  identidades IGDB iguales; Black Ops III ya ENLAZADO a la semilla "Black Ops 3"
+  (seed_link, sin juego nuevo). r1-053 no detecta "Formula One 2003" y r1-057 ya no
+  casa "MotoGP 4" con "MotoGP 3" (otra identidad falsa del 3B-8). Alias: los 39 del
+  3B-8 siguen; nuevos `Call of Duty: Black Ops III` y `COD:BO3` (en la semilla) y
+  `EA FC 2024`. R1: pasada 1 = 4/26/70/9, pasada 2 = 4/25/72/8 (3B-8: 4/25/71/9 y
+  4/23/74/8); los 4 limpios, los mismos.
+- Benchmark de extracción (sin IGDB): 11 anuncios pierden coincidencias
+  aproximadas falsas (FC 25/26 por "FC 27", MW II/III por "Modern Warfare", Just
+  Dance 2023/24 por 2019-2022, RE2/RE3/Requiem por "resident evil y/8", etc.); solo
+  r1-089 cambia de disposición (AMBIGUOUS → IGNORED). Métricas de extracción y de
+  simulación regeneradas a propósito; candidatos de título: +1 (r1-018 "resident
+  evil 2", antes tapado por una coincidencia falsa). Comparables: idénticos
+  (recall 0,7985, precisión 1,0).
+- Tests cambiados por la regla: `test_detect_grand_theft_auto` (sin numeral ya no
+  adivina GTA V), `test_a_seed_alias_with_the_name_is_a_clash_not_a_link` (la
+  semilla "FIFA Seventeen" pasa a llamarse distinto: seventeen = 17) y
+  `test_b09_learns_the_game_when_a_kept_alias_would_collide_and_drops_it` (el
+  otro juego "Zyxqv Odyssey 9: Beyond Stars" era ya el MISMO nombre, 9 = IX).
+- Riesgo abierto (decisión del usuario): la regla iguala formas que a veces son
+  juegos distintos. En la semilla: "Modern Warfare 2" (2009) / "II" (2022) y
+  "Modern Warfare 3" (2011) / "III" (2023); como ambos están, se niega
+  (AMBIGUOUS), sin fusión. Si solo uno está registrado (p. ej. "Mega Man X" sin
+  "Mega Man 10"), KNOWN o el enlace con la semilla podrían tomar uno por otro.
+  Falta una lista de excepciones (dato a aportar por el usuario).
+
+### 3B-10: la equivalencia de numerales bloquea, nunca confirma (2026-12-11, offline, commit `2171524`)
+- Decisión del revisor: sin lista de excepciones. KNOWN (`known_releases`) vuelve
+  a exigir el nombre normalizado IDÉNTICO; un nombre solo equivalente por el
+  numeral consulta a IGDB. El enlace con la semilla por numeral equivalente sigue
+  tras el guardia de plataformas existente; si no se cumple, `name_taken`.
+- Regla d) escrita en el detector y probada: una coincidencia aproximada aceptada
+  por numeral equivalente no es comparable (filtro de comparables), una sola deja
+  el anuncio para resolver identidad y en un lote su texto queda sin resolver
+  (0 elegibles con una aproximada incluida en R1, con semilla y con registro).
+- Tests: Mega Man 10 frente a Mega Man X (no KNOWN, `name_taken`), MWII de IGDB
+  frente a la semilla MW2 de PS3/X360 (`name_taken`, sin enlace), Black Ops III
+  (enlaza), Hitman III/3 (no KNOWN; enlaza o `name_taken` según plataformas). El
+  test del 3B-9 `test_known_accepts_another_form_of_the_numeral` pasa a
+  `test_known_does_not_accept_another_form_of_the_numeral`.
+- Repetición offline (grabaciones del 3B-8, `output/r3b10/offline/`): igual que el
+  3B-9; 0 consultas extra; 120 identidades; R1 4/26/70/9 y 4/25/72/8.
+- Riesgo residual aceptado por la regla b): si una semilla de un juego tiene sus
+  plataformas dentro de las de otro juego cuyo nombre solo cambia la forma del
+  numeral, el enlace ocurre tras IGDB (p. ej. una semilla "Mega Man X" solo en
+  Switch y un IGDB "Mega Man 10" en Switch).
+
 ## 5. Decisiones de producto
 - **Tipos de fragmento** (`SaleFragmentKind`): `KNOWN_ITEM`, `NOISE`,
   `COUNT_CLAIM`, `CONTEXT_REFERENCE`, `UNKNOWN_EXTRA`, `COUNT_CONFLICT`,
@@ -795,6 +1102,13 @@ Ninguno de estos puntos produce un BUY falso salvo que se indique.
   y con mayúscula) no se parte.
 - Migración 3B-2: los juegos que B09 aprendió de IGDB antes del 3B-2 quedan
   como `source='seed'` y sin `learned_at` (su referencia de IGDB sí está).
+- 3B-5: el extractor sigue quitando la plataforma del título ("Monopoly para
+  Nintendo Switch" → "monopoly"); el arreglo 1 hace seguro el caso Monopoly.
+  Respuestas de IGDB cacheadas antes del 3B-5 no tienen fecha: un título de lote
+  que las lea sale `unreleased` hasta que caduquen (lado seguro). B09 guarda los
+  alias de IGDB sin filtrar (nombres en clave, `.exe`). La fusión de un port con
+  su padre sube un solo nivel. La fecha es la de primer lanzamiento del juego,
+  no la de esa plataforma.
 - Truncado (3B-2): una consulta de IGDB con ≥50 filas queda AMBIGUOUS 7 días;
   B09 tampoco la reintenta hasta entonces.
 - `known_releases` recorre todas las releases de la plataforma por título;
@@ -968,9 +1282,25 @@ proveedor falso, aprendizaje en el registro sin fusiones, migración de
 10 → 23 ELIGIBLE_LOT, 4 limpios; apagado idéntico).
 **3B-commit hecho**: 3B-1, 3B-2 y 3B-3 commiteados por separado (`b0cad9d`,
 `a8834fe`, `3c6b26e`) y subidos, con `/config.toml` en `.gitignore`.
-**Siguiente: 3B-4: primera prueba real con IGDB (calentamiento) y después
-ROB-1: pausa entre búsquedas y parada ante bloqueo de Wallapop.** Después,
-3A-3, 3E, 3D y 3C. El usuario dicta el prompt.
+**3B-4 PARADO** (un aprendizaje incorrecto: Monopoly). **3B-5 hecho** (seis
+correcciones offline).
+**3B-6 PARADO** (alias incorrectos). **3B-7 hecho** (regla `new_words`, 0 alias
+falsos en la prueba real).
+**3B-8 hecho** (alias de saga, plataforma del anuncio, colisión B09 filtrada).
+**3B-9 hecho** (numerales con una sola equivalencia). **3B-10 hecho** (KNOWN
+solo con nombre idéntico; la equivalencia bloquea, nunca confirma).
+**Bloque 3B TERMINADO, commiteado y subido** (`abe4e41`, `2171524` y el commit
+de docs). Marcadores:
+- R1 (109 anuncios reales): de 10 elegibles con la semilla sola a 4 lotes
+  limpios + 25-26 con tope MAYBE gracias a los títulos aprendidos de IGDB
+  (pasada 1: 4/26/70/9; pasada 2: 4/25/72/8; limpios r1-004, r1-014, r1-017,
+  r1-081). Ninguno sale BUY con contenido pendiente.
+- Pruebas reales finales (3B-7 y 3B-8): 0 aprendizajes incorrectos y 0 alias
+  falsos; repetición offline del 3B-10: 120 identidades iguales a las reales,
+  ninguna con numeral distinto.
+- Comparables sin cambios (recall 0,7985, precisión 1,0).
+**Siguiente: ROB-1: pausa entre búsquedas y parada ante bloqueo de Wallapop.**
+Después, 3A-3, 3E, 3D y 3C. El usuario dicta el prompt.
 
 ## 10. Correcciones al documento de contexto antiguo
 - **El clasificador con IA nunca existió.** Sin rastro de `anthropic`, LLM ni
