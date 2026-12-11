@@ -1,8 +1,8 @@
 # Estado del proyecto wallapop-arbitrage
 
-Última actualización: 2026-12-11, tras ROB-2 (arreglos de la primera prueba
-real P-1: el informe ya no puede tumbar la ejecución, traza en el código 70,
-enlaces reales, datos de contacto tachados y log por petición).
+Última actualización: 2026-12-11, tras 5-1 (búsquedas de lotes por texto libre
+en las 8 plataformas, deduplicadas, con el enlace del anuncio guardado en la
+base).
 Este documento es la fuente de verdad del estado actual. Se lee al empezar
 cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 
@@ -61,7 +61,7 @@ cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 - Sin commit ni push salvo petición explícita.
 
 ## 3. Estado git
-Verificado con `git` el 2026-12-11, tras ROB-2.
+Verificado con `git` el 2026-12-11, tras 5-1.
 - Rama `feat/multiplatform-support`, subida a `origin/feat/multiplatform-support`.
   `main` sin tocar (`f76897a`, igual que `origin/main`).
 - **Todo el trabajo está commiteado y subido.** Commits del sub-bloque 1C sobre
@@ -205,7 +205,17 @@ Verificado con `git` el 2026-12-11, tras ROB-2.
   | Commit | Mensaje | Suite |
   |---|---|---|
   | `658c897` | fix(report): JSON first, terminal can never fail the run, trace on internal error, real links, contact redaction, request log (ROB-2) | 4 290 |
-  | este commit | docs: project state after ROB-2 | 4 290 |
+  | `e08f303` | docs: project state after ROB-2 | 4 290 |
+- Commits de 5-1 sobre `e08f303` (línea base en un worktree limpio de
+  `e08f303`: 4 290, mypy 0, ruff 7), cada uno verificado en su propio worktree
+  (suite completa, mypy 0, ruff 7 `UP017`):
+  | Commit | Mensaje | Suite |
+  |---|---|---|
+  | `ff0638e` | feat(discovery): free-text lot searches with dedup and persisted listing links (5-1) | 4 319 |
+  | este commit | docs: project state after 5-1 | 4 319 |
+  - Antes de cada commit, sobre el índice: 0 credenciales, ningún fichero de
+    `output/`, ninguna URL ni id real de wallapop (solo sintéticos), solo
+    teléfonos y correos sintéticos.
   - Un solo commit de código: `main.py` y los informes llevan a la vez la
     salida segura, el tachado y el resumen de pausas, así que por separado no
     quedan en verde.
@@ -247,6 +257,7 @@ Verificado con `git` el 2026-12-11, tras ROB-2.
   - `pre-3B2commit` (425): con 3B-4 a 3B-10 sin commitear, antes de 3B-commit 2.
   - `pre-ROB1` (411): árbol limpio en `8faaae2`, antes de ROB-1.
   - `pre-ROB2` (415): árbol limpio en `cdcd149`, antes de ROB-2.
+  - `pre-5-1` (423): árbol limpio en `e08f303`, antes de 5-1.
 
 ## 4. Historial
 Números de suite: `pytest -m "not live"` (4 deseleccionados `live`).
@@ -1131,6 +1142,70 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
 - Destino de los hallazgos de P-1: H1, H2, H4 y la parte de contacto de H6,
   resueltos aquí; H3 → bloque 5; H6 → 3A-3; H5 → 3E.
 
+### 5-1: búsquedas de lotes por texto libre (2026-12-11, offline, commit `ff0638e`)
+- **Configuración** (`[[search.lot_searches]]`, solo con `strategy =
+  "discovery"`): `text` obligatorio (recortado, espacios colapsados, no
+  vacío), `pages` 1-3 (por defecto 1; 3 es el mismo tope que `[wallapop]
+  max_pages`: 8 búsquedas × 3 = 24 peticiones, dentro del presupuesto de
+  40-60), `platform` opcional (una plataforma concreta; Unknown y las que no
+  existen se rechazan). Sin filtro de precio: el cliente solo envía palabras,
+  categoría y ubicación, así que no se ofrece. Máximo 20 búsquedas. Textos
+  repetidos tras normalizar (mayúsculas y espacios) → error. Misma categoría
+  que discovery (consolas y videojuegos, 24200/24203), sin ids nuevos.
+- **Cambio de comportamiento**: discovery sin `lot_searches` ni
+  `discovery_platforms` ya no busca en toda la categoría; la configuración da
+  error ("nothing to search"). El generador de planes lo sigue admitiendo para
+  quien lo llame directamente.
+- **La etiqueta no es evidencia de plataforma.** Solo vive en
+  `SearchQuery.platform_label`; detección, resolución de títulos y
+  clasificación no la leen. Test: un lote sin plataforma encontrado con
+  "lote juegos switch" (etiqueta Nintendo Switch) sale igual que sin etiqueta
+  (títulos sin resolver por `no_platform`, sin preguntar a IGDB). Se mide
+  aparte (`searches.platform_hint`, `used: false`): anuncios de búsquedas
+  etiquetadas, cuántos no tienen plataforma propia, cuántos resolvería la
+  etiqueta y cuántos tienen etiquetas en conflicto.
+- **Deduplicación**: un anuncio que sale en varias búsquedas se analiza y se
+  guarda una vez (`seen_count` 1); el informe lista en qué búsquedas apareció
+  (`searches.repeated_listings` y la sección LOT SEARCHES de la terminal).
+  `repeated_listings` de cada búsqueda cuenta los ya vistos antes en la
+  ejecución (en otra búsqueda o en otra página de la misma).
+- **Orden y presupuesto**: todas las búsquedas de lotes van primero (antes que
+  las de plataforma) y los comparables después, en los escáneres. Todas pasan
+  por el pacer (tipo SEARCH, páginas PAGE). Un bloqueo en la búsqueda 4 de 8
+  → STOPPED_BLOCKED; las búsquedas 5-8 salen `not_run` con 0 peticiones.
+- **Enlace guardado**: `listing_observations.url` (columna nueva, añadida con
+  `ALTER TABLE` a las bases viejas), el enlace hecho con `web_slug`; sin él,
+  NULL, nunca construido con el id. Un NULL posterior no borra un enlace ya
+  guardado. También para los comparables.
+- **JSON `schema_version` 3**: bloque nuevo `searches` (cada búsqueda con su
+  texto, etiqueta, páginas, estado done/failed/not_run, peticiones, anuncios,
+  nuevos y repetidos; los anuncios repetidos; la medida de la etiqueta). Las
+  consultas de texto libre llevan además `free_text`, `max_pages` y
+  `platform_label`. El dorado `metadata_off_report.json` solo cambia en
+  `schema_version` (2 → 3) y el bloque `searches` añadido; la terminal dorada
+  es idéntica byte a byte.
+- **Ejemplo** (`config.discovery.example.toml`): las 8 búsquedas "lote juegos
+  ps3/ps4/ps5/xbox 360/xbox one/xbox series/switch/switch 2", 1 página cada
+  una, `max_queries = 8`, `discovery_platforms = []` y el comentario de la
+  regla de la etiqueta.
+- **Simulación offline de 8 búsquedas** (respuestas sintéticas de 18-20
+  anuncios, 2 compartidos entre cada pareja vecina, juegos del catálogo):
+  8 peticiones de búsqueda + 40 de comparables = 48 de 60, COMPLETE; 156
+  anuncios recibidos, 142 únicos, 14 repetidos; etiqueta: 8 de 142 sin
+  plataforma propia, los 8 los resolvería la etiqueta, 0 en conflicto.
+  Tiempo estimado: 47 pausas × 4-7 s = 188-329 s; con unos 2 s de carga por
+  página, 284-425 s (5-7 min). **Para el bloque 6**: las búsquedas cuestan
+  poco (1 petición cada una); lo caro son los comparables (2 por lote en la
+  simulación) y la caché de comparables solo vive dentro de un escaneo, así
+  que el mismo juego puede buscarse otra vez para cada lote.
+- El catálogo no tiene juegos de Nintendo Switch 2 (0); sus lotes no se pueden
+  valorar hasta que IGDB aprenda títulos. No se inventan.
+- Pruebas: 29 nuevas (4 290 → 4 319). Tests existentes reescritos, uno a uno:
+  `schema_version` 2 → 3 en 6 aserciones, las claves del informe con
+  `searches`, los campos de `SearchQuery` con los 3 nuevos, y el pipeline de
+  discovery con 8 respuestas (el ejemplo ahora lanza 8 búsquedas). Benchmarks
+  idénticos sin `--write`.
+
 ## 5. Decisiones de producto
 - **Tipos de fragmento** (`SaleFragmentKind`): `KNOWN_ITEM`, `NOISE`,
   `COUNT_CLAIM`, `CONTEXT_REFERENCE`, `UNKNOWN_EXTRA`, `COUNT_CONFLICT`,
@@ -1499,8 +1574,11 @@ la codificación del informe, reproducido offline; 6 hallazgos).
 **ROB-2 TERMINADO, commiteado y subido** (JSON primero, terminal que no
 tumba la ejecución, traza y JSON mínimo en el 70, enlaces solo desde
 `web_slug`, datos de contacto tachados antes de persistir, log por petición).
-Discovery no admite texto libre.
-**Siguiente: 5-1: búsqueda de lotes por texto libre.**
+**5-1 TERMINADO, commiteado y subido** (búsquedas de lotes por texto libre
+en las 8 plataformas, deduplicadas, etiqueta medida y nunca usada, enlace en
+`listing_observations.url`, JSON `schema_version` 3; 8 búsquedas ≈ 48
+peticiones con comparables).
+**Siguiente: P-2: segunda prueba real supervisada (2-3 búsquedas de lotes).**
 
 ## 10. Correcciones al documento de contexto antiguo
 - **El clasificador con IA nunca existió.** Sin rastro de `anthropic`, LLM ni
