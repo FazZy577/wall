@@ -1,8 +1,8 @@
 # Estado del proyecto wallapop-arbitrage
 
-Última actualización: 2026-12-11, tras 5-1 (búsquedas de lotes por texto libre
-en las 8 plataformas, deduplicadas, con el enlace del anuncio guardado en la
-base).
+Última actualización: 2026-12-11, tras P-2 (segunda prueba real supervisada:
+3 búsquedas de lotes, COMPLETE, sin bloqueo; 8 lotes valorados, todos SKIP;
+pendiente de la revisión del usuario).
 Este documento es la fuente de verdad del estado actual. Se lee al empezar
 cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 
@@ -61,7 +61,7 @@ cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 - Sin commit ni push salvo petición explícita.
 
 ## 3. Estado git
-Verificado con `git` el 2026-12-11, tras 5-1.
+Verificado con `git` el 2026-12-11, tras P-2.
 - Rama `feat/multiplatform-support`, subida a `origin/feat/multiplatform-support`.
   `main` sin tocar (`f76897a`, igual que `origin/main`).
 - **Todo el trabajo está commiteado y subido.** Commits del sub-bloque 1C sobre
@@ -212,7 +212,10 @@ Verificado con `git` el 2026-12-11, tras 5-1.
   | Commit | Mensaje | Suite |
   |---|---|---|
   | `ff0638e` | feat(discovery): free-text lot searches with dedup and persisted listing links (5-1) | 4 319 |
-  | este commit | docs: project state after 5-1 | 4 319 |
+  | `15c205a` | docs: project state after 5-1 | 4 319 |
+- P-2 no cambia código: un solo commit de docs sobre `15c205a`,
+  "docs: project state after second supervised live run (P-2)". Control del
+  índice antes: 0 credenciales, 0 URLs o ids de wallapop, 0 rutas de `output/`.
   - Antes de cada commit, sobre el índice: 0 credenciales, ningún fichero de
     `output/`, ninguna URL ni id real de wallapop (solo sintéticos), solo
     teléfonos y correos sintéticos.
@@ -1206,6 +1209,64 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
   discovery con 8 respuestas (el ejemplo ahora lanza 8 búsquedas). Benchmarks
   idénticos sin `--write`.
 
+### P-2: segunda prueba real supervisada (2026-12-11, sin cambios de código)
+- Una sola ejecución live con el visto bueno del usuario: 3 búsquedas de
+  lotes por texto libre (Switch, PS4, PS3; 1 página cada una), pausa 4,0 s +
+  0-3 s, presupuesto 60, costes y umbrales reales, IGDB activo, base nueva
+  solo con la semilla. Salidas solo en la carpeta de salidas p2, sin versionar.
+- Duración 327 s. **Código de salida 1** (no es una parada: COMPLETE, pero un
+  aplazamiento de IGDB por presupuesto cuenta como fallo estructurado).
+- `run_status`: COMPLETE, 45 peticiones de 60 (3 de búsqueda + 42 de
+  comparables), 0 rechazadas, 0 búsquedas sin hacer, todas OK. Sin captcha,
+  403, 429 ni falta de respuesta.
+- Pausas reales (de inicio a inicio): mínima 4,22 s, media 5,97 s, máxima
+  19,15 s (44); la máxima es la espera entre la última búsqueda y el primer
+  comparable, con el trabajo de IGDB en medio. Duración por petición:
+  búsqueda 1,16 / 2,89 / 6,26 s (mín/media/máx), comparables 0,93 / 1,09 /
+  1,57 s.
+- Búsquedas: 20 anuncios cada una, todos nuevos; 0 repetidos entre búsquedas.
+  Etiqueta (medida, sin usar): 2 de 60 sin plataforma propia, los 2 los
+  resolvería la etiqueta, 0 en conflicto.
+- Recuentos: 60 únicos; IGNORED 14 (no_included_game 10,
+  unsupported_hardware 4); AMBIGUOUS 38 (unresolved_sale_terms 15,
+  unsupported_edition 12, ambiguous_multiplatform 10,
+  contextual_reference_only 1); ELIGIBLE 8 lotes y 0 individuales; BUY 0,
+  MAYBE 0, SKIP 8 (overpriced_lot 3, low_aggregate_confidence 5); tope MAYBE
+  0.
+- IGDB: 20 de 20 consultas, 8 títulos aprendidos y 5 enlazados con la
+  semilla (todos de Switch: el presupuesto se agotó en la primera búsqueda),
+  6 sin resultado, 1 nombre ya ocupado, 185 aplazados por presupuesto, sin
+  avisos.
+- Enlaces: los 8 lotes con URL en el JSON; en la base, 613 observaciones con
+  enlace y 0 con NULL. Los IGNORED y AMBIGUOUS no llevan campo de enlace en
+  el JSON.
+- Calibración conocida frente al bot: GTA V PS4 15,00 (calibración ~11,50) y
+  DKC 30,00 (~27,50, apoyo bajo); SMO, SMM y Mirage no aparecieron.
+- Hallazgos (sin arreglar):
+  1. IMPORTANTE (3E): el presupuesto de IGDB (20) se gasta entero en la
+     primera búsqueda; 185 títulos aplazados y los lotes de PS4 y PS3 se
+     valoran solo con la semilla.
+  2. IMPORTANTE (3A-3): las listas sin guion no se leen como títulos; en un
+     lote de 24 juegos, 12 líneas con juegos quedan como contenido
+     desconocido y no llegan a IGDB ("X y Y" en una línea, tampoco).
+  3. IMPORTANTE (3D): un lote valorado con parte de sus juegos sale SKIP
+     "overpriced_lot" o "low_aggregate_confidence" sin decir que faltan
+     juegos (7 de 24, 13 de 20, 4 de 6); el margen real no se conoce.
+  4. IMPORTANTE (ROB): código 1 en una ejecución COMPLETE sin bloqueo, por un
+     aplazamiento de IGDB por presupuesto contado como fallo.
+  5. MENOR (3A-3): la línea del título y la de presentación del anuncio
+     cuentan como contenido desconocido.
+  6. MENOR (5): AMBIGUOUS e IGNORED sin enlace en el JSON (la base sí lo
+     guarda), y el JSON no dice en qué búsqueda salió cada anuncio cuando
+     salió en una sola.
+  7. MENOR (3E): 6 de 20 consultas sin resultado por nombres en español o
+     abreviados; en la cola esperan fragmentos que no son juegos.
+  8. MENOR (precio, bloque 7): precios de PS4 por encima de la calibración
+     (GTA V 15,00 frente a ~11,50) y juegos con apoyo bajo (6-9
+     observaciones) con confianza 0,2-0,4.
+  9. MENOR (ROB): la "pausa" del log mide de inicio a inicio e incluye el
+     trabajo entre peticiones.
+
 ## 5. Decisiones de producto
 - **Tipos de fragmento** (`SaleFragmentKind`): `KNOWN_ITEM`, `NOISE`,
   `COUNT_CLAIM`, `CONTEXT_REFERENCE`, `UNKNOWN_EXTRA`, `COUNT_CONFLICT`,
@@ -1578,7 +1639,10 @@ tumba la ejecución, traza y JSON mínimo en el 70, enlaces solo desde
 en las 8 plataformas, deduplicadas, etiqueta medida y nunca usada, enlace en
 `listing_observations.url`, JSON `schema_version` 3; 8 búsquedas ≈ 48
 peticiones con comparables).
-**Siguiente: P-2: segunda prueba real supervisada (2-3 búsquedas de lotes).**
+**P-2 hecho** (una ejecución live: 3 búsquedas, 45 peticiones, COMPLETE, sin
+bloqueo; 8 lotes, todos SKIP; código 1 por un aplazamiento de IGDB; 9
+hallazgos).
+**Siguiente: pendiente de revisión de P-2 con las respuestas del usuario.**
 
 ## 10. Correcciones al documento de contexto antiguo
 - **El clasificador con IA nunca existió.** Sin rastro de `anthropic`, LLM ni
