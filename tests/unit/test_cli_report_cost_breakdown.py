@@ -334,7 +334,7 @@ def test_json_adds_cost_fields_and_assumptions(tmp_path: Path) -> None:
         "min_aggregate_confidence_score": 0.5,
     }
     assert assumptions["currencies"][0]["acquisition_shipping_cost"] == "2.75"
-    assert report["schema_version"] == 2
+    assert report["schema_version"] == 3  # 5-1: 3 adds the searches block
 
 
 def test_json_neutral_flag_and_unavailable_protection(tmp_path: Path) -> None:
@@ -356,7 +356,9 @@ def test_json_keeps_every_old_field_and_value() -> None:
     data = _report_data()
     old = json.loads((FIXTURES / "pre_2c_json_report.json").read_text(encoding="utf-8"))
     new = json.loads(json.dumps(build_json_report(data.generation, data.execution)))
-    assert set(new) == set(old) | {"cost_assumptions"}
+    # 2C added cost_assumptions; 5-1 added the searches block (schema 3).
+    assert set(new) == set(old) | {"cost_assumptions", "searches"}
+    assert (old["schema_version"], new["schema_version"]) == (2, 3)
 
     def without_new(value):
         if isinstance(value, dict):
@@ -365,7 +367,10 @@ def test_json_keeps_every_old_field_and_value() -> None:
             return [without_new(item) for item in value]
         return value
 
-    assert without_new({k: v for k, v in new.items() if k != "cost_assumptions"}) == old
+    unchanged = {"cost_assumptions", "searches", "schema_version"}
+    assert without_new({k: v for k, v in new.items() if k not in unchanged}) == {
+        k: v for k, v in old.items() if k != "schema_version"
+    }
     for opportunity in [*new["individual_opportunities"], new["lot_results"][0]["opportunity"]]:
         assert set(opportunity) >= NEW_OPPORTUNITY_FIELDS
 

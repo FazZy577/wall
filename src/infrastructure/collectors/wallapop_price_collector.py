@@ -183,6 +183,7 @@ class WallapopPriceCollector(IPriceCollector):
                 currency=comparable.currency, observed_at=datetime.now(UTC),
                 status="resolved", detected_games=(comparable.detected_game,),
                 source_query=comparable.source_query, role="comparable",
+                url=comparable.url or None,
             ))
         logger.info(f"Collected {len(comparables)} valid comparables for {game.canonical_name}")
         return comparables

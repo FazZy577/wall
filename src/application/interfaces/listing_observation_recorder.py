@@ -38,6 +38,9 @@ class ListingObservation:
     source_query: str | None = None
     role: Literal["candidate", "comparable"] = "candidate"
     marketplace: str = "wallapop"
+    # 5-1: the public link built from the listing's web_slug; None without it,
+    # never built from the id. It is the listing's address, not seller data.
+    url: str | None = None
 
 
 class IListingObservationRecorder(ABC):

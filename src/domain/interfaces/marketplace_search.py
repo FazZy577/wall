@@ -21,8 +21,14 @@ class IMarketplaceSearch(ABC):
         max_results: int,
         *,
         category: MarketplaceCategory | None = None,
+        max_pages: int | None = None,
     ) -> MarketplaceSearchBatch:
-        """Compatibility path reports unknown coverage; never drops category filters."""
+        """Compatibility path reports unknown coverage; never drops category filters.
+
+        ``max_pages`` (5-1) overrides the client's own page limit for this search;
+        the compatibility path asks one page.
+        """
+        del max_pages  # one page: the compatibility path has no paging
         if category is not None:
             raise NotImplementedError("This marketplace client does not support discovery categories")
         listings = await self.search_listings(

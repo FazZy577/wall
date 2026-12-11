@@ -103,8 +103,14 @@ async def test_new_unknown_game_enters_discovery_and_survives_restart(tmp_path):
         "id": "tomorrow-release", "title": "Zyxqv Adventure IX PS5", "description": "Juego fisico completo",
         "price": {"amount": 20, "currency": "EUR"},
     }
+    # 5-1: the example runs its 8 lot searches; only the first one finds the listing.
+    searches = len(config.search.lot_searches)
+    assert searches == 8
     for _ in range(2):
-        harness = PlaywrightHarness([[make_response(payload=make_payload([unknown]))]])
+        harness = PlaywrightHarness(
+            [[make_response(payload=make_payload([unknown]))]]
+            + [[make_response(payload=make_payload([]))] for _ in range(searches - 1)]
+        )
         async with harness.build_client() as client:
             runtime = build_operational_runtime(config, client)
             generation = runtime.plan_generator.generate(_request_from_config(config))

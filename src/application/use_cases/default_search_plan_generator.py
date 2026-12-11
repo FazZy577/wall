@@ -91,18 +91,30 @@ class DefaultSearchPlanGenerator(ISearchPlanGenerator):
 
     @staticmethod
     def _generate_discovery(request: SearchPlanGenerationRequest) -> SearchPlanGenerationResult:
-        # Empty platforms means one category-wide search, with no game-name requirement.
-        keywords = [platform.value for platform in request.discovery_platforms] or [""]
-        unique_keywords = tuple(dict.fromkeys(keywords))
-        if len(unique_keywords) > request.max_queries:
-            raise SearchPlanLimitExceededError("Discovery queries exceed max_queries")
-        queries = tuple(SearchQuery(
+        # 5-1: free-text lot searches first, then the platform searches, all in the
+        # same consoles/video-games category. Nothing at all means one category-wide
+        # search (only reachable without the CLI configuration, which requires one).
+        category = MarketplaceCategory.CONSOLES_AND_VIDEO_GAMES
+        lot_queries = tuple(SearchQuery(
+            keywords=search.text, latitude=request.latitude, longitude=request.longitude,
+            max_results=request.max_results, category=category, max_pages=search.pages,
+            platform_label=search.platform_label, free_text=True,
+        ) for search in request.lot_searches)
+        platform_keywords = [platform.value for platform in request.discovery_platforms]
+        if not platform_keywords and not lot_queries:
+            platform_keywords = [""]
+        unique_keywords = tuple(dict.fromkeys(platform_keywords))
+        platform_queries = tuple(SearchQuery(
             keywords=keyword, latitude=request.latitude, longitude=request.longitude,
-            max_results=request.max_results, category=MarketplaceCategory.CONSOLES_AND_VIDEO_GAMES,
+            max_results=request.max_results, category=category,
         ) for keyword in unique_keywords)
+        queries = lot_queries + platform_queries
+        if len(queries) > request.max_queries:
+            raise SearchPlanLimitExceededError("Discovery queries exceed max_queries")
+        received = len(lot_queries) + len(platform_keywords)
         return SearchPlanGenerationResult(
-            plan=SearchPlan(queries), targets_received=len(keywords),
-            queries_generated=len(queries), duplicate_queries_removed=len(keywords) - len(queries),
+            plan=SearchPlan(queries), targets_received=received,
+            queries_generated=len(queries), duplicate_queries_removed=received - len(queries),
         )
 
     @staticmethod

@@ -5,6 +5,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
+from typing import Literal
 
 from application.interfaces.candidate_search import (
     CandidateItemFailure,
@@ -35,6 +36,43 @@ def _require_non_empty_string(name: str, value: str) -> None:
         raise TypeError(f"{name} must be str")
     if not value.strip():
         raise ValueError(f"{name} must not be empty")
+
+
+SearchRunStatus = Literal["done", "failed", "not_run"]
+
+
+@dataclass(frozen=True)
+class SearchRunSummary:
+    """5-1: what one search of the plan did (the report's search block)."""
+
+    index: int
+    query: SearchQuery
+    status: SearchRunStatus
+    requests: int | None  # None when the run had no request pacer to count them
+    listings: int = 0
+    unique_listings: int = 0  # first seen in this search
+    repeated_listings: int = 0  # already seen earlier in the run (another search or this one)
+
+    def __post_init__(self) -> None:
+        if self.status not in ("done", "failed", "not_run"):
+            raise ValueError("status must be done, failed or not_run")
+        for name in ("index", "listings", "unique_listings", "repeated_listings"):
+            value = getattr(self, name)
+            if type(value) is not int or value < 0:
+                raise ValueError(f"{name} must be a non-negative integer")
+        if self.unique_listings + self.repeated_listings != self.listings:
+            raise ValueError("unique and repeated listings must add up to listings")
+
+
+@dataclass(frozen=True)
+class PlatformHintMeasure:
+    """5-1: how many listings a search's platform label WOULD resolve. Measured only;
+    the label is never used as evidence of a listing's platform."""
+
+    listings_from_labelled_searches: int
+    without_own_platform: int
+    would_be_resolved_by_label: int  # without own platform and exactly one label
+    conflicting_labels: int  # without own platform, seen under several labels
 
 
 @dataclass(frozen=True)
@@ -223,6 +261,11 @@ class SearchOrchestrationResult:
     title_resolution: TitleResolutionSummary | None = None
     # ROB-1, additive: None when the run had no request pacer (offline callers).
     run_status: RunStatusReport | None = None
+    # 5-1, additive: one summary per search of the plan, the searches in which each
+    # listing appeared (in order) and the measured, unused platform-label hint.
+    search_summaries: tuple[SearchRunSummary, ...] = ()
+    listing_searches: tuple[tuple[str, tuple[str, ...]], ...] = ()
+    platform_hint: PlatformHintMeasure | None = None
 
     def __post_init__(self) -> None:
         if self.run_status is not None and not isinstance(self.run_status, RunStatusReport):
@@ -251,6 +294,18 @@ class SearchOrchestrationResult:
         object.__setattr__(self, "routing_failures", routing_failures)
         object.__setattr__(self, "ignored_candidates", ignored_candidates)
         object.__setattr__(self, "ambiguous_candidates", ambiguous_candidates)
+        object.__setattr__(self, "search_summaries", tuple(self.search_summaries))
+        object.__setattr__(
+            self,
+            "listing_searches",
+            tuple((listing, tuple(searches)) for listing, searches in self.listing_searches),
+        )
+        if any(not isinstance(item, SearchRunSummary) for item in self.search_summaries):
+            raise TypeError("search_summaries must contain only SearchRunSummary")
+        if self.platform_hint is not None and not isinstance(
+            self.platform_hint, PlatformHintMeasure
+        ):
+            raise TypeError("platform_hint must be PlatformHintMeasure or None")
 
         if self.individual_result is not None and not isinstance(
             self.individual_result, ScanResult

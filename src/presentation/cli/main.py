@@ -18,6 +18,7 @@ from application.interfaces.listing_observation_recorder import ObservationStora
 from application.interfaces.search_orchestrator import SearchOrchestrationResult
 from application.interfaces.search_plan_generator import (
     GameSearchTarget,
+    LotSearchSpec,
     SearchPlanGenerationRequest,
     SearchPlanGenerationResult,
     SearchPlanLimitExceededError,
@@ -102,6 +103,10 @@ def _request_from_config(config: AppConfig) -> SearchPlanGenerationRequest:
         max_queries=config.search.max_queries,
         strategy=config.search.strategy,
         discovery_platforms=config.search.discovery_platforms,
+        lot_searches=tuple(
+            LotSearchSpec(search.text, search.pages, search.platform)
+            for search in config.search.lot_searches
+        ),
     )
 
 

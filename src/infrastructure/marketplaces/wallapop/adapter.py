@@ -33,12 +33,16 @@ class WallapopCandidateSearchAdapter(ICandidateSearch):
 
     async def search_candidates(self, query: SearchQuery) -> CandidateSearchResult:
         """Execute one search and isolate conversion failures by item."""
+        # 5-1: a search's own page limit only travels when it has one, so clients
+        # that predate it keep working unchanged.
+        pages = {} if query.max_pages is None else {"max_pages": query.max_pages}
         batch = await self.marketplace_search.search_with_scope(
             keywords=query.keywords,
             latitude=query.latitude,
             longitude=query.longitude,
             max_results=query.max_results,
             category=query.category,
+            **pages,
         )
         if not isinstance(batch, MarketplaceSearchBatch):
             raise TypeError("Marketplace search must return MarketplaceSearchBatch")

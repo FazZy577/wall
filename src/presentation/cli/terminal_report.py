@@ -495,6 +495,32 @@ def _render_partial_banner(lines: list[str], status: RunStatusReport) -> None:
     )
 
 
+def _render_lot_searches(lines: list[str], execution: SearchOrchestrationResult) -> None:
+    """5-1: each search, its requests and listings, and the listings seen in several."""
+    lines.append("LOT SEARCHES")
+    for summary in execution.search_summaries:
+        query = summary.query
+        label = query.platform_label.value if query.platform_label is not None else "-"
+        requests = "?" if summary.requests is None else str(summary.requests)
+        lines.append(
+            f"- {_one_line(query.keywords)}: {summary.status} (label {label}; "
+            f"requests {requests}; listings {summary.listings}, new {summary.unique_listings}, "
+            f"repeated {summary.repeated_listings})"
+        )
+    for listing_id, searches in execution.listing_searches:
+        if len(searches) > 1:
+            found_in = ", ".join(_one_line(search) for search in searches)
+            lines.append(f"  Listing {_one_line(listing_id)} found in: {found_in}")
+    hint = execution.platform_hint
+    if hint is not None:
+        lines.append(
+            "Platform label (measured, NOT used as evidence): "
+            f"{hint.would_be_resolved_by_label} of {hint.without_own_platform} listings "
+            f"without their own platform would get one ({hint.conflicting_labels} with "
+            "conflicting labels)"
+        )
+
+
 def _render_run_status(lines: list[str], status: RunStatusReport) -> None:
     lines.extend(("RUN STATUS", f"Run status: {status.status.name}"))
     if status.partial:
@@ -777,6 +803,9 @@ def render_terminal_report(
     lines.append("")
     if status is not None:
         _render_run_status(lines, status)
+        lines.append("")
+    if any(summary.query.free_text for summary in execution.search_summaries):
+        _render_lot_searches(lines, execution)
         lines.append("")
     individual_opportunities = _render_individuals(lines, execution, cost_assumptions)
     lines.append("")

@@ -22,11 +22,61 @@ longitude = -3.7038
 # Discovery does not require game names or catalog targets.
 [search]
 strategy = "discovery"
-max_queries = 4
+max_queries = 8
 max_results_per_query = 20
-# Empty searches the entire consoles/video-games category.
-# For narrower keyword searches, use e.g. ["PS4", "PS5"].
+# Platform-name searches ("PS4") bring mostly consoles and accessories (P-1:
+# 37 of 40 listings ignored, 0 lots). Prefer the free-text lot searches below;
+# add e.g. discovery_platforms = ["PS4"] to run platform searches after them.
 discovery_platforms = []
+
+# 5-1: free-text lot searches, run first, in the same consoles/video-games
+# category as discovery. pages: 1 to 3 (each page is one request of the run
+# budget). No price filter: the client does not support one.
+# The platform label is NOT evidence of the platform of a listing: a listing's
+# platform always comes from its own title and description with the usual
+# rules ("lote juegos switch" does not make a listing a Switch one). The label
+# only groups the report; the report measures how many listings it would
+# resolve, without using it.
+
+[[search.lot_searches]]
+text = "lote juegos ps3"
+pages = 1
+platform = "PS3"
+
+[[search.lot_searches]]
+text = "lote juegos ps4"
+pages = 1
+platform = "PS4"
+
+[[search.lot_searches]]
+text = "lote juegos ps5"
+pages = 1
+platform = "PS5"
+
+[[search.lot_searches]]
+text = "lote juegos xbox 360"
+pages = 1
+platform = "Xbox 360"
+
+[[search.lot_searches]]
+text = "lote juegos xbox one"
+pages = 1
+platform = "Xbox One"
+
+[[search.lot_searches]]
+text = "lote juegos xbox series"
+pages = 1
+platform = "Xbox Series"
+
+[[search.lot_searches]]
+text = "lote juegos switch"
+pages = 1
+platform = "Nintendo Switch"
+
+[[search.lot_searches]]
+text = "lote juegos switch 2"
+pages = 1
+platform = "Nintendo Switch 2"
 
 [economics]
 # Wallapop charges the seller nothing (with or without shipping).

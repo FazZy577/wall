@@ -127,6 +127,8 @@ class SqliteCatalogDiscoveryRecorder(ICatalogDiscoveryRecorder, IListingObservat
         columns = {row[1] for row in connection.execute("PRAGMA table_info(listing_observations)")}
         if "provisional_game_id" not in columns:
             connection.execute("ALTER TABLE listing_observations ADD COLUMN provisional_game_id TEXT REFERENCES games(game_id)")
+        if "url" not in columns:  # 5-1: public link from web_slug; NULL when unknown
+            connection.execute("ALTER TABLE listing_observations ADD COLUMN url TEXT")
         connection.execute("""
             CREATE TABLE IF NOT EXISTS listing_identifications (
                 observation_id INTEGER NOT NULL REFERENCES listing_observations(observation_id),
@@ -224,14 +226,15 @@ class SqliteCatalogDiscoveryRecorder(ICatalogDiscoveryRecorder, IListingObservat
             connection.execute("""
                 INSERT INTO listing_observations
                     (marketplace, listing_id, content_hash, title, description, price,
-                     currency, first_seen, last_seen)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     currency, first_seen, last_seen, url)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(marketplace, listing_id, content_hash) DO UPDATE SET
                     first_seen = min(first_seen, excluded.first_seen),
-                    last_seen = max(last_seen, excluded.last_seen), seen_count = seen_count + 1
+                    last_seen = max(last_seen, excluded.last_seen), seen_count = seen_count + 1,
+                    url = coalesce(excluded.url, url)
             """, (observation.marketplace, observation.listing_id, content_hash,
                   stored_title, stored_description, price, observation.currency,
-                  timestamp, timestamp))
+                  timestamp, timestamp, observation.url or None))
             row = connection.execute("""
                 SELECT observation_id FROM listing_observations
                 WHERE marketplace = ? AND listing_id = ? AND content_hash = ?

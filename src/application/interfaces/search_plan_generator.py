@@ -31,6 +31,42 @@ class GameSearchTarget:
             raise ValueError("platform must not be UNKNOWN")
 
 
+# 5-1: same cap as the client's max_pages, so one search cannot eat the request budget.
+MAX_LOT_SEARCH_PAGES = 3
+
+
+def normalize_search_text(text: str) -> str:
+    """The key that makes two lot-search texts the same search (case and spacing)."""
+    return " ".join(text.casefold().split())
+
+
+@dataclass(frozen=True)
+class LotSearchSpec:
+    """5-1: one free-text lot search ("lote juegos ps4").
+
+    ``platform_label`` only groups the search in the report: it is never evidence
+    of a listing's platform, which comes from the listing itself.
+    """
+
+    text: str
+    pages: int = 1
+    platform_label: Platform | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.text, str):
+            raise TypeError("text must be str")
+        text = " ".join(self.text.split())
+        if not text:
+            raise ValueError("text must not be empty")
+        object.__setattr__(self, "text", text)
+        if type(self.pages) is not int or not 1 <= self.pages <= MAX_LOT_SEARCH_PAGES:
+            raise ValueError(f"pages must be between 1 and {MAX_LOT_SEARCH_PAGES}")
+        if self.platform_label is not None and (
+            not isinstance(self.platform_label, Platform) or self.platform_label is Platform.UNKNOWN
+        ):
+            raise ValueError("platform_label must be a concrete Platform or None")
+
+
 class SearchPlanGenerationStrategy(StrEnum):
     """Supported strategies for generating explicit search queries."""
 
@@ -51,6 +87,7 @@ class SearchPlanGenerationRequest:
         SearchPlanGenerationStrategy.CANONICAL_ONLY
     )
     discovery_platforms: tuple[Platform, ...] = ()
+    lot_searches: tuple[LotSearchSpec, ...] = ()  # 5-1, discovery only
 
     def __post_init__(self) -> None:
         if isinstance(self.targets, (str, bytes)) or not isinstance(
@@ -79,6 +116,16 @@ class SearchPlanGenerationRequest:
             raise ValueError("discovery does not accept game targets")
         if self.strategy is SearchPlanGenerationStrategy.CANONICAL_ONLY and self.discovery_platforms:
             raise ValueError("discovery_platforms require discovery strategy")
+        if not isinstance(self.lot_searches, (tuple, list)) or any(
+            not isinstance(search, LotSearchSpec) for search in self.lot_searches
+        ):
+            raise TypeError("lot_searches must contain only LotSearchSpec")
+        object.__setattr__(self, "lot_searches", tuple(self.lot_searches))
+        if self.strategy is SearchPlanGenerationStrategy.CANONICAL_ONLY and self.lot_searches:
+            raise ValueError("lot_searches require discovery strategy")
+        keys = [normalize_search_text(search.text) for search in self.lot_searches]
+        if len(set(keys)) != len(keys):
+            raise ValueError("lot_searches contain duplicate texts")
 
     @staticmethod
     def _validate_coordinate(

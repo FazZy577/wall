@@ -8,7 +8,11 @@ from typing import Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
 
-from application.interfaces.search_plan_generator import SearchPlanGenerationStrategy
+from application.interfaces.search_plan_generator import (
+    MAX_LOT_SEARCH_PAGES,
+    SearchPlanGenerationStrategy,
+    normalize_search_text,
+)
 from domain.entities.detected_game import Platform
 from domain.entities.request_run import MIN_REQUEST_DELAY_FLOOR
 from domain.entities.resale_economics import AcquisitionCostModel, AcquisitionMode
@@ -176,6 +180,40 @@ class SearchTargetConfig(_StrictFrozenConfigModel):
         return platform
 
 
+class LotSearchConfig(_StrictFrozenConfigModel):
+    """5-1: one free-text lot search, e.g. "lote juegos ps4".
+
+    ``platform`` is only a label to group the report: it is NOT evidence of a
+    listing's platform. There is no price filter: the client does not support one.
+    """
+
+    text: str
+    pages: int = 1
+    platform: Platform | None = None
+
+    @field_validator("text")
+    @classmethod
+    def _validate_text(cls, value: str) -> str:
+        text = " ".join(value.split())
+        if not text:
+            raise ValueError("text must not be empty")
+        return text
+
+    @field_validator("pages")
+    @classmethod
+    def _validate_pages(cls, value: int) -> int:
+        if not 1 <= value <= MAX_LOT_SEARCH_PAGES:
+            raise ValueError(f"pages must be between 1 and {MAX_LOT_SEARCH_PAGES}")
+        return value
+
+    @field_validator("platform", mode="before")
+    @classmethod
+    def _parse_platform(cls, value: object) -> Platform | None:
+        if value is None:
+            return None
+        return SearchTargetConfig._parse_platform(value)
+
+
 class SearchConfig(_StrictFrozenConfigModel):
     """Canonical-title or category-discovery search configuration."""
 
@@ -184,6 +222,14 @@ class SearchConfig(_StrictFrozenConfigModel):
     max_results_per_query: int
     targets: tuple[SearchTargetConfig, ...] = ()
     discovery_platforms: tuple[Platform, ...] = ()
+    lot_searches: tuple[LotSearchConfig, ...] = ()
+
+    @field_validator("lot_searches", mode="before")
+    @classmethod
+    def _snapshot_lot_searches(cls, value: object) -> tuple[Any, ...]:
+        if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
+            raise ValueError("lot_searches must be a sequence")
+        return tuple(value)
 
     @field_validator("discovery_platforms", mode="before")
     @classmethod
@@ -239,6 +285,23 @@ class SearchConfig(_StrictFrozenConfigModel):
             raise ValueError("discovery does not accept game targets")
         if len(self.discovery_platforms) > 20:
             raise ValueError("discovery_platforms must contain at most 20 platforms")
+        if self.lot_searches and self.strategy is not SearchPlanGenerationStrategy.DISCOVERY:
+            raise ValueError("lot_searches require discovery strategy")
+        if (
+            self.strategy is SearchPlanGenerationStrategy.DISCOVERY
+            and not self.lot_searches
+            and not self.discovery_platforms
+        ):
+            raise ValueError(
+                "discovery needs lot_searches or discovery_platforms "
+                "(nothing to search)"
+            )
+        if len(self.lot_searches) > 20:
+            raise ValueError("lot_searches must contain at most 20 searches")
+        keys = [normalize_search_text(search.text) for search in self.lot_searches]
+        duplicates = sorted({key for key in keys if keys.count(key) > 1})
+        if duplicates:
+            raise ValueError(f"lot_searches contain duplicate texts: {duplicates}")
         return self
 
 

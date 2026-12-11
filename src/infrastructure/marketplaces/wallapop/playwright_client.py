@@ -247,10 +247,14 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
         max_results: int,
         *,
         category: MarketplaceCategory | None = None,
+        max_pages: int | None = None,
     ) -> MarketplaceSearchBatch:
-        """Capture data and coverage atomically under the same browser lock."""
+        """Capture data and coverage atomically under the same browser lock.
+
+        ``max_pages`` (5-1) is this search's own page limit; None keeps the client's.
+        """
         return await self._search(
-            keywords, latitude, longitude, max_results, category, RequestKind.SEARCH
+            keywords, latitude, longitude, max_results, category, RequestKind.SEARCH, max_pages
         )
 
     async def _search(
@@ -261,7 +265,10 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
         max_results: int,
         category: MarketplaceCategory | None,
         first_kind: RequestKind,
+        max_pages: int | None = None,
     ) -> MarketplaceSearchBatch:
+        if max_pages is not None and (type(max_pages) is not int or max_pages <= 0):
+            raise ValueError("max_pages must be greater than zero")
         if category is not None and category is not MarketplaceCategory.CONSOLES_AND_VIDEO_GAMES:
             raise ValueError("Unsupported discovery category")
         if not keywords.strip() and category is None:
@@ -289,6 +296,7 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
                 max_results=max_results,
                 category=category,
                 first_kind=first_kind,
+                max_pages=self.max_pages if max_pages is None else max_pages,
             )
 
     async def _capture_search(
@@ -301,7 +309,9 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
         max_results: int,
         category: MarketplaceCategory | None = None,
         first_kind: RequestKind = RequestKind.SEARCH,
+        max_pages: int | None = None,
     ) -> MarketplaceSearchBatch:
+        page_limit = self.max_pages if max_pages is None else max_pages
         response_queue: asyncio.Queue[Response] = asyncio.Queue()
 
         def handle_response(response: Response) -> None:
@@ -350,7 +360,7 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
             seen_ids: set[str] = set()
             stop_reason = SearchStopReason.UNREPORTED
 
-            for page_number in range(1, self.max_pages + 1):
+            for page_number in range(1, page_limit + 1):
                 try:
                     response = await self._next_response(response_queue)
                 except WallapopSearchTimeoutError:
@@ -380,7 +390,7 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
                     listings.append(normalized)
                     if len(listings) >= max_results:
                         return MarketplaceSearchBatch(tuple(listings[:max_results]), SearchCoverage(
-                            pages_received, self.max_pages, received, SearchStopReason.RESULT_LIMIT
+                            pages_received, page_limit, received, SearchStopReason.RESULT_LIMIT
                         ))
 
                 if not next_page:
@@ -393,7 +403,7 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
                         else SearchStopReason.PAGINATION_UNKNOWN
                     )
                     break
-                if page_number >= self.max_pages:
+                if page_number >= page_limit:
                     stop_reason = SearchStopReason.PAGE_LIMIT
                     break
 
@@ -406,7 +416,7 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
                 )
 
             return MarketplaceSearchBatch(tuple(listings[:max_results]), SearchCoverage(
-                pages_received, self.max_pages, received, stop_reason
+                pages_received, page_limit, received, stop_reason
             ))
         except RequestRefusedError:
             raise  # refused before any request: nothing to record
@@ -415,7 +425,7 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
                 self._pacer.record(self._outcome_of(error), keywords, _detail(error))
             if isinstance(error, WallapopPlaywrightError):
                 error.coverage = SearchCoverage(
-                    pages_received, self.max_pages, received, SearchStopReason.ERROR
+                    pages_received, page_limit, received, SearchStopReason.ERROR
                 )
             raise
         finally:

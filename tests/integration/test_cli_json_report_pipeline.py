@@ -184,7 +184,7 @@ async def test_json_report_pipeline_is_offline_and_serializable(tmp_path: Path) 
     write_json_report(report, output, overwrite=False)
     loaded = json.loads(output.read_text(encoding="utf-8"))
 
-    assert loaded["schema_version"] == 2
+    assert loaded["schema_version"] == 3  # 5-1: 3 adds the searches block
     assert loaded["generation"]["queries"]
     keywords = [query["keywords"] for query in loaded["generation"]["queries"]]
     assert "Grand Theft Auto V PS4" in keywords

@@ -52,10 +52,11 @@ def test_build_json_report_has_stable_schema_and_explicit_values() -> None:
     data = _report_data()
     report = build_json_report(data.generation, data.execution)
 
-    assert report["schema_version"] == 2
+    assert report["schema_version"] == 3  # 5-1: 3 adds the searches block
     assert set(report) == {
         "schema_version",
         "cost_assumptions",  # 2C, additive (null when no configuration is passed)
+        "searches",  # 5-1: each search, repeated listings and the platform-label hint
         "generation",
         "execution",
         "individual_opportunities",

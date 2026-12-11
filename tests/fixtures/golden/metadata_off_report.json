@@ -1,5 +1,29 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
+  "searches": {
+    "searches": [
+      {
+        "index": 0,
+        "text": "Grand Theft Auto V PS4",
+        "platform_label": null,
+        "free_text": false,
+        "pages": null,
+        "status": "done",
+        "requests": null,
+        "listings": 2,
+        "unique_listings": 2,
+        "repeated_listings": 0
+      }
+    ],
+    "repeated_listings": {},
+    "platform_hint": {
+      "used": false,
+      "listings_from_labelled_searches": 0,
+      "without_own_platform": 0,
+      "would_be_resolved_by_label": 0,
+      "conflicting_labels": 0
+    }
+  },
   "cost_assumptions": null,
   "generation": {
     "targets_received": 1,

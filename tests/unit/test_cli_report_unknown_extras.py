@@ -158,7 +158,7 @@ def test_json_adds_unknown_content_fields_and_keeps_old_ones():
     assert lot["valuation_complete"] is True
     assert lot["unknown_extras"] == [] and lot["unknown_extra_count"] == 0
     assert lot["opportunity"]["buy_blocked_by_unknown_content"] is False
-    assert clean["schema_version"] == 2
+    assert clean["schema_version"] == 3  # 5-1: 3 adds the searches block
 
     generation, execution = _with_extras(("FIFA 19",), 1, buy_blocked=True)
     capped = json.loads(json.dumps(build_json_report(generation, execution)))["lot_results"][0]

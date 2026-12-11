@@ -7,6 +7,7 @@ from datetime import datetime
 from enum import StrEnum
 
 from domain.entities.candidate_listing import CandidateListing
+from domain.entities.detected_game import Platform
 from domain.entities.search_coverage import MarketplaceCategory, SearchCoverage
 
 
@@ -19,8 +20,19 @@ class SearchQuery:
     longitude: float
     max_results: int
     category: MarketplaceCategory | None = None
+    # 5-1: free-text lot searches. max_pages None = the client's own setting;
+    # platform_label only groups the report and is never platform evidence.
+    max_pages: int | None = None
+    platform_label: Platform | None = None
+    free_text: bool = False
 
     def __post_init__(self) -> None:
+        if self.max_pages is not None and (type(self.max_pages) is not int or self.max_pages <= 0):
+            raise ValueError("max_pages must be a positive integer or None")
+        if self.platform_label is not None and not isinstance(self.platform_label, Platform):
+            raise TypeError("platform_label must be Platform or None")
+        if type(self.free_text) is not bool:
+            raise TypeError("free_text must be bool")
         if not isinstance(self.keywords, str):
             raise TypeError("keywords must be str")
         normalized_keywords = self.keywords.strip()

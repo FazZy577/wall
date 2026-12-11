@@ -404,6 +404,10 @@ def test_generation_contract_does_not_modify_search_query() -> None:
         "longitude",
         "max_results",
         "category",
+        # 5-1: free-text lot searches (own pages, report-only label, flag).
+        "max_pages",
+        "platform_label",
+        "free_text",
     ]
 
 

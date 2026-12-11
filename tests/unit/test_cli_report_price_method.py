@@ -93,4 +93,4 @@ def test_json_carries_the_price_method(tmp_path: Path) -> None:
         )
     )
     assert median["cost_assumptions"]["price_method"] == {"method": "median"}
-    assert median["schema_version"] == 2
+    assert median["schema_version"] == 3  # 5-1: 3 adds the searches block

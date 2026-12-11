@@ -40,9 +40,12 @@ from application.interfaces.search_orchestrator import (
     CandidateRoutingRecord,
     ISearchOrchestrator,
     ListingTitleResolutions,
+    PlatformHintMeasure,
     SearchOrchestrationResult,
     SearchPlan,
     SearchQueryFailure,
+    SearchRunStatus,
+    SearchRunSummary,
     TitleResolutionSummary,
 )
 from application.interfaces.title_resolver import ITitleResolver, TitleResolutionStatus
@@ -52,7 +55,7 @@ from domain.entities.candidate_classification import (
     CandidateDisposition,
 )
 from domain.entities.candidate_listing import CandidateListing
-from domain.entities.detected_game import DetectedGame
+from domain.entities.detected_game import DetectedGame, Platform
 from domain.entities.request_run import RunStatusReport
 from domain.entities.search_coverage import (
     MarketplaceCategory,
@@ -162,17 +165,22 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
         item_failures: list[CandidateItemFailureRecord] = []
         total_items_received = 0
         searches_run = 0
+        # 5-1: per search, and the searches in which each listing appeared.
+        summaries: list[SearchRunSummary] = []
+        appearances: dict[str, list[str]] = {}
 
         for query_index, query in unique_queries:
             # ROB-1: after a block, an error or the budget, no further search starts.
             if self._run_stopped():
                 break
             searches_run += 1
+            requests_before = self._requests_made()
             query_started_at = datetime.now(UTC)
             logger.info("Executing candidate query at index %d", query_index)
             try:
                 search_result = await self.candidate_search.search_candidates(query)
             except Exception as error:
+                summaries.append(self._search_summary(query_index, query, "failed", requests_before))
                 coverage = (
                     error.coverage if isinstance(error, MarketplaceSearchFailure)
                     else SearchCoverage(stop_reason=SearchStopReason.ERROR)
@@ -193,6 +201,7 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
                 continue
 
             if not isinstance(search_result, CandidateSearchResult):
+                summaries.append(self._search_summary(query_index, query, "failed", requests_before))
                 await self._record_query_scan(
                     QueryScan(run_id, query_index, query, SearchCoverage(stop_reason=SearchStopReason.ERROR),
                               query_started_at, datetime.now(UTC), "TypeError"),
@@ -219,6 +228,7 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
                 continue
 
             if search_result.query != query:
+                summaries.append(self._search_summary(query_index, query, "failed", requests_before))
                 await self._record_query_scan(
                     QueryScan(run_id, query_index, query, SearchCoverage(stop_reason=SearchStopReason.ERROR),
                               query_started_at, datetime.now(UTC), "ValueError"),
@@ -246,8 +256,19 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
                 query_scans, routing_failures,
             )
             candidates_received.extend(search_result.candidates)
+            repeated = 0
             for candidate in search_result.candidates:
                 source_queries.setdefault(candidate.listing_id, query.keywords)
+                seen_in = appearances.setdefault(candidate.listing_id, [])
+                if seen_in:
+                    repeated += 1
+                if query.keywords not in seen_in:
+                    seen_in.append(query.keywords)
+            listings = len(search_result.candidates)
+            summaries.append(self._search_summary(
+                query_index, query, "done", requests_before,
+                listings, listings - repeated, repeated,
+            ))
             item_failures.extend(
                 CandidateItemFailureRecord(
                     query=query,
@@ -256,6 +277,13 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
                 )
                 for failure in search_result.failures
             )
+
+        summaries.extend(
+            SearchRunSummary(index, query, "not_run", 0 if self.request_pacer is not None else None)
+            for index, query in unique_queries[searches_run:]
+        )
+        labels = {query.keywords: query.platform_label for _, query in unique_queries}
+        own_platform: dict[str, bool] = {}
 
         unique_candidates, duplicate_candidates = self._deduplicate_candidates(
             candidates_received
@@ -380,6 +408,7 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
                 listing, detected_candidate.detected_games, classification,
                 source_queries[listing.listing_id], routing_failures
             )
+            own_platform[listing.listing_id] = self._has_own_platform(detected_candidate)
 
             if (
                 classification.disposition is CandidateDisposition.IGNORED
@@ -466,7 +495,65 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
             lot_title_resolutions=tuple(lot_title_resolutions),
             title_resolution=self._title_resolution_summary(lot_title_resolutions),
             run_status=self._run_status(len(unique_queries) - searches_run),
+            search_summaries=tuple(summaries),
+            listing_searches=tuple(
+                (listing_id, tuple(searches)) for listing_id, searches in appearances.items()
+            ),
+            platform_hint=self._platform_hint(appearances, labels, own_platform),
         )
+
+    def _requests_made(self) -> int | None:
+        return None if self.request_pacer is None else self.request_pacer.requests_made
+
+    def _search_summary(
+        self,
+        index: int,
+        query: SearchQuery,
+        status: SearchRunStatus,
+        requests_before: int | None,
+        listings: int = 0,
+        unique_listings: int = 0,
+        repeated_listings: int = 0,
+    ) -> SearchRunSummary:
+        after = self._requests_made()
+        requests = None if after is None or requests_before is None else after - requests_before
+        return SearchRunSummary(
+            index, query, status, requests, listings, unique_listings, repeated_listings
+        )
+
+    def _has_own_platform(self, candidate: DetectedCandidate) -> bool:
+        """Whether the listing itself names a platform (a detected game or a mention)."""
+        if candidate.detected_games:
+            return True
+        listing = candidate.listing
+        try:
+            return bool(tuple(
+                self.game_detector.listing_platforms(ListingText(listing.title, listing.description))
+            ))
+        except Exception:
+            return False
+
+    @staticmethod
+    def _platform_hint(
+        appearances: dict[str, list[str]],
+        labels: dict[str, Platform | None],
+        own_platform: dict[str, bool],
+    ) -> PlatformHintMeasure:
+        """5-1: measured only. The label never reaches detection or classification."""
+        labelled = without = resolved = conflicting = 0
+        for listing_id, searches in appearances.items():
+            found = {labels[search] for search in searches if labels.get(search) is not None}
+            if not found or listing_id not in own_platform:
+                continue
+            labelled += 1
+            if own_platform[listing_id]:
+                continue
+            without += 1
+            if len(found) == 1:
+                resolved += 1
+            else:
+                conflicting += 1
+        return PlatformHintMeasure(labelled, without, resolved, conflicting)
 
     def _run_stopped(self) -> bool:
         return self.request_pacer is not None and self.request_pacer.stop is not None
@@ -612,6 +699,7 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
                 observed_at=datetime.now(UTC), status=status,
                 detected_games=detected_games, classification=classification,
                 error_type=type(error).__name__ if error else None, source_query=source_query,
+                url=listing.url or None,
             ))
         except Exception as storage_error:
             failures.append(self._routing_failure(

@@ -13,7 +13,7 @@ from collections.abc import Mapping
 from contextlib import suppress
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TypeAlias, cast
+from typing import Final, TypeAlias, cast
 
 from application.interfaces.candidate_search import QueryScan, SearchQuery
 from application.interfaces.lot_opportunity_scanner import (
@@ -28,6 +28,7 @@ from application.interfaces.search_orchestrator import (
     ListingTitleResolutions,
     SearchOrchestrationResult,
     SearchQueryFailure,
+    SearchRunSummary,
 )
 from application.interfaces.search_plan_generator import SearchPlanGenerationResult
 from application.interfaces.title_resolver import TitleResolutionStatus
@@ -64,6 +65,10 @@ _SENSITIVE_MARKERS = (
 
 class JsonReportWriteError(OSError):
     """Raised when a JSON report cannot be serialized or written."""
+
+
+# 5-1: 3 adds the searches block; since ROB-2 a listing url may be null.
+REPORT_SCHEMA_VERSION: Final = 3
 
 
 def _validate_destination_arguments(path: Path, overwrite: bool) -> None:
@@ -181,7 +186,52 @@ def _query_mapping(query: SearchQuery) -> dict[str, JsonValue]:
     if query.category is not None:
         result["category"] = query.category.value
         result["platform_selection"] = "keyword" if query.keywords else "all"
+    if query.free_text:  # 5-1, additive: only on free-text lot searches
+        result["free_text"] = True
+        result["max_pages"] = query.max_pages
+        result["platform_label"] = (
+            query.platform_label.value if query.platform_label is not None else None
+        )
     return result
+
+
+def _search_summary_mapping(summary: SearchRunSummary) -> dict[str, JsonValue]:
+    query = summary.query
+    return {
+        "index": summary.index,
+        "text": query.keywords,
+        "platform_label": query.platform_label.value if query.platform_label else None,
+        "free_text": query.free_text,
+        "pages": query.max_pages,
+        "status": summary.status,
+        "requests": summary.requests,
+        "listings": summary.listings,
+        "unique_listings": summary.unique_listings,
+        "repeated_listings": summary.repeated_listings,
+    }
+
+
+def _searches_mapping(execution: SearchOrchestrationResult) -> dict[str, JsonValue]:
+    """5-1: each search of the plan, the listings seen in more than one, and the
+    platform-label hint, measured but never used as platform evidence."""
+    hint = execution.platform_hint
+    return {
+        "searches": _json_list(
+            [_search_summary_mapping(summary) for summary in execution.search_summaries]
+        ),
+        "repeated_listings": {
+            listing_id: list(searches)
+            for listing_id, searches in execution.listing_searches
+            if len(searches) > 1
+        },
+        "platform_hint": None if hint is None else {
+            "used": False,
+            "listings_from_labelled_searches": hint.listings_from_labelled_searches,
+            "without_own_platform": hint.without_own_platform,
+            "would_be_resolved_by_label": hint.would_be_resolved_by_label,
+            "conflicting_labels": hint.conflicting_labels,
+        },
+    }
 
 
 def _query_scan_mapping(scan: QueryScan) -> dict[str, JsonValue]:
@@ -373,7 +423,7 @@ def build_internal_error_report(run_status: RunStatusReport | None) -> dict[str,
     """ROB-2: the minimal report left by an internal error (exit 70): the run status
     only. The cause is in error_trace.txt, never here."""
     return {
-        "schema_version": 2,
+        "schema_version": REPORT_SCHEMA_VERSION,
         "internal_error": True,
         "run_status": None if run_status is None else _run_status_mapping(run_status),
     }
@@ -617,7 +667,9 @@ def build_json_report(
         else {"run_status": _run_status_mapping(execution.run_status)}
     )
     return {
-        "schema_version": 2,
+        # 3 (5-1): "searches" block; a listing url may be null (ROB-2).
+        "schema_version": REPORT_SCHEMA_VERSION,
+        "searches": _searches_mapping(execution),
         # ROB-1, additive: present when the run had a request pacer.
         **run_status,
         # Additive (2C); null when the caller did not pass the configuration.
