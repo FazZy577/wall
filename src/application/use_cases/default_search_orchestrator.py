@@ -469,7 +469,19 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
         Unresolved titles change nothing: the lot stays as the policy reads it today.
         """
         listing = candidate.listing
-        titles = extract_title_candidates(listing, candidate.detected_games)
+        # 3B-8: the listing's own single platform when the detected games give none.
+        try:
+            mentioned = tuple(
+                self.game_detector.listing_platforms(
+                    ListingText(listing.title, listing.description)
+                )
+            )
+        except Exception:
+            logger.warning("Listing platform lookup failed", exc_info=True)
+            mentioned = ()
+        titles = extract_title_candidates(
+            listing, candidate.detected_games, listing_platforms=mentioned
+        )
         if not titles:
             return candidate
         try:
@@ -518,6 +530,12 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
     ) -> TitleResolutionSummary | None:
         if self.title_resolver is None and self.title_resolution_notice is None:
             return None
+        notice = self.title_resolution_notice
+        if notice is None and self.title_resolver is not None:
+            # 3B-5: IGDB refused the credentials during this run (said once).
+            notice = self.title_resolver.notice
+            if notice is not None:
+                logger.warning("%s", notice)
         resolutions = [item for record in records for item in record.resolutions]
         learned = [item for item in resolutions if item.status is TitleResolutionStatus.LEARNED]
         return TitleResolutionSummary(
@@ -526,7 +544,7 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
             learned=sum(item.reason != "seed_link" for item in learned),
             linked=sum(item.reason == "seed_link" for item in learned),
             deferred=sum(item.status is TitleResolutionStatus.DEFERRED for item in resolutions),
-            notice=self.title_resolution_notice,
+            notice=notice,
         )
 
     async def _record_query_scan(

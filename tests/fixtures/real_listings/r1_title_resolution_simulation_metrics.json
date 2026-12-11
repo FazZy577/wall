@@ -15,9 +15,9 @@
   "runs": {
     "off": {
       "by_disposition": {
-        "ambiguous": 76,
+        "ambiguous": 75,
         "eligible_lot": 10,
-        "ignored": 23
+        "ignored": 24
       },
       "eligible_lot_clean": 2,
       "eligible_lot_capped_maybe": 8,
@@ -34,57 +34,57 @@
     },
     "sufficient": {
       "by_disposition": {
-        "ambiguous": 66,
-        "eligible_lot": 23,
-        "ignored": 20
+        "ambiguous": 67,
+        "eligible_lot": 29,
+        "ignored": 13
       },
-      "eligible_lot_clean": 4,
-      "eligible_lot_capped_maybe": 19,
+      "eligible_lot_clean": 5,
+      "eligible_lot_capped_maybe": 24,
       "listings_sent_to_resolver": 79,
       "clean_lots_with_unresolved_titles": [],
       "title_statuses": {
-        "ambiguous": 181,
+        "ambiguous": 144,
         "known": 6,
-        "learned": 112,
-        "not_found": 36
+        "learned": 136,
+        "not_found": 46
       },
       "title_reasons": {
-        "ambiguous:name_taken": 48,
-        "ambiguous:no_platform": 133,
+        "ambiguous:name_taken": 60,
+        "ambiguous:no_platform": 84,
         "known:local": 6,
-        "learned:new_game": 104,
+        "learned:new_game": 128,
         "learned:new_release": 4,
         "learned:seed_link": 4,
-        "not_found:not_found": 36
+        "not_found:not_found": 46
       },
-      "queries_used": 164,
+      "queries_used": 199,
       "query_budget": 1000,
-      "learned": 108,
+      "learned": 132,
       "linked": 4,
       "deferred": 0,
       "metadata_routing_failures": 0
     },
     "small": {
       "by_disposition": {
-        "ambiguous": 76,
+        "ambiguous": 75,
         "eligible_lot": 12,
-        "ignored": 21
+        "ignored": 22
       },
       "eligible_lot_clean": 2,
       "eligible_lot_capped_maybe": 10,
       "listings_sent_to_resolver": 79,
       "clean_lots_with_unresolved_titles": [],
       "title_statuses": {
-        "ambiguous": 157,
-        "deferred": 173,
+        "ambiguous": 110,
+        "deferred": 221,
         "known": 6,
         "learned": 10,
         "not_found": 1
       },
       "title_reasons": {
-        "ambiguous:name_taken": 23,
-        "ambiguous:no_platform": 134,
-        "deferred:budget": 173,
+        "ambiguous:name_taken": 28,
+        "ambiguous:no_platform": 82,
+        "deferred:budget": 221,
         "known:local": 6,
         "learned:new_game": 10,
         "not_found:not_found": 1
@@ -93,7 +93,7 @@
       "query_budget": 20,
       "learned": 10,
       "linked": 0,
-      "deferred": 173,
+      "deferred": 221,
       "metadata_routing_failures": 0
     }
   },
@@ -121,10 +121,16 @@
     "r1-006",
     "r1-008",
     "r1-009",
+    "r1-020",
     "r1-025",
     "r1-030",
+    "r1-034",
     "r1-038",
+    "r1-053",
+    "r1-057",
+    "r1-077",
     "r1-082",
+    "r1-086",
     "r1-088",
     "r1-089",
     "r1-098",
@@ -136,8 +142,14 @@
     "r1-022"
   ],
   "beyond_ceiling": [
+    "r1-020",
     "r1-030",
+    "r1-034",
     "r1-038",
+    "r1-053",
+    "r1-057",
+    "r1-077",
+    "r1-086",
     "r1-088",
     "r1-089",
     "r1-098",
@@ -188,8 +200,8 @@
       "on": {
         "disposition": "eligible_lot",
         "reason": "eligible_multi_game_lot",
-        "games": 3,
-        "unknown_extras": 3
+        "games": 2,
+        "unknown_extras": 4
       }
     },
     "r1-017": {
@@ -206,6 +218,18 @@
         "unknown_extras": 3
       }
     },
+    "r1-020": {
+      "off": {
+        "disposition": "ignored",
+        "reason": "no_included_game"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 4,
+        "unknown_extras": 4
+      }
+    },
     "r1-025": {
       "off": {
         "disposition": "ambiguous",
@@ -218,6 +242,16 @@
         "unknown_extras": 2
       }
     },
+    "r1-027": {
+      "off": {
+        "disposition": "ignored",
+        "reason": "no_included_game"
+      },
+      "on": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      }
+    },
     "r1-030": {
       "off": {
         "disposition": "ambiguous",
@@ -228,6 +262,18 @@
         "reason": "eligible_multi_game_lot",
         "games": 4,
         "unknown_extras": 10
+      }
+    },
+    "r1-034": {
+      "off": {
+        "disposition": "ignored",
+        "reason": "no_included_game"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 3,
+        "unknown_extras": 2
       }
     },
     "r1-036": {
@@ -262,6 +308,30 @@
         "reason": "unresolved_sale_terms"
       }
     },
+    "r1-053": {
+      "off": {
+        "disposition": "ignored",
+        "reason": "no_included_game"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 5,
+        "unknown_extras": 0
+      }
+    },
+    "r1-057": {
+      "off": {
+        "disposition": "ignored",
+        "reason": "no_included_game"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 3,
+        "unknown_extras": 3
+      }
+    },
     "r1-076": {
       "off": {
         "disposition": "eligible_lot",
@@ -276,6 +346,18 @@
         "unknown_extras": 1
       }
     },
+    "r1-077": {
+      "off": {
+        "disposition": "ignored",
+        "reason": "no_included_game"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 3,
+        "unknown_extras": 3
+      }
+    },
     "r1-082": {
       "off": {
         "disposition": "ambiguous",
@@ -286,6 +368,18 @@
         "reason": "eligible_multi_game_lot",
         "games": 2,
         "unknown_extras": 5
+      }
+    },
+    "r1-086": {
+      "off": {
+        "disposition": "ignored",
+        "reason": "no_included_game"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 3,
+        "unknown_extras": 2
       }
     },
     "r1-088": {
@@ -302,8 +396,8 @@
     },
     "r1-089": {
       "off": {
-        "disposition": "ambiguous",
-        "reason": "contextual_reference_only"
+        "disposition": "ignored",
+        "reason": "no_included_game"
       },
       "on": {
         "disposition": "eligible_lot",
@@ -807,8 +901,8 @@
       "reason": "unresolved_sale_terms"
     },
     "r1-089": {
-      "disposition": "ambiguous",
-      "reason": "contextual_reference_only"
+      "disposition": "ignored",
+      "reason": "no_included_game"
     },
     "r1-090": {
       "disposition": "ambiguous",

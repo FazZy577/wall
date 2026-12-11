@@ -2,29 +2,28 @@
   "dataset": "tests/fixtures/real_listings/r1_lots.json",
   "listings": 109,
   "by_disposition": {
-    "ambiguous": 76,
-    "ignored": 23,
+    "ambiguous": 75,
+    "ignored": 24,
     "eligible_lot": 10
   },
   "by_reason": {
     "ambiguous": {
       "unresolved_sale_terms": 34,
       "ambiguous_multiplatform": 21,
-      "unsupported_edition": 20,
-      "contextual_reference_only": 1
+      "unsupported_edition": 20
     },
     "eligible_lot": {
       "eligible_multi_game_lot": 10
     },
     "ignored": {
-      "no_included_game": 18,
+      "no_included_game": 19,
       "accessory_or_controller": 2,
       "unsupported_hardware": 2,
       "unsupported_format": 1
     }
   },
   "blocking_fragments_in_ambiguous_by_kind": {
-    "unknown_extra": 352,
+    "unknown_extra": 353,
     "identity_conflict": 25,
     "condition_risk": 11
   },
@@ -98,9 +97,9 @@
   },
   "listings_with_unrecognized_content": 68,
   "blockers_per_ambiguous_listing": {
-    "ambiguous_listings": 76,
+    "ambiguous_listings": 75,
     "listings_by_category_count": {
-      "1": 11,
+      "1": 10,
       "2": 35,
       "3": 21,
       "4": 5,
@@ -113,16 +112,16 @@
       "multiplataforma": 0,
       "precio_por_juego": 0,
       "alias_o_subtitulo": 0,
-      "otro": 1
+      "otro": 0
     },
     "listings_with_category": {
-      "juego_no_reconocido": 70,
+      "juego_no_reconocido": 71,
       "edicion": 20,
       "riesgo_por_juego": 11,
       "multiplataforma": 22,
       "precio_por_juego": 17,
       "alias_o_subtitulo": 17,
-      "otro": 27
+      "otro": 25
     },
     "unlockable_if_category_removed": {
       "juego_no_reconocido": 9,

@@ -5,6 +5,10 @@ name. A clash is a link only with exactly one seed game of that exact canonical
 name, without an IGDB reference, whose platforms are all platforms of the IGDB
 game; any other clash is ambiguous. Two identities are never merged by name.
 Rule 6: aliases go through filter_aliases; each discard is recorded with its reason.
+3B-5: before that, screen_provider_aliases keeps only aliases of an allowed kind that
+are neither file names nor names of another game of the same answer; 3B-7 adds the
+new_words text rule (screen_learned_aliases). 3B-9: "the same name" lets numerals
+change form ("Black Ops III" = "Black Ops 3"), never value.
 """
 
 import json
@@ -16,7 +20,11 @@ from application.interfaces.game_metadata import GameMetadata
 from domain.entities.detected_game import Platform
 from domain.entities.game_catalog_entry import GameCatalogEntry
 from domain.entities.game_record import ReleaseIdentity
-from infrastructure.catalogs.alias_filter import filter_aliases
+from domain.value_objects.numerals import has_name, same_name
+from infrastructure.catalogs.alias_filter import (
+    filter_aliases,
+    screen_learned_aliases,
+)
 from infrastructure.matching.platform_lexical_matcher import PlatformLexicalMatcher
 
 normalize = PlatformLexicalMatcher.normalize_text
@@ -47,8 +55,13 @@ def names_by_game(connection: sqlite3.Connection) -> dict[str, set[str]]:
 
 
 def learn(
-    connection: sqlite3.Connection, platform: Platform, selected: GameMetadata, now: str
+    connection: sqlite3.Connection,
+    platform: Platform,
+    selected: GameMetadata,
+    now: str,
+    candidates: tuple[GameMetadata, ...] = (),
 ) -> LotTitleOutcome:
+    """``candidates`` is the whole provider answer: other games' names are not aliases."""
     names = names_by_game(connection)
     name = normalize(selected.name)
     reference = connection.execute(
@@ -59,10 +72,13 @@ def learn(
         game_id = reference[0]
         if game_id not in names:  # like B09: never confirm an unconfirmed local identity
             return LotTitleOutcome("ambiguous", "unconfirmed_game")
-        if any(name in other for key, other in names.items() if key != game_id):
+        if any(has_name(other, name) for key, other in names.items() if key != game_id):
             return LotTitleOutcome("ambiguous", "name_taken")
-        return _attach(connection, game_id, platform, selected, names, now, "new_release")
-    owners = {game_id for game_id, game_names in names.items() if name in game_names}
+        return _attach(
+            connection, game_id, platform, selected, names, now, "new_release", candidates
+        )
+    # 3B-9: names that differ only in the form of a numeral are the same name.
+    owners = {game_id for game_id, game_names in names.items() if has_name(game_names, name)}
     if not owners:
         game_id = str(uuid4())
         connection.execute(
@@ -71,11 +87,11 @@ def learn(
             (game_id, selected.name, now),
         )
         _reference(connection, selected, game_id)
-        return _attach(connection, game_id, platform, selected, names, now, "new_game")
+        return _attach(connection, game_id, platform, selected, names, now, "new_game", candidates)
     owner = min(owners)
     if len(owners) == 1 and _linkable(connection, owner, selected):
         _reference(connection, selected, owner)
-        return _attach(connection, owner, platform, selected, names, now, "seed_link")
+        return _attach(connection, owner, platform, selected, names, now, "seed_link", candidates)
     return LotTitleOutcome("ambiguous", "name_taken")
 
 
@@ -85,7 +101,7 @@ def _linkable(connection: sqlite3.Connection, game_id: str, selected: GameMetada
     (canonical,) = connection.execute(
         "SELECT canonical_name FROM games WHERE game_id=?", (game_id,)
     ).fetchone()
-    if normalize(canonical) != normalize(selected.name):
+    if not same_name(normalize(canonical), normalize(selected.name)):
         return False
     if connection.execute(
         "SELECT 1 FROM external_game_references WHERE game_id=? AND provider=?",
@@ -116,13 +132,18 @@ def _attach(
     names: dict[str, set[str]],
     now: str,
     reason: str,
+    candidates: tuple[GameMetadata, ...],
 ) -> LotTitleOutcome:
     """Add the filtered aliases and the release of this platform to the game."""
     canonical, aliases_json = connection.execute(
         "SELECT canonical_name, aliases_json FROM games WHERE game_id=?", (game_id,)
     ).fetchone()
     occupied = set().union(*(other for key, other in names.items() if key != game_id))
-    kept, discarded = filter_aliases(canonical, (selected.name, *selected.aliases), occupied)
+    screened, refused = screen_learned_aliases(
+        selected, candidates, (canonical,), frozenset(occupied)
+    )
+    kept, discarded = filter_aliases(canonical, (selected.name, *screened), occupied)
+    discarded = (*refused, *discarded)
     connection.executemany(
         "INSERT OR REPLACE INTO discarded_aliases VALUES (?, ?, ?, ?, ?)",
         ((selected.provider, selected.external_id, alias, why, now) for alias, why in discarded),

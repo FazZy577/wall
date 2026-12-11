@@ -81,6 +81,10 @@
   ],
   "unlabelled_outputs": [
     [
+      "r1-018",
+      "resident evil 2"
+    ],
+    [
       "r1-023",
       "street figther"
     ],
@@ -129,5 +133,5 @@
       "super mario bros u deluxe"
     ]
   ],
-  "candidates": 357
+  "candidates": 358
 }

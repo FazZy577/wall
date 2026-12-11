@@ -49,15 +49,20 @@ def extract_title_candidates(
     listing: CandidateListing,
     detected_games: tuple[DetectedGame, ...],
     platform: Platform | None = None,
+    listing_platforms: tuple[Platform, ...] = (),
 ) -> tuple[TitleCandidate, ...]:
     """Return the unrecognized titles of the lot's item list, once each, in text order.
 
     The platform is the given one, else the single platform of the detected games,
-    else None (several platforms or none: the caller decides).
+    else (3B-8) the listing's own platform when it mentions exactly one, else None
+    (several platforms or none: the caller decides).
     """
     if platform is None:
         platforms = {game.platform for game in detected_games}
-        platform = next(iter(platforms)) if len(platforms) == 1 else None
+        if len(platforms) == 1:
+            platform = next(iter(platforms))
+        elif len(set(listing_platforms)) == 1:
+            platform = listing_platforms[0]
     names = tuple(
         re.compile(rf"\b{re.escape(name)}\b")
         for name in sorted(

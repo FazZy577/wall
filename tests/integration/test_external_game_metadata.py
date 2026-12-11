@@ -39,6 +39,10 @@ pytestmark = pytest.mark.integration
 
 
 def metadata(**changes):
+    # 3B-7: B09 stores aliases through the lot-title screens; the default alias is the
+    # game's Spanish title (exempt from new_words), so B09's own rules keep being tested.
+    aliases = changes.get("aliases", ("Odisea Zyxqv IX: Mas Alla",))
+    changes.setdefault("alias_kinds", ("Spanish title",) * len(aliases))
     return replace(GameMetadata("igdb", "424242", "Zyxqv Odyssey IX: Beyond Stars",
                                 (Platform.PS5,), ("Odisea Zyxqv IX: Mas Alla",),
                                 "main game", source_url="https://www.igdb.com/games/zyxqv"), **changes)

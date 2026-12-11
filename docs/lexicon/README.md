@@ -224,6 +224,161 @@ Quest Deluxe" se queda, "Deluxe" no. Palabras genéricas
 `remastered`, `special edition`, `standard`, `standard edition`, `trilogy`,
 `ultimate`, `ultimate edition`.
 
+## Tipos de alias de IGDB (3B-5)
+
+Antes de las reglas del 3B-2, `screen_provider_aliases`
+(`src/infrastructure/catalogs/alias_filter.py`) filtra cada nombre alternativo
+por lo que IGDB dice de él (`alternative_names.comment`, el tipo de nombre). En
+este orden, y con el motivo guardado en `discarded_aliases`:
+
+1. `file_name`: el alias es un nombre de fichero (`.exe`, `.app`, `.apk`,
+   `.dmg`, `.iso`, `.nsp`, `.xci`…), sea cual sea su tipo. Caso real:
+   `MONOPOLY.exe`, `RiftApart.exe`, `bootstrapper.exe`.
+2. `other_game`: el alias es el nombre o un alias de OTRO juego devuelto en la
+   misma respuesta (sin contar la familia del propio juego: sus ediciones, DLC
+   y ports, y el juego del que deriva). Caso real: `Call of Duty: Warzone` como
+   alias de Call of Duty: Modern Warfare (2019).
+3. `no_kind`: IGDB no da tipo. Regla por defecto: descartar (prudencia).
+4. `name_kind`: el tipo no está en la lista de permitidos. Ejemplos:
+   `working title`, `codename`, `beta title`, `japanese title - romanization`, `other`.
+   Caso real: `Olympus` (nombre en clave de The Sims 4), `Project Z`.
+
+Tipos permitidos (`ALLOWED_ALIAS_KINDS`, sin distinguir mayúsculas), los que
+nombran ESTE juego para un comprador español: `abbreviation`, `acronym`,
+`alternative spelling`, `alternative title` (3B-6), `stylized title`,
+`spanish title`, `english title`, y además `spanish title - translated`,
+`english title - translated` o `- localized`. Un alias permitido sigue
+pasando por los filtros de longitud, palabra genérica, otro juego de la misma
+respuesta y colisión.
+
+Valores de `comment` VISTOS en respuestas reales (3B-6, sonda y primera pasada):
+- Permitidos: `Abbreviation`, `Acronym`, `Alternative spelling`,
+  `Alternative title`, `Stylized title`, `Spanish title`.
+- Descartados (`name_kind`): `Working title`, `Common Name`, `Other`,
+  `Windows Executable`, `Chinese title - simplified`, `Chinese title -
+  traditional`, `Japanese title - original`, `Japanese title - romanization`,
+  `Japanese title - translated`, `Japanese title - stylized`, `Korean title`,
+  `Korean title - alternative`, `Korean title - romanization`, `Korean title -
+  translated`, `Korean Acronym`, `Korean Alias`, `Russian title`, `Russian
+  Title`, `Czech title`, `Polish title`, `French title`, `German title`,
+  `Italian title`, `Dutch title`. Los títulos en alfabetos no latinos y los de
+  otros idiomas siguen fuera.
+- Sin comentario (`no_kind`): aparece en algunos alias.
+
+SIN VERIFICAR: `english title` (y las variantes `- translated`/`- localized`)
+no apareció todavía en una respuesta real. Si IGDB usa otra grafía para un tipo
+permitido, ese alias se descarta como `name_kind` (lado seguro).
+
+Límite conocido (3B-6): IGDB tipifica mal algunos nombres. Con el tipo
+permitido se guardaron `Call of Duty: Warzone` en Modern Warfare (2019),
+`Project Z` (nombre en clave) en Dragon Ball Z: Kakarot, `Assassin's Creed
+Victory` en Syndicate y el título del juego de 2005 en el remaster de Astérix &
+Obélix XXL 2. La regla `other_game` solo ve los juegos de la misma respuesta.
+El 3B-7 lo cierra con la regla de texto siguiente.
+
+### Regla de texto `new_words` (3B-7)
+
+El tipo de IGDB no es fiable, así que después de los motivos anteriores decide el
+TEXTO (`screen_new_words` e `introduces_new_words` en `alias_filter.py`). Un alias
+se guarda solo si cada palabra suya (normalizada) es:
+
+1. una palabra del nombre del juego (el canónico del registro o el de IGDB);
+2. una palabra vacía (`the`, `of`, `and`, `de`, `la`, `y`…) o un signo;
+3. un numeral igual a otro del nombre (`v` = `5` = `five`, `iv` = `4` = `iiii`);
+4. la sigla de un tramo seguido de palabras del nombre, que puede saltarse las
+   vacías y terminar en un numeral del nombre (`gta`, `tlou`, `ac`, `mgs5`);
+5. palabras del nombre escritas juntas o separadas (`watchdogs`, `snipper clips`);
+   las tildes, guiones y dos puntos ya desaparecen al normalizar.
+
+Además debe traer al menos una palabra distintiva: palabras vacías y numerales
+solos (`The V`) no nombran nada. Si no cumple, el motivo es `new_words`.
+
+Excepción: los tipos `Spanish title` y `English title` (y sus variantes
+`- translated`/`- localized`) no pasan por esta regla, porque las traducciones
+son como escriben los usuarios en Wallapop; sí pasan por todas las demás.
+`Alternative title` sigue permitido como tipo, pero sujeto a esta regla.
+
+| Alias | Nombre del juego | Resultado |
+|---|---|---|
+| `GTA V` | Grand Theft Auto V | se guarda (sigla + numeral) |
+| `Grand Theft Auto Five` | Grand Theft Auto V | se guarda (numeral) |
+| `TLOU` | The Last of Us | se guarda (sigla con palabras vacías) |
+| `Civilization VI` | Sid Meier's Civilization VI | se guarda (palabras del nombre) |
+| `Los Sims 4` (`Spanish title`) | The Sims 4 | se guarda (traducción) |
+| `Call of Duty: Warzone` | Call of Duty: Modern Warfare | `new_words` |
+| `Project Z` | Dragon Ball Z: Kakarot | `new_words` |
+| `Assassin's Creed Victory` | Assassin's Creed Syndicate | `new_words` |
+| `Call of Duty 2019` | Call of Duty: Modern Warfare | `new_words` (2019 no está) |
+| `Civ 6` | Sid Meier's Civilization VI | `new_words` (una palabra cortada no es sigla) |
+
+Coste aceptado: se pierden alias buenos con palabras propias (`Killzone 4`,
+`Formula One 2010`, `Back for Blood`, `Civ 6`). El juego se sigue encontrando
+por su nombre.
+
+Ambos aprendizajes usan los mismos filtros (`screen_learned_aliases` y después
+`filter_aliases`): el de títulos de lote y, desde el 3B-7, el de anuncios de un
+solo juego (B09).
+
+### Alias que señalan a la saga (3B-8)
+
+Después de `new_words`, `screen_learned_aliases` aplica dos reglas más, a todos
+los tipos (también a las traducciones):
+
+1. `drops_numeral`: un alias nunca quita un numeral del nombre (`V`, `5`, `2`…),
+   en ninguna de sus formas equivalentes (`v` = `5` = `five`, o al final de una
+   sigla: `mgs5`, `ppt2`). `Metal Gear Solid` para Metal Gear Solid V, `Los Sims`
+   para The Sims 4 y también `The Phantom Pain` para Metal Gear Solid V: The
+   Phantom Pain (quita la `V`) caen.
+2. `series_prefix`: un alias que quita el subtítulo (lo que va detrás de `:` o
+   ` - `), o que es la sigla de un tramo que lo deja fuera, solo se guarda si
+   NINGÚN otro juego de la misma respuesta de IGDB (fuera de la familia del
+   propio juego: sus ediciones, DLC y ports) ni del registro tiene un nombre o
+   alias que empiece por él. Se compara el alias normalizado y, salvo en las
+   traducciones, lo que sus palabras representan del nombre (`mgsv` → `metal gear
+   solid v`). Un alias que solo comparte un numeral o palabras vacías con la
+   cabeza del nombre no la nombra.
+
+| Alias | Nombre del juego | Otro juego | Resultado |
+|---|---|---|---|
+| `Metal Gear Solid V`, `MGSV` | Metal Gear Solid V: The Phantom Pain | Metal Gear Solid V: Ground Zeroes | `series_prefix` |
+| `MGSV: TPP` | Metal Gear Solid V: The Phantom Pain | Ground Zeroes | se guarda (mantiene el subtítulo) |
+| `Snipperclips` | Snipperclips: Cut It Out, Together! | ninguno | se guarda |
+| `Snipperclips` | Snipperclips: Cut It Out, Together! | Snipperclips Plus | `series_prefix` |
+| `Metal Gear Solid` | Metal Gear Solid V | — | `drops_numeral` |
+| `UFC 3`, `Civilization VI` | EA Sports UFC 3, Sid Meier's Civilization VI | — | se guardan (quitan un prefijo, no el número ni un subtítulo) |
+
+En B09 (3B-8) la colisión con otro juego se comprueba sobre los alias YA
+filtrados: un alias descartado no bloquea el aprendizaje; el nombre sigue
+bloqueándolo.
+
+### Numerales: una sola equivalencia (3B-9)
+
+`domain/value_objects/numerals.py` decide qué es un numeral y cuándo dos son el
+mismo: cifras, romanos de `i` a `xx` (y `iiii`, el 4 estilizado de "Black Ops
+IIII"), palabras `one`…`twenty` y `uno`…`veinte`; y años: dos cifras = el año
+19xx/20xx que acaba en ellas (`06` = `2006`, `17` = `2017`, nunca `06` = `2003`).
+`zero` no es numeral. Lo usan:
+
+- el detector aproximado: una coincidencia aproximada solo vale si los numerales
+  del texto y del nombre son equivalentes (si uno tiene y el otro no, tampoco);
+- el registro: dos nombres que solo cambian la forma de un numeral son el mismo
+  nombre para el enlace con la semilla, KNOWN, nombre ocupado y la colisión de
+  alias (`Black Ops III` = `Black Ops 3`; `Black Ops II` ≠ `Black Ops III`);
+- el filtro de alias: `drops_numeral` y `new_words` (`EA FC 2024` ya no quita el
+  `24` de `EA Sports FC 24`).
+
+3B-10: la equivalencia BLOQUEA (nombre ocupado, colisión de alias, rechazo de
+coincidencias aproximadas) y nunca CONFIRMA una identidad sin IGDB. KNOWN exige el
+nombre IDÉNTICO tras la normalización ("mega man 10" no es KNOWN por "Mega Man X");
+el enlace con la semilla por numeral equivalente solo pasa tras consultar IGDB y con
+el guardia de plataformas (las de la semilla, subconjunto de las del candidato); si
+no, AMBIGUOUS `name_taken`. Una coincidencia aproximada aceptada por numeral
+equivalente sigue siendo FUZZY_MATCH: no es comparable ni resuelve el anuncio.
+
+La coincidencia del título del lote con un juego sigue usando TODOS los nombres
+de IGDB (también los descartados aquí): este filtro decide solo qué alias se
+guardan para detectar el juego en anuncios futuros.
+
 ## Fuera de alcance (no tocado en 3A-1)
 
 - Subtítulos en español y alias de títulos → 3B.

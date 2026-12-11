@@ -166,10 +166,10 @@ class TestFuzzyGameDetector:
         listing = ListingText(title="Grand Theft Auto PS4", description="")
         games = detector.detect_games(listing)
 
-        assert len(games) >= 1
-        # Should match GTA V
+        # 3B-9 (user decision): a text without a numeral is not an approximate match
+        # of a numbered title; until 3B-8 this guessed "Grand Theft Auto V".
         gta_matches = [g for g in games if "Grand Theft Auto V" in g.canonical_name]
-        assert len(gta_matches) >= 1
+        assert gta_matches == []
 
     def test_detect_rdr2(self, detector: FuzzyGameDetector) -> None:
         """Test RDR2 detection."""

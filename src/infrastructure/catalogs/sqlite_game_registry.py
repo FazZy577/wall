@@ -22,6 +22,8 @@ from domain.entities.game_record import (
 )
 from domain.interfaces.game_names import IGameNameSource, names_of_identity
 from domain.interfaces.game_registry import IGameRegistry
+from domain.value_objects.numerals import has_name
+from infrastructure.catalogs.alias_filter import filter_aliases, screen_learned_aliases
 from infrastructure.catalogs.title_learning import LotTitleOutcome, learn
 from infrastructure.matching.platform_lexical_matcher import PlatformLexicalMatcher
 
@@ -195,18 +197,23 @@ class SqliteGameRegistry(IGameRegistry, IGameNameSource, IMetadataResolutionStor
                            WHERE g.status='confirmed'"""
                     ).fetchall()
                     normalize = PlatformLexicalMatcher.normalize_text
-                    proposed_names = {normalize(name) for name in (selected.name, *selected.aliases)}
                     existing_names = {
                         normalize(name) for row in collisions
                         for name in (row[0], *json.loads(row[1]), *json.loads(row[2] or "[]"))
                     }
-                    if proposed_names & existing_names:
+                    # 3B-7: the same alias screens as lot-title learning; 3B-8: collisions
+                    # are checked on the screened aliases (a discarded one blocks nothing).
+                    kept, discarded = self._screened_aliases(selected, candidates, selected.name,
+                                                             existing_names)
+                    proposed_names = {normalize(name) for name in (selected.name, *kept)}
+                    if any(has_name(existing_names, name) for name in proposed_names):
                         status = "ambiguous"
                     else:
                         game_id = str(uuid4())
+                        self._record_discards(connection, selected, discarded)
                         connection.execute("""INSERT INTO games (game_id, canonical_name, aliases_json,
                             status, source, learned_at) VALUES (?, ?, ?, 'confirmed', 'igdb', ?)""",
-                                           (game_id, selected.name, json.dumps(selected.aliases),
+                                           (game_id, selected.name, json.dumps(kept),
                                             datetime.now(UTC).isoformat()))
                         connection.execute("INSERT INTO external_game_references VALUES (?, ?, ?)",
                                            (selected.provider, selected.external_id, game_id))
@@ -217,19 +224,21 @@ class SqliteGameRegistry(IGameRegistry, IGameNameSource, IMetadataResolutionStor
                         FROM games g LEFT JOIN game_releases r ON r.game_id=g.game_id
                         WHERE g.status='confirmed' AND g.game_id<>?""", (ref[0],)).fetchall()
                     normalize = PlatformLexicalMatcher.normalize_text
-                    incoming_names = {normalize(name) for name in (selected.name, *selected.aliases)}
                     occupied_names = {
                         normalize(name) for row in other_names
                         for name in (row[0], *json.loads(row[1]), *json.loads(row[2] or "[]"))
                     }
-                    if incoming_names & occupied_names:
+                    previous = connection.execute("SELECT canonical_name,aliases_json FROM games WHERE game_id=?",
+                                                  (ref[0],)).fetchone()
+                    kept, discarded = self._screened_aliases(selected, candidates, previous[0],
+                                                             occupied_names)
+                    incoming_names = {normalize(name) for name in (selected.name, *kept)}
+                    if any(has_name(occupied_names, name) for name in incoming_names):
                         status = "ambiguous"
                         ref = None
                     else:
-                        previous = connection.execute("SELECT canonical_name,aliases_json FROM games WHERE game_id=?",
-                                                      (ref[0],)).fetchone()
-                        aliases = tuple(dict.fromkeys((*json.loads(previous[1]), selected.name, *selected.aliases)))
-                        aliases = tuple(alias for alias in aliases if alias != previous[0])
+                        self._record_discards(connection, selected, discarded)
+                        aliases = tuple(dict.fromkeys((*json.loads(previous[1]), *kept)))
                         connection.execute("UPDATE games SET aliases_json=? WHERE game_id=?",
                                            (json.dumps(aliases), ref[0]))
                 if ref is not None:
@@ -262,10 +271,43 @@ class SqliteGameRegistry(IGameRegistry, IGameNameSource, IMetadataResolutionStor
                 ))
         return entry
 
+    @staticmethod
+    def _screened_aliases(
+        selected: GameMetadata,
+        candidates: tuple[GameMetadata, ...],
+        canonical: str,
+        occupied: set[str],
+    ) -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
+        """B09 aliases through every screen of lot-title learning: (kept, discarded).
+
+        ``occupied`` holds the normalized names of the OTHER games. The provider's own
+        name is offered too: it becomes an alias when it differs from the canonical name.
+        """
+        screened, refused = screen_learned_aliases(
+            selected, candidates, (canonical,), frozenset(occupied)
+        )
+        kept, discarded = filter_aliases(canonical, (selected.name, *screened), occupied)
+        return kept, (*refused, *discarded)
+
+    @staticmethod
+    def _record_discards(
+        connection: sqlite3.Connection,
+        selected: GameMetadata,
+        discarded: tuple[tuple[str, str], ...],
+    ) -> None:
+        now = datetime.now(UTC).isoformat()
+        connection.executemany(
+            "INSERT OR REPLACE INTO discarded_aliases VALUES (?, ?, ?, ?, ?)",
+            ((selected.provider, selected.external_id, alias, why, now) for alias, why in discarded),
+        )
+
     def known_releases(self, query: str, platform: Platform) -> tuple[GameCatalogEntry, ...]:
         """Confirmed releases of this platform whose game has exactly this normalized name.
 
         One entry per game: two different games with the name are two entries.
+        3B-10: the IDENTICAL normalized name only. KNOWN confirms an identity without
+        IGDB, so a name that is only equivalent by the form of a numeral ("mega man 10"
+        for "Mega Man X") is not KNOWN: IGDB is asked and the usual rules apply.
         """
         normalize = PlatformLexicalMatcher.normalize_text
         with closing(sqlite3.connect(self.database_path)) as connection:
@@ -306,8 +348,11 @@ class SqliteGameRegistry(IGameRegistry, IGameNameSource, IMetadataResolutionStor
         """
         if (selected is None) == (status == "confirmed"):
             raise ValueError("A selected identity goes with the 'confirmed' status only")
+        # 3B-5: a same-name port joins its parent, so the selected identity is a
+        # candidate's identity (by id) carrying the platforms of both rows.
         if selected is not None and (
-            selected not in candidates or platform not in selected.platforms
+            selected.external_id not in {candidate.external_id for candidate in candidates}
+            or platform not in selected.platforms
         ):
             raise ValueError("Selected metadata must be a candidate of this platform")
         now = datetime.now(UTC).isoformat()
@@ -317,7 +362,7 @@ class SqliteGameRegistry(IGameRegistry, IGameNameSource, IMetadataResolutionStor
             connection.execute("BEGIN IMMEDIATE")
             if selected is not None:
                 connection.execute("SAVEPOINT learn_lot_title")
-                outcome = learn(connection, platform, selected, now)
+                outcome = learn(connection, platform, selected, now, candidates)
                 if outcome.entry is None:
                     connection.execute("ROLLBACK TO learn_lot_title")
                 connection.execute("RELEASE learn_lot_title")

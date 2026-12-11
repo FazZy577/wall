@@ -199,8 +199,13 @@ async def test_expired_metadata_adds_verified_alias_but_preserves_ids_and_local_
     clock, store, provider, cache, detector, resolver = setup(tmp_path)
     assert await resolver.resolve(listing())
     original = store.list_games()[0].release_identity
-    new_alias = "Zyxqv Beyond Horizons"
-    provider.search.return_value = (metadata(aliases=(*metadata().aliases, new_alias)),)
+    new_alias = "Zyxqv Odyssey 9: Beyond Stars"  # 3B-7: a numeral spelling passes new_words
+    provider.search.return_value = (
+        metadata(
+            aliases=(*metadata().aliases, new_alias),
+            alias_kinds=("Spanish title", "Alternative spelling"),
+        ),
+    )
     clock.advance(604800)
     assert await resolver.begin_run() == ()
     after = detector.detect_games(ListingText(f"{new_alias} PS5", ""))[0]
@@ -214,13 +219,17 @@ async def test_refresh_rejects_alias_of_another_identity_and_preserves_existing_
     clock, store, provider, _, detector, resolver = setup(tmp_path)
     assert await resolver.resolve(listing())
     original = store.list_games()[0]
-    store.save_game(GameRecord("other", "Other Identity", status=IdentityStatus.CONFIRMED))
+    store.save_game(GameRecord("other", "Otra Identidad IX", status=IdentityStatus.CONFIRMED))
     store.save_release(ReleaseIdentity("other", "other-release", Platform.PS5))
-    provider.search.return_value = (metadata(aliases=("Other Identity",)),)
+    provider.search.return_value = (metadata(aliases=("Otra Identidad IX",)),)
     clock.advance(604800)
     assert await resolver.begin_run() == ()
     assert store.get_game(original.release_identity.game_id).aliases == metadata().aliases
-    assert rows(store.database_path, "SELECT status FROM metadata_resolutions ORDER BY attempt_id DESC LIMIT 1") == [("ambiguous",)]
+    # (3B-8: the alias keeps the name's numeral, so the collision is what refuses it.)
+    # 3B-8 (user decision): the colliding alias is discarded and the refresh goes on;
+    # until 3B-7 the raw alias made the refresh ambiguous.
+    assert rows(store.database_path, "SELECT status FROM metadata_resolutions ORDER BY attempt_id DESC LIMIT 1") == [("confirmed",)]
+    assert ("Otra Identidad IX", "collision") in rows(store.database_path, "SELECT alias, reason FROM discarded_aliases")
     assert detector.detect_games(ListingText(listing().title, ""))[0].release_identity == original.release_identity
 
 

@@ -12,6 +12,7 @@ from domain.entities.game_identity import GameIdentity
 from domain.entities.game_record import MediaFormat
 from domain.interfaces.game_catalog import IGameCatalog
 from domain.interfaces.game_detector import IGameDetector, ListingText
+from domain.value_objects.numerals import same_numerals
 from infrastructure.matching.game_text import split_game_text
 from infrastructure.matching.platform_lexical_matcher import (
     PlatformLexicalMatcher,
@@ -103,6 +104,20 @@ class FuzzyGameDetector(IGameDetector):
                 )
 
         return self._deduplicate_and_sort(detected_games)
+
+    def listing_platforms(self, listing_text: ListingText) -> tuple[Platform, ...]:
+        """The distinct platforms of the title and the description, in text order (3B-8).
+
+        The same lexical matcher and compatibility rule as detection: "compatible con
+        PS5" is not a platform of the listing.
+        """
+        found: dict[Platform, None] = {}
+        for text in (listing_text.title, listing_text.description):
+            normalized = self._normalize_text(text)
+            for mention in self._platform_matcher.find_mentions(normalized):
+                if not self._is_compatibility_mention(normalized, mention):
+                    found.setdefault(mention.platform)
+        return tuple(found)
 
     def refresh(self) -> None:
         """Publish a fully built snapshot after a confirmed registry transaction."""
@@ -365,7 +380,16 @@ class FuzzyGameDetector(IGameDetector):
             # Compare the whole residual phrase: token_set_ratio gives 100 to
             # a single shared word and can invent games from incomplete names.
             score = fuzz.token_sort_ratio(variant.normalized_text, text)
-            if score > best_score:
+            # 3B-9: an approximate match never changes the numerals ("formula one 06"
+            # is not "formula one 2003"; "fifa 18" is not "fifa 19"). Checked only for
+            # a better score: the result is the same, the cost is not.
+            # 3B-10: one accepted by an EQUIVALENT numeral ("black ops iii" for "Black
+            # Ops 3") stays a FUZZY_MATCH, and a FUZZY_MATCH never confirms: it is not
+            # a comparable (RuleBasedComparableFilter), a single one leaves the listing
+            # for identity resolution (needs_identity_resolution) and its text stays
+            # unresolved in a lot (sale terms). Tested in
+            # tests/unit/test_fuzzy_numeral_never_confirms_3b10.py.
+            if score > best_score and same_numerals(variant.normalized_text, text):
                 best_score = score
                 best_match_text = variant.normalized_text
         if best_score < self.MIN_CONFIDENCE_THRESHOLD:

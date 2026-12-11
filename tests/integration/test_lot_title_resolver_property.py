@@ -9,7 +9,15 @@ resolution the games table must keep these invariants:
 1. one IGDB reference per game and per IGDB id (a seed game is linked at most once);
 2. games only grow by LEARNED "new_game" results (a link or a release adds no game);
 3. every LEARNED result is the ONE exact main game of that platform (precision 100 %);
+   since 3B-5: an edition, bundle or pack of a matched game does not compete with it,
+   and a same-name port or remaster is learned as its parent game;
 4. the names of a game touched by the resolver never belong to another game.
+3B-9: the vocabulary also writes numerals in other forms ("Star Road II", "Star Road
+Two", "Star Road 3"); "the same name" lets a numeral change form, never value, so
+invariant 4 compares names up to that, and
+5. a LEARNED result points to a game whose canonical name is the SAME title as the
+   learned identity (an independent table, not the production helper, says which
+   names are one title): a link never joins "Star Road 2" and "Star Road III".
 """
 
 import random
@@ -25,18 +33,45 @@ from domain.entities.detected_game import Platform
 from domain.entities.game_catalog_entry import GameCatalogEntry
 from domain.entities.game_record import ReleaseIdentity
 from domain.entities.title_candidates import TitleCandidate
+from domain.value_objects.numerals import has_name
 from infrastructure.catalogs.sqlite_game_registry import SqliteGameRegistry
 from infrastructure.matching.platform_lexical_matcher import PlatformLexicalMatcher
 from infrastructure.metadata.scheduled_provider import ScheduledMetadataProvider
 from infrastructure.metadata.title_resolver import MetadataTitleResolver
-from tests.integration.test_lot_title_resolver import Clock, FakeProvider
+from tests.integration.test_lot_title_resolver import RELEASED, Clock, FakeProvider
 
 pytestmark = pytest.mark.integration
 
-NAMES = ("Star Road", "Star Road 2", "Moon Fall", "Doom", "Kart Party", "Kart")
+NAMES = (
+    "Star Road",
+    "Star Road 2",
+    "Moon Fall",
+    "Doom",
+    "Kart Party",
+    "Kart",
+    # 3B-9: the same and different numerals in other forms.
+    "Star Road II",
+    "Star Road Two",
+    "Star Road 3",
+    "Star Road III",
+)
 PLATFORMS = (Platform.PS4, Platform.PS5, Platform.SWITCH, Platform.SWITCH_2)
 TYPES = ("main game", "main game", "remake", "port", "dlc", "bundle")
 LEARNABLE = {"main game", "remake", "remaster", "port"}
+KINDS = ("abbreviation", "working title", "")
+# Invariant 5's oracle, written by hand: which vocabulary names are one title.
+TITLE = {
+    "star road": "SR",
+    "star road 2": "SR2",
+    "star road ii": "SR2",
+    "star road two": "SR2",
+    "star road 3": "SR3",
+    "star road iii": "SR3",
+    "moon fall": "MF",
+    "doom": "DOOM",
+    "kart party": "KP",
+    "kart": "K",
+}
 normalize = PlatformLexicalMatcher.normalize_text
 
 
@@ -45,6 +80,12 @@ def random_answer(rng: random.Random, next_id: list[int]) -> tuple[GameMetadata,
     for _ in range(rng.randint(0, 4)):
         next_id[0] += 1
         aliases = tuple(rng.sample(NAMES + ("SR", "2", "PS4", "Deluxe"), rng.randint(0, 2)))
+        # 3B-5: rows derive from an earlier row of the same answer, carry alias kinds
+        # and a release date (sometimes none or a future one).
+        parent = (
+            rng.choice([game.external_id for game in games]) if games and rng.random() < 0.3 else ""
+        )
+        released = rng.choices((RELEASED, None, 2_000_000_000), (0.85, 0.1, 0.05))[0]
         games.append(
             GameMetadata(
                 "igdb",
@@ -54,6 +95,9 @@ def random_answer(rng: random.Random, next_id: list[int]) -> tuple[GameMetadata,
                 aliases,
                 rng.choice(TYPES),
                 rng.random() < 0.15,
+                parent_external_id=parent,
+                alias_kinds=tuple(rng.choice(KINDS) for _ in aliases),
+                first_release_date=released,
             )
         )
     return tuple(games)
@@ -78,15 +122,34 @@ def seed_registry(registry: SqliteGameRegistry, rng: random.Random) -> None:
 def expected_unique_match(
     query: str, platform: Platform, answer: tuple[GameMetadata, ...]
 ) -> GameMetadata | None:
+    def learnable(game: GameMetadata) -> bool:
+        return game.content_type in LEARNABLE and not game.edition
+
     matches = [
         game
         for game in answer
         if platform in game.platforms
         and query in {normalize(name) for name in (game.name, *game.aliases)}
     ]
-    if len(matches) != 1 or matches[0].content_type not in LEARNABLE or matches[0].edition:
+    principals = {game.external_id for game in matches if learnable(game)}
+    matches = [
+        game
+        for game in matches
+        if not (
+            game.parent_external_id in principals
+            and (game.edition or game.content_type == "bundle")
+        )
+    ]
+    if len(matches) != 1 or not learnable(matches[0]):
         return None
-    return matches[0]
+    (match,) = matches
+    if match.content_type in {"port", "remaster"} and match.parent_external_id:
+        parent = next(
+            (g for g in answer if g.external_id == match.parent_external_id and learnable(g)), None
+        )
+        if parent is not None and normalize(parent.name) == normalize(match.name):
+            return parent
+    return match
 
 
 def names_by_game(path: Path) -> dict[str, set[str]]:
@@ -107,7 +170,7 @@ def names_by_game(path: Path) -> dict[str, set[str]]:
     return names
 
 
-@pytest.mark.parametrize("seed", range(12))
+@pytest.mark.parametrize("seed", range(24))
 @pytest.mark.asyncio
 async def test_two_identities_are_never_merged_by_name(tmp_path: Path, seed: int) -> None:
     rng = random.Random(seed)
@@ -158,12 +221,24 @@ async def test_two_identities_are_never_merged_by_name(tmp_path: Path, seed: int
             assert result.entry is not None and result.entry.release_identity is not None
             game_id = result.entry.release_identity.game_id
             assert (expected.external_id, game_id) in references
+            # 5. the game it points to is the same title.
+            with closing(sqlite3.connect(path)) as connection:
+                (canonical,) = connection.execute(
+                    "SELECT canonical_name FROM games WHERE game_id=?", (game_id,)
+                ).fetchone()
+            assert TITLE[normalize(canonical)] == TITLE[normalize(expected.name)], (
+                seed,
+                step,
+                canonical,
+                expected.name,
+            )
             touched.add(game_id)
         # 4. a touched game shares no name with any other game.
         for game_id in touched:
             for other, names in games_after.items():
                 if other != game_id:
-                    assert not games_after[game_id] & names, (seed, step, game_id, other)
+                    shared = [name for name in games_after[game_id] if has_name(names, name)]
+                    assert not shared, (seed, step, game_id, other, shared)
     # The seed games themselves were never renamed or merged.
     for game_id, names in seed_names.items():
         assert names <= names_by_game(path)[game_id]
