@@ -1,8 +1,8 @@
 # Estado del proyecto wallapop-arbitrage
 
-Última actualización: 2026-12-11, tras P-1 (primera prueba real supervisada
-con Wallapop: terminó con código 70 por un fallo de codificación del informe;
-pendiente de revisión).
+Última actualización: 2026-12-11, tras ROB-2 (arreglos de la primera prueba
+real P-1: el informe ya no puede tumbar la ejecución, traza en el código 70,
+enlaces reales, datos de contacto tachados y log por petición).
 Este documento es la fuente de verdad del estado actual. Se lee al empezar
 cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 
@@ -61,7 +61,7 @@ cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 - Sin commit ni push salvo petición explícita.
 
 ## 3. Estado git
-Verificado con `git` el 2026-12-11, tras ROB-1.
+Verificado con `git` el 2026-12-11, tras ROB-2.
 - Rama `feat/multiplatform-support`, subida a `origin/feat/multiplatform-support`.
   `main` sin tocar (`f76897a`, igual que `origin/main`).
 - **Todo el trabajo está commiteado y subido.** Commits del sub-bloque 1C sobre
@@ -199,6 +199,20 @@ Verificado con `git` el 2026-12-11, tras ROB-1.
   - Antes de cada commit, sobre el índice: 0 apariciones de las credenciales
     del entorno, sin `Bearer`, `access_token` ni correo, ningún fichero de
     `output/` ni JSON con forma de respuesta de IGDB.
+- Commits de ROB-2 sobre `cdcd149` (P-1 no cambió código; línea base en un
+  worktree limpio de `cdcd149`: 4 208, mypy 0, ruff 7), cada uno verificado en
+  su propio worktree normal (suite completa, mypy 0, ruff 7 `UP017`):
+  | Commit | Mensaje | Suite |
+  |---|---|---|
+  | `658c897` | fix(report): JSON first, terminal can never fail the run, trace on internal error, real links, contact redaction, request log (ROB-2) | 4 290 |
+  | este commit | docs: project state after ROB-2 | 4 290 |
+  - Un solo commit de código: `main.py` y los informes llevan a la vez la
+    salida segura, el tachado y el resumen de pausas, así que por separado no
+    quedan en verde.
+  - Antes de cada commit, sobre el índice: 0 apariciones de las credenciales
+    del entorno, sin `Bearer`, `access_token` ni correo real, ningún fichero
+    de `output/`, ninguna URL de wallapop.com con id real (solo sintéticos) y
+    solo teléfonos y correos sintéticos (`example.com`) en los tests.
 - **Stash eliminado** tras el push. Era `54eeb9386f05a6f79a725348c5e4f8c7a4598173`
   (base `26bfdbb`, equivalente al contenido de `b4cb6c5` más
   `CORRECTION_PLAN.md` y el fichero basura `covery)…`). Exportado y comprobado en
@@ -232,6 +246,7 @@ Verificado con `git` el 2026-12-11, tras ROB-1.
   - `pre-3B5`, `pre-3B6`, `pre-3B7`, `pre-3B8`, `pre-3B9` y `pre-3B10`: antes de cada uno de esos sub-bloques.
   - `pre-3B2commit` (425): con 3B-4 a 3B-10 sin commitear, antes de 3B-commit 2.
   - `pre-ROB1` (411): árbol limpio en `8faaae2`, antes de ROB-1.
+  - `pre-ROB2` (415): árbol limpio en `cdcd149`, antes de ROB-2.
 
 ## 4. Historial
 Números de suite: `pytest -m "not live"` (4 deseleccionados `live`).
@@ -1054,6 +1069,68 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
      anuncio (texto del vendedor, que puede contener datos de contacto);
      revisar frente a la regla de ROB-1 de no guardar datos de vendedores.
 
+### ROB-2: lo que rompió P-1 (2026-12-11, offline, commit `658c897`)
+- **Informe**: el JSON se escribe primero (atómico, como antes) y después la
+  terminal. La terminal no puede cambiar el código de salida ni lanzar: se
+  pasa stdout a UTF-8 con `errors="replace"` si se puede; si no, se sustituye
+  lo que su codificación no admite; cualquier otro fallo (también al pintar
+  el informe) deja solo un aviso en stderr. El texto fijo del informe es
+  ASCII ("support >= 3", "+/-", "via IGDB", "Titulos de lote"); los títulos
+  de los anuncios siguen como son.
+- **Código 70**: deja siempre `error_trace.txt` junto al JSON (o en
+  `output/run-<hora UTC>/` junto a la config si no hay `json_path`) con solo
+  tipos de excepción (y su cadena de causas), ficheros (últimas 3 partes de la
+  ruta), líneas y funciones; nunca el mensaje de la excepción, argumentos ni
+  variables, porque el mensaje puede citar un título, una búsqueda o una
+  credencial. Además un JSON mínimo (`internal_error: true`, `error_type`,
+  `trace_path`, `run_status` de la ejecución o del pacer) en `json_path` o,
+  si el JSON completo ya se escribió o no hay `json_path`, en
+  `scan_error.json`: un JSON completo nunca se sustituye por el mínimo. La
+  terminal dice dónde está la traza.
+- **Enlaces**: el campo real es `web_slug` (formato `texto-número`; 160
+  enlaces de R1 y 3-0 lo usan, ninguno es solo el id). Sin `web_slug`: en la
+  terminal "URL: no disponible (id X)" y en el JSON `"url": null` (antes
+  cadena vacía; `schema_version` sigue en 2). Nunca se construye una dirección
+  con el id. **Error de la entrega de P-1**: los 3 enlaces `/item/<id>` que
+  di salían de mi repetición, que ponía `web_slug = id`; no eran enlaces
+  reales. P-1 no guardó `web_slug`, así que esos enlaces no se pueden
+  recuperar sin otra ejecución live.
+- **Datos de contacto** (`domain/contact_redaction.py`): se tachan teléfonos
+  [TELEFONO], correos [EMAIL] y contactos de mensajería [CONTACTO] en título y
+  descripción antes de escribir en la base (observaciones, título provisional
+  del catálogo, candidatos no reconocidos, resoluciones de metadatos, lista de
+  vigilancia y su migración) y en todo texto del vendedor de los informes.
+  Regla: teléfono = 9 dígitos que empiezan por 6-9, juntos o en grupos 3-3-3,
+  3-2-2-2 o 2-3-2-2 con un espacio, punto o guion, con +34 o 0034 opcional, y
+  sin otro dígito pegado (ni tras un separador); correo = `local@dominio.tld`;
+  mensajería = enlaces `wa.me/`, `t.me/`, `telegram.me/` (con o sin https y
+  www) y `@usuario` de 3 o más caracteres. No toca precios ("15€", "1.000
+  €"), años, códigos (HAC-P-AAAAA, CUSA-12345), números de 4-6 cifras, "lote
+  de 12", ids de 10 cifras ni EAN-13. La huella de versión del anuncio se
+  sigue calculando con el texto original (el recuento de vistas no cambia).
+  Residuos: tres números de 3 cifras seguidos que empiecen por 6-9 ("700 800
+  900") se tachan como teléfono; el slug del enlace público lo escribe
+  Wallapop a partir del título; los fragmentos que van a IGDB no se tachan
+  (IGDB fuera de alcance).
+- **Log por petición**: `requests.log` junto al informe, una línea por
+  petición (`request=N kind=search|page|comparables at=<UTC> pause=…s
+  duration=…s outcome=…`), sin palabras de búsqueda, URLs ni datos de
+  anuncios. El `run_status` del JSON trae `pauses` (mín/media/máx/número) y
+  `requests`; la terminal, "Pauses between requests: min … s, mean … s, max
+  … s (n)". El pacer y su política de parada no cambian (solo miden).
+- Repetición offline de P-1 **sin forzar UTF-8** (stdout cp1251), con las
+  respuestas guardadas y sin inventar `web_slug`: código 0, JSON completo
+  (`run_status` COMPLETE, 3 peticiones), 0 teléfonos y 0 correos en las
+  salidas, el único enlace del informe sale "no disponible (id …)".
+- Pruebas: 82 nuevas (4 208 → 4 290) (tachado con edge-case-generator, persistencia, CLI
+  cp1251/stdout que falla/traza/enlaces/log, tiempos del pacer). Benchmarks
+  idénticos sin `--write`; fixtures sin tocar.
+- **f) ¿Discovery admite consultas de texto libre? NO.** `discovery_platforms`
+  solo acepta plataformas (las consultas son sus nombres) y el modo canónico
+  usa juegos del catálogo; "lote juegos …" necesita el bloque 5.
+- Destino de los hallazgos de P-1: H1, H2, H4 y la parte de contacto de H6,
+  resueltos aquí; H3 → bloque 5; H6 → 3A-3; H5 → 3E.
+
 ## 5. Decisiones de producto
 - **Tipos de fragmento** (`SaleFragmentKind`): `KNOWN_ITEM`, `NOISE`,
   `COUNT_CLAIM`, `CONTEXT_REFERENCE`, `UNKNOWN_EXTRA`, `COUNT_CONFLICT`,
@@ -1419,7 +1496,11 @@ de docs). Marcadores:
 parcial marcado y códigos de salida 9-11).
 **P-1 hecho** (una ejecución live: 3 peticiones OK, sin bloqueo; código 70 por
 la codificación del informe, reproducido offline; 6 hallazgos).
-**Siguiente: pendiente de revisión de P-1.**
+**ROB-2 TERMINADO, commiteado y subido** (JSON primero, terminal que no
+tumba la ejecución, traza y JSON mínimo en el 70, enlaces solo desde
+`web_slug`, datos de contacto tachados antes de persistir, log por petición).
+Discovery no admite texto libre.
+**Siguiente: 5-1: búsqueda de lotes por texto libre.**
 
 ## 10. Correcciones al documento de contexto antiguo
 - **El clasificador con IA nunca existió.** Sin rastro de `anthropic`, LLM ni
