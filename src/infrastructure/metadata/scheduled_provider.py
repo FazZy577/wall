@@ -19,6 +19,7 @@ from application.interfaces.game_metadata import (
     MetadataTruncated,
     MetadataUnavailable,
 )
+from domain.contact_redaction import redact_contact_data
 from domain.entities.candidate_listing import CandidateListing
 from domain.entities.detected_game import Platform
 from infrastructure.metadata.query import extract_metadata_query, unsupported_metadata_listing
@@ -98,7 +99,9 @@ class ScheduledMetadataProvider(IGameMetadataProvider, IMetadataSchedule):
                 continue
             query, platform = extracted
             connection.execute("INSERT OR IGNORE INTO metadata_watchlist VALUES (?,?,?,?,?,?,?,?,?)",
-                               (self.provider_name, query, platform.value, *row[:5], datetime.fromisoformat(row[5]).timestamp()))
+                               (self.provider_name, query, platform.value, row[0],
+                                redact_contact_data(row[1]), redact_contact_data(row[2]), *row[3:5],
+                                datetime.fromisoformat(row[5]).timestamp()))
         connection.execute("INSERT INTO metadata_schedule_migrations VALUES (?)", (self.provider_name,))
 
     @property
@@ -116,7 +119,9 @@ class ScheduledMetadataProvider(IGameMetadataProvider, IMetadataSchedule):
                 title=excluded.title, description=excluded.description, price=excluded.price,
                 currency=excluded.currency, last_seen=excluded.last_seen""", (
                     self.provider_name, query, platform.value, listing.listing_id,
-                    listing.title, listing.description, str(listing.price), listing.currency, self.clock(),
+                    # ROB-2: seller text is stored without contact data.
+                    redact_contact_data(listing.title), redact_contact_data(listing.description),
+                    str(listing.price), listing.currency, self.clock(),
                 ))
 
     def due_listings(self, limit: int) -> tuple[CandidateListing, ...]:

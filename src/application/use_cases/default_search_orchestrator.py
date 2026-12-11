@@ -481,6 +481,7 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
             requests_refused=pacer.requests_refused,
             request_budget=pacer.max_requests,
             searches_not_run=searches_not_run,
+            timings=pacer.timings,
         )
 
     async def _resolve_lot_titles(

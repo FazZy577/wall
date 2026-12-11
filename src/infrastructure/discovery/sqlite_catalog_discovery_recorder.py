@@ -19,6 +19,7 @@ from application.interfaces.listing_observation_recorder import (
     ListingObservation,
     ObservationStorageError,
 )
+from domain.contact_redaction import redact_contact_data
 from domain.entities.detected_game import Platform
 from infrastructure.catalogs.sqlite_game_registry import create_registry_schema
 from infrastructure.matching.platform_lexical_matcher import PlatformLexicalMatcher
@@ -188,6 +189,9 @@ class SqliteCatalogDiscoveryRecorder(ICatalogDiscoveryRecorder, IListingObservat
             ensure_ascii=False,
         )
         content_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()
+        # ROB-2: the version key comes from the text as seen; what is stored is redacted.
+        stored_title = redact_contact_data(observation.title)
+        stored_description = redact_contact_data(observation.description)
         classification = observation.classification
         evidence = json.dumps({
             "role": observation.role,
@@ -226,7 +230,7 @@ class SqliteCatalogDiscoveryRecorder(ICatalogDiscoveryRecorder, IListingObservat
                     first_seen = min(first_seen, excluded.first_seen),
                     last_seen = max(last_seen, excluded.last_seen), seen_count = seen_count + 1
             """, (observation.marketplace, observation.listing_id, content_hash,
-                  observation.title, observation.description, price, observation.currency,
+                  stored_title, stored_description, price, observation.currency,
                   timestamp, timestamp))
             row = connection.execute("""
                 SELECT observation_id FROM listing_observations
@@ -236,7 +240,7 @@ class SqliteCatalogDiscoveryRecorder(ICatalogDiscoveryRecorder, IListingObservat
             observation_id = row[0]
             if observation.status == "unknown":
                 self._link_provisional(connection, observation_id, observation.marketplace,
-                                       observation.listing_id, observation.title)
+                                       observation.listing_id, stored_title)
             connection.execute("""
                 INSERT INTO listing_identifications
                     (observation_id, evidence_hash, role, status, evidence_json,
@@ -286,6 +290,7 @@ class SqliteCatalogDiscoveryRecorder(ICatalogDiscoveryRecorder, IListingObservat
         original_title: str,
         observed_at: datetime,
     ) -> None:
+        original_title = redact_contact_data(original_title)  # ROB-2: never stored as seen
         normalized_title = self._normalize_title(original_title)
         timestamp = self._timestamp(observed_at)
         platforms = self._mentioned_platforms(original_title)

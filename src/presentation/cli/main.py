@@ -6,7 +6,10 @@ import argparse
 import asyncio
 import logging
 import sys
-from collections.abc import Sequence
+import traceback
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager, suppress
+from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Final
@@ -15,12 +18,14 @@ from application.interfaces.listing_observation_recorder import ObservationStora
 from application.interfaces.search_orchestrator import SearchOrchestrationResult
 from application.interfaces.search_plan_generator import (
     GameSearchTarget,
-    SearchPlanGenerationError,
     SearchPlanGenerationRequest,
+    SearchPlanGenerationResult,
     SearchPlanLimitExceededError,
     UnknownGameSearchTargetError,
 )
-from domain.entities.request_run import RunStatus
+from domain.entities.request_run import RunStatus, RunStatusReport
+from domain.interfaces.request_pacer import IRequestPacer
+from infrastructure.marketplaces.request_pacer import REQUEST_LOGGER
 from infrastructure.marketplaces.wallapop.playwright_client import (
     WallapopPlaywrightError,
 )
@@ -30,6 +35,7 @@ from presentation.cli.config_loader import AppConfigLoadError, load_app_config
 from presentation.cli.cost_assumptions import CostAssumptions
 from presentation.cli.json_report import (
     JsonReportWriteError,
+    build_internal_error_report,
     build_json_report,
     preflight_json_report_destination,
     write_json_report,
@@ -174,6 +180,211 @@ def _unexpected_error(verbose: bool) -> int:
     return 70
 
 
+# ROB-2: what a run leaves on disk besides the report.
+ERROR_TRACE_NAME: Final = "error_trace.txt"
+ERROR_REPORT_NAME: Final = "scan_error.json"
+REQUEST_LOG_NAME: Final = "requests.log"
+
+
+def _run_directory(config: AppConfig, config_path: Path) -> Path:
+    """Beside the JSON report, or a fresh output/run-<UTC time> folder by the config."""
+    if config.output.json_path is not None:
+        return config.output.json_path.parent
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    return config_path.resolve(strict=False).parent / "output" / f"run-{stamp}"
+
+
+def _write_terminal(text: str) -> None:
+    """ROB-2: the terminal report can never fail the run nor change its exit code.
+
+    The stream is switched to UTF-8 (unencodable text replaced) when it allows it;
+    otherwise what its encoding cannot show is replaced. Any other failure is dropped:
+    the JSON report was already written.
+    """
+    stream = sys.stdout
+    try:
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            with suppress(Exception):
+                reconfigure(encoding="utf-8", errors="replace")
+        try:
+            stream.write(text)
+        except UnicodeEncodeError:
+            encoding = getattr(stream, "encoding", None) or "ascii"
+            stream.write(text.encode(encoding, "replace").decode(encoding, "replace"))
+        stream.flush()
+    except Exception:
+        with suppress(Exception):
+            _write_stderr("Terminal report could not be written; the JSON report is unaffected.")
+
+
+def _render_and_write_terminal(
+    generation: SearchPlanGenerationResult,
+    execution: SearchOrchestrationResult,
+    *,
+    verbose: bool,
+    cost_assumptions: CostAssumptions,
+) -> None:
+    try:
+        text = render_terminal_report(
+            generation,
+            execution,
+            verbose=verbose,
+            cost_assumptions=cost_assumptions,
+        )
+    except Exception:
+        # The message may quote listing text: only say that it failed.
+        with suppress(Exception):
+            _write_stderr("Terminal report could not be rendered; the JSON report is unaffected.")
+        return
+    _write_terminal(text)
+
+
+def _frame_file(filename: str) -> str:
+    """Only the last part of a source path (no user folders)."""
+    parts = Path(filename).parts
+    return "/".join(parts[-3:]) if parts else "?"
+
+
+def _trace_lines(error: BaseException) -> list[str]:
+    """Exception types and code locations only.
+
+    Never str(error), arguments or locals: an exception message can quote a listing
+    title, a search or a credential. File names, line numbers and function names are
+    the program's own.
+    """
+    lines: list[str] = []
+    seen: set[int] = set()
+    current: BaseException | None = error
+    while current is not None and id(current) not in seen:
+        seen.add(id(current))
+        kind = type(current)
+        lines.append(f"{kind.__module__}.{kind.__qualname__}")
+        for frame in traceback.extract_tb(current.__traceback__):
+            lines.append(f"  {_frame_file(frame.filename)}:{frame.lineno} in {frame.name}")
+        current = current.__cause__ or (
+            None if current.__suppress_context__ else current.__context__
+        )
+        if current is not None:
+            lines.append("caused by / while handling:")
+    return lines
+
+
+def _write_error_trace(error: BaseException, run_dir: Path) -> Path | None:
+    path = run_dir / ERROR_TRACE_NAME
+    stamp = datetime.now(UTC).isoformat().replace("+00:00", "Z")
+    body = "\n".join(
+        ["Internal error while running scan (exit 70).", f"at={stamp}", *_trace_lines(error)]
+    )
+    try:
+        run_dir.mkdir(parents=True, exist_ok=True)
+        path.write_text(body + "\n", encoding="utf-8")
+    except Exception:
+        return None
+    return path
+
+
+def _pacer_status(pacer: IRequestPacer | None) -> RunStatusReport | None:
+    if pacer is None:
+        return None
+    try:
+        return RunStatusReport.from_stop(
+            pacer.stop,
+            requests_made=pacer.requests_made,
+            requests_refused=pacer.requests_refused,
+            request_budget=pacer.max_requests,
+            searches_not_run=0,
+            timings=pacer.timings,
+        )
+    except Exception:
+        return None
+
+
+def _write_error_report(
+    config: AppConfig,
+    run_dir: Path,
+    run_status: RunStatusReport | None,
+    error: BaseException,
+    trace: Path | None,
+    *,
+    json_written: bool,
+) -> Path | None:
+    report = build_internal_error_report(run_status)
+    report["error_type"] = type(error).__name__
+    report["trace_path"] = None if trace is None else str(trace)
+    targets: list[tuple[Path, bool]] = []
+    # A full report already written is never replaced by the minimal one.
+    if config.output.json_path is not None and not json_written:
+        targets.append((config.output.json_path, config.output.overwrite))
+    targets.append((run_dir / ERROR_REPORT_NAME, True))
+    for path, overwrite in targets:
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            write_json_report(report, path, overwrite=overwrite)
+        except Exception:
+            continue
+        return path
+    return None
+
+
+def _internal_error(
+    error: BaseException,
+    *,
+    config: AppConfig,
+    run_dir: Path,
+    execution: SearchOrchestrationResult | None,
+    pacer: IRequestPacer | None,
+    json_written: bool,
+    verbose: bool,
+) -> int:
+    """ROB-2: exit 70 always leaves a trace without listing data and a minimal JSON."""
+    code = _unexpected_error(verbose)
+    trace = _write_error_trace(error, run_dir)
+    status = execution.run_status if execution is not None else None
+    report = _write_error_report(
+        config, run_dir, status or _pacer_status(pacer), error, trace, json_written=json_written
+    )
+    if trace is not None:
+        _write_stderr(f"Error trace: {trace}")
+    if report is not None:
+        _write_stderr(f"Minimal JSON report: {report}")
+    return code
+
+
+class _LazyDirFileHandler(logging.FileHandler):
+    """Creates the run folder only when the first request is logged."""
+
+    def _open(self):  # type: ignore[no-untyped-def]
+        Path(self.baseFilename).parent.mkdir(parents=True, exist_ok=True)
+        return super()._open()
+
+
+@contextmanager
+def _request_log(run_dir: Path) -> Iterator[None]:
+    """ROB-2: one line per request in <run folder>/requests.log."""
+    logger = logging.getLogger(REQUEST_LOGGER)
+    handler: logging.Handler | None
+    try:
+        handler = _LazyDirFileHandler(run_dir / REQUEST_LOG_NAME, encoding="utf-8", delay=True)
+        handler.setFormatter(logging.Formatter("%(message)s"))
+    except Exception:
+        handler = None
+    previous = (logger.level, logger.propagate)
+    if handler is not None:
+        logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
+        logger.propagate = False
+    try:
+        yield
+    finally:
+        if handler is not None:
+            logger.removeHandler(handler)
+            with suppress(Exception):
+                handler.close()
+            logger.setLevel(previous[0])
+            logger.propagate = previous[1]
+
+
 async def run_scan(
     config_path: Path,
     *,
@@ -199,6 +410,10 @@ async def run_scan(
         )
         return 3
 
+    run_dir = _run_directory(config, config_path)
+    execution: SearchOrchestrationResult | None = None
+    pacer: IRequestPacer | None = None
+    json_written = False
     try:
         if config.output.json_path is not None:
             preflight_json_report_destination(
@@ -206,26 +421,28 @@ async def run_scan(
                 overwrite=config.output.overwrite,
             )
         request = _request_from_config(config)
-        async with open_operational_runtime(config) as runtime:
-            generation = runtime.plan_generator.generate(request)
-            execution = await runtime.search_orchestrator.execute(generation.plan)
+        with _request_log(run_dir):
+            async with open_operational_runtime(config) as runtime:
+                pacer = getattr(runtime, "request_pacer", None)
+                generation = runtime.plan_generator.generate(request)
+                execution = await runtime.search_orchestrator.execute(generation.plan)
 
         cost_assumptions = CostAssumptions.from_economics(config.economics, config.pricing)
-        if config.output.terminal:
-            terminal_report = render_terminal_report(
-                generation,
-                execution,
-                verbose=verbose,
-                cost_assumptions=cost_assumptions,
-            )
-            sys.stdout.write(terminal_report)
-
+        # ROB-2: the JSON first (atomic); the terminal can no longer lose it.
         if config.output.json_path is not None:
             json_report = build_json_report(generation, execution, cost_assumptions)
             write_json_report(
                 json_report,
                 config.output.json_path,
                 overwrite=config.output.overwrite,
+            )
+            json_written = True
+        if config.output.terminal:
+            _render_and_write_terminal(
+                generation,
+                execution,
+                verbose=verbose,
+                cost_assumptions=cost_assumptions,
             )
         return _execution_exit_code(execution)
     except ObservationStorageError as error:
@@ -254,10 +471,16 @@ async def run_scan(
     except (asyncio.CancelledError, KeyboardInterrupt):
         _write_stderr("Scan cancelled.")
         return 130
-    except SearchPlanGenerationError:
-        return _unexpected_error(verbose)
-    except Exception:
-        return _unexpected_error(verbose)
+    except Exception as error:  # plan generation errors included
+        return _internal_error(
+            error,
+            config=config,
+            run_dir=run_dir,
+            execution=execution,
+            pacer=pacer,
+            json_written=json_written,
+            verbose=verbose,
+        )
 
 
 def _configure_logging(verbose: bool) -> None:

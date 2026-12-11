@@ -5,7 +5,9 @@ Only OK counts as results (an OK answer can hold zero items). Any other outcome
 stops the run for good: no more requests, no retries.
 """
 
+import math
 from dataclasses import dataclass
+from datetime import datetime
 from enum import StrEnum
 from typing import Final
 
@@ -74,6 +76,46 @@ class RequestRefusedError(MarketplaceSearchFailure):
         super().__init__(f"Marketplace request refused: run {stop.status.value}")
 
 
+class RequestKind(StrEnum):
+    """ROB-2: what a request to the marketplace was for (only for the request log)."""
+
+    SEARCH = "search"  # the first page of a candidate search
+    PAGE = "page"  # a further page of the same search
+    COMPARABLES = "comparables"  # the first page of a comparables search
+
+
+@dataclass(frozen=True)
+class RequestTiming:
+    """ROB-2: one request as the log shows it. No search words, URL or listing data.
+
+    pause_s is the time between the previous answer (or request) and this request;
+    None for the first request of the run. duration_s runs until its outcome.
+    """
+
+    index: int
+    kind: RequestKind
+    started_at: datetime
+    pause_s: float | None
+    duration_s: float
+    outcome: RequestOutcome
+
+    def __post_init__(self) -> None:
+        if type(self.index) is not int or self.index < 1:
+            raise ValueError("index must be a positive integer")
+        for name in ("pause_s", "duration_s"):
+            value = getattr(self, name)
+            if value is not None and (not math.isfinite(value) or value < 0):
+                raise ValueError(f"{name} must be a finite number of seconds, zero or more")
+
+
+@dataclass(frozen=True)
+class PauseSummary:
+    minimum: float
+    mean: float
+    maximum: float
+    count: int
+
+
 @dataclass(frozen=True)
 class RunStatusReport:
     """The run status shown in the terminal and JSON reports."""
@@ -86,8 +128,10 @@ class RunStatusReport:
     stopped_at_search: str | None = None
     outcome: RequestOutcome | None = None
     detail: str = ""
+    timings: tuple[RequestTiming, ...] = ()
 
     def __post_init__(self) -> None:
+        object.__setattr__(self, "timings", tuple(self.timings))
         for name in ("requests_made", "requests_refused", "request_budget", "searches_not_run"):
             value = getattr(self, name)
             if type(value) is not int or value < 0:
@@ -99,6 +143,14 @@ class RunStatusReport:
     def partial(self) -> bool:
         return self.status is not RunStatus.COMPLETE
 
+    @property
+    def pause_summary(self) -> PauseSummary | None:
+        """ROB-2: minimum, mean and maximum pause between requests, if there was one."""
+        pauses = [t.pause_s for t in self.timings if t.pause_s is not None]
+        if not pauses:
+            return None
+        return PauseSummary(min(pauses), sum(pauses) / len(pauses), max(pauses), len(pauses))
+
     @classmethod
     def from_stop(
         cls,
@@ -108,6 +160,7 @@ class RunStatusReport:
         requests_refused: int,
         request_budget: int,
         searches_not_run: int,
+        timings: tuple[RequestTiming, ...] = (),
     ) -> "RunStatusReport":
         if stop is None:
             return cls(
@@ -116,6 +169,7 @@ class RunStatusReport:
                 requests_refused,
                 request_budget,
                 searches_not_run,
+                timings=timings,
             )
         return cls(
             stop.status,
@@ -126,4 +180,5 @@ class RunStatusReport:
             stop.search,
             stop.outcome,
             stop.detail,
+            timings,
         )

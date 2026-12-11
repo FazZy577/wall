@@ -105,6 +105,8 @@ class OperationalRuntime:
 
     plan_generator: ISearchPlanGenerator
     search_orchestrator: ISearchOrchestrator
+    # ROB-2: kept so an internal error can still report how many requests were made.
+    request_pacer: IRequestPacer | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.plan_generator, ISearchPlanGenerator):
@@ -284,6 +286,7 @@ def build_operational_runtime(
     return OperationalRuntime(
         plan_generator=plan_generator,
         search_orchestrator=search_orchestrator,
+        request_pacer=request_pacer,
     )
 
 

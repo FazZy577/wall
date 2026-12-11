@@ -10,6 +10,7 @@ from typing import Any
 from uuid import uuid4
 
 from application.interfaces.game_metadata import GameMetadata, IMetadataResolutionStore
+from domain.contact_redaction import redact_contact_data
 from domain.entities.candidate_listing import CandidateListing
 from domain.entities.detected_game import DetectedGame, Platform
 from domain.entities.game_catalog_entry import GameCatalogEntry
@@ -263,7 +264,9 @@ class SqliteGameRegistry(IGameRegistry, IGameNameSource, IMetadataResolutionStor
             connection.execute("""INSERT INTO metadata_resolutions
                 (listing_id,title,description,query,platform,status,candidates_json,game_id,release_id,attempted_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", (
-                    listing.listing_id, listing.title, listing.description, query, platform.value, status,
+                    # ROB-2: seller text is stored without contact data.
+                    listing.listing_id, redact_contact_data(listing.title),
+                    redact_contact_data(listing.description), query, platform.value, status,
                     json.dumps([asdict(candidate) for candidate in candidates], ensure_ascii=False),
                     entry.release_identity.game_id if entry and entry.release_identity else None,
                     entry.release_identity.release_id if entry and entry.release_identity else None,

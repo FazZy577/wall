@@ -17,7 +17,7 @@ pytestmark = pytest.mark.unit
 
 ROOT = Path(__file__).parents[2]
 TYPICAL_LINE = (
-    "Price method: typical, cheapest supported group (±5 %, min. 0.50 EUR, support ≥ 3)\n"
+    "Price method: typical, cheapest supported group (+/-5 %, min. 0.50 EUR, support >= 3)\n"
 )
 
 
@@ -67,7 +67,7 @@ def test_header_reflects_custom_parameters(tmp_path: Path) -> None:
     )
     header = _header(_assumptions(tmp_path, contents))
     assert (
-        "Price method: typical, cheapest supported group (±10 %, min. 1.00 EUR, support ≥ 4)\n"
+        "Price method: typical, cheapest supported group (+/-10 %, min. 1.00 EUR, support >= 4)\n"
     ) in header
 
 

@@ -228,6 +228,13 @@ def _patch_run(
     return fake_generator, fake_orchestrator, lifecycle
 
 
+
+@pytest.fixture(autouse=True)
+def _run_in_tmp_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """ROB-2: an internal error leaves a trace beside the config (here the relative
+    config.toml), so each test runs in its own folder instead of the repository."""
+    monkeypatch.chdir(tmp_path)
+
 @pytest.mark.unit
 @pytest.mark.parametrize("arguments", [[], ["scan"], ["scan", "--config", "x.toml"], ["other"]])
 def test_parser_keeps_argparse_code_two_for_invalid_arguments(arguments: list[str]) -> None:
@@ -593,7 +600,8 @@ async def test_outputs_run_once_after_runtime_closes_and_preserve_overwrite(
     )
 
     assert result == 0
-    assert calls == ["terminal:True", "build", "write"]
+    # ROB-2: the JSON first, so the terminal can no longer lose it.
+    assert calls == ["build", "write", "terminal:True"]
     assert capsys.readouterr().out == "REPORT\n"
 
 

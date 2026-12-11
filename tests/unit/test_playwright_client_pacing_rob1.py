@@ -9,7 +9,12 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 
 import infrastructure.marketplaces.wallapop.playwright_client as client_module
-from domain.entities.request_run import RequestOutcome, RequestRefusedError, RunStatus
+from domain.entities.request_run import (
+    RequestKind,
+    RequestOutcome,
+    RequestRefusedError,
+    RunStatus,
+)
 from infrastructure.marketplaces.request_pacer import RequestPacer
 from tests.unit.test_request_pacer_rob1 import FakeClock
 from tests.unit.test_wallapop_playwright_client import (
@@ -44,9 +49,9 @@ class CountingPacer(RequestPacer):
 
             setattr(harness.page, name, AsyncMock(side_effect=logged))
 
-    async def acquire(self, search: str) -> None:
+    async def acquire(self, search: str, kind: RequestKind = RequestKind.SEARCH) -> None:
         self.log.append("acquire")
-        await super().acquire(search)
+        await super().acquire(search, kind)
 
 
 def page(items: int = 1, next_page: str | None = None) -> Mock:
@@ -320,7 +325,8 @@ def test_every_browser_request_in_the_client_goes_through_send() -> None:
     first = send.body[0]
     if isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant):
         first = send.body[1]  # docstring
-    assert ast.unparse(first) == "await self._pacer.acquire(search)"
+    # ROB-2: the request kind rides along for the log; the gate is the same.
+    assert ast.unparse(first) == "await self._pacer.acquire(search, kind)"
 
 
 def test_only_the_paced_client_and_the_unused_legacy_one_talk_to_wallapop() -> None:

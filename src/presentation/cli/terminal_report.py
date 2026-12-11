@@ -19,6 +19,7 @@ from application.interfaces.search_orchestrator import (
 )
 from application.interfaces.search_plan_generator import SearchPlanGenerationResult
 from application.interfaces.title_resolver import TitleResolutionStatus
+from domain.contact_redaction import redact_contact_data
 from domain.entities.game_valuation import GameValuation
 from domain.entities.lot_opportunity import LotReasonCode
 from domain.entities.request_run import RunStatusReport
@@ -57,7 +58,7 @@ _FRAGMENT_LIMIT = 80
 
 def _fragment(value: str) -> str:
     """Seller-written text: control characters neutralized, shortened for the terminal."""
-    text = _one_line(value)
+    text = _seller_text(value)
     return text if len(text) <= _FRAGMENT_LIMIT else f"{text[: _FRAGMENT_LIMIT - 3]}..."
 
 
@@ -72,6 +73,19 @@ def _safe_error_message(value: str | None) -> str:
 
 def _safe_url(value: str) -> str:
     return _one_line(value.partition("?")[0].partition("#")[0])
+
+
+def _listing_url(url: str, listing_id: str) -> str:
+    """ROB-2: the public link (from the listing's web_slug) or, without it, the id;
+    a link is never built from the id."""
+    if not url.strip():
+        return f"no disponible (id {_one_line(listing_id)})"
+    return _safe_url(url)
+
+
+def _seller_text(value: str) -> str:
+    """ROB-2: seller-written text on one line, without contact data."""
+    return redact_contact_data(_one_line(value))
 
 
 def _money(value: Decimal, currency: str) -> str:
@@ -101,8 +115,8 @@ def _price_method_line(price_method: PriceMethodAssumption) -> str:
     group = parameters.group_selection.value.replace("_", " ") + " group"
     return (
         f"Price method: {_one_line(price_method.method)}, {group} "
-        f"(±{percent} %, min. {_money(parameters.window_min, 'EUR')}, "
-        f"support ≥ {parameters.min_support})"
+        f"(+/-{percent} %, min. {_money(parameters.window_min, 'EUR')}, "
+        f"support >= {parameters.min_support})"
     )
 
 
@@ -279,8 +293,8 @@ def _render_individual_opportunity(
             f"{position}. {_one_line(opportunity.game.canonical_name)} - "
             f"{opportunity.game.platform.value}",
             f"   Listing ID: {_one_line(listing.listing_id)}",
-            f"   Title: {_one_line(listing.title)}",
-            f"   URL: {_safe_url(listing.url)}",
+            f"   Title: {_seller_text(listing.title)}",
+            f"   URL: {_listing_url(listing.url, listing.listing_id)}",
             f"   Purchase price: {_money(opportunity.listing_price, opportunity.currency)}",
             f"   Market value: {_money(opportunity.market_price, opportunity.currency)}",
         )
@@ -349,7 +363,7 @@ def _render_lot_titles(lines: list[str], record: ListingTitleResolutions | None)
         if item.status is TitleResolutionStatus.LEARNED:
             name = item.entry.canonical_name if item.entry is not None else item.title
             platform = item.platform.value if item.platform is not None else "N/A"
-            lines.append(f"   Aprendido: {_one_line(name)} ({platform}) vía IGDB")
+            lines.append(f"   Aprendido: {_seller_text(name)} ({platform}) via IGDB")
         elif item.status in _UNRESOLVED_TITLES:
             lines.append(
                 f"   Sin resolver: {_fragment(item.title)} - {item.status.value} "
@@ -375,9 +389,9 @@ def _render_lot_result(
     marker = "[PARCIAL] " if partial else ""
     lines.extend(
         (
-            f"{position}. {marker}{_one_line(listing.title)}",
+            f"{position}. {marker}{_seller_text(listing.title)}",
             f"   Listing ID: {_one_line(listing.listing_id)}",
-            f"   URL: {_safe_url(listing.url)}",
+            f"   URL: {_listing_url(listing.url, listing.listing_id)}",
             f"   Lot price: {_money(listing.price, listing.currency)}",
             f"   Detected games: {result.total_detected_games}",
             f"   Valued games: {result.successfully_valued_games}",
@@ -496,6 +510,13 @@ def _render_run_status(lines: list[str], status: RunStatusReport) -> None:
             f"Searches not run: {status.searches_not_run}",
         )
     )
+    pauses = status.pause_summary
+    lines.append(
+        "Pauses between requests: none (fewer than two requests)"
+        if pauses is None
+        else f"Pauses between requests: min {pauses.minimum:.2f} s, mean {pauses.mean:.2f} s, "
+        f"max {pauses.maximum:.2f} s ({pauses.count})"
+    )
 
 
 def _render_candidate_records(
@@ -512,7 +533,7 @@ def _render_candidate_records(
     for position, record in enumerate(records, 1):
         lines.extend(
             (
-                f"{position}. {_one_line(record.listing_title)}",
+                f"{position}. {_seller_text(record.listing_title)}",
                 f"   Listing ID: {_one_line(record.listing_id)}",
                 f"   Reason: {record.reason.value}",
             )
@@ -713,7 +734,7 @@ def _render_summary(
         return
     if summary.query_budget:
         lines.append(
-            f"Títulos de lote (IGDB): consultas {summary.queries_used}/{summary.query_budget}, "
+            f"Titulos de lote (IGDB): consultas {summary.queries_used}/{summary.query_budget}, "
             f"aprendidos {summary.learned}, enlazados con la semilla {summary.linked}, "
             f"aplazados {summary.deferred}"
         )

@@ -162,10 +162,10 @@ async def test_a_learned_title_turns_the_lot_eligible_but_unknown_content_caps_i
     assert lot.opportunity is not None
     assert lot.opportunity.recommendation is not Recommendation.BUY
     terminal, report = reports(generation, execution)
-    assert "Aprendido: Rayman Legends (PS4) vía IGDB" in terminal
+    assert "Aprendido: Rayman Legends (PS4) via IGDB" in terminal
     assert "Sin resolver: zyxqv saga - not_found (not_found)" in terminal
     assert (
-        "Títulos de lote (IGDB): consultas 2/20, aprendidos 0, enlazados con la semilla 1, aplazados 0"
+        "Titulos de lote (IGDB): consultas 2/20, aprendidos 0, enlazados con la semilla 1, aplazados 0"
         in terminal
     )
     data = json.loads(report)
@@ -219,7 +219,7 @@ async def test_the_listing_budget_defers_what_does_not_fit_and_says_so(
     terminal, _ = reports(generation, execution)
     assert "Sin resolver: zyxqv saga - deferred (budget)" in terminal
     assert (
-        "Títulos de lote (IGDB): consultas 1/5, aprendidos 0, enlazados con la semilla 1, aplazados 1"
+        "Titulos de lote (IGDB): consultas 1/5, aprendidos 0, enlazados con la semilla 1, aplazados 1"
         in terminal
     )
 
@@ -232,7 +232,7 @@ async def test_a_new_game_is_learned_with_its_source(
     pipeline = Pipeline(tmp_path, monkeypatch, provider)
     generation, execution = await pipeline.run()
     terminal, _ = reports(generation, execution)
-    assert "Aprendido: Zyxqv Saga (PS4) vía IGDB" in terminal
+    assert "Aprendido: Zyxqv Saga (PS4) via IGDB" in terminal
     assert "aprendidos 1, enlazados con la semilla 0" in terminal
     with closing(sqlite3.connect(pipeline.config.persistence.database_path)) as connection:
         assert connection.execute(

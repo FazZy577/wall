@@ -20,7 +20,7 @@ from playwright.async_api import (
     TimeoutError as PlaywrightTimeoutError,
 )
 
-from domain.entities.request_run import RequestOutcome, RequestRefusedError
+from domain.entities.request_run import RequestKind, RequestOutcome, RequestRefusedError
 from domain.entities.search_coverage import (
     MarketplaceCategory,
     MarketplaceSearchBatch,
@@ -230,8 +230,13 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
         longitude: float,
         max_results: int,
     ) -> list[dict[str, Any]]:
-        """Search and normalize listings captured from the real API endpoint."""
-        batch = await self.search_with_scope(keywords, latitude, longitude, max_results)
+        """Search and normalize listings captured from the real API endpoint.
+
+        Used for the comparables of a detected game (ROB-2: labelled so in the log).
+        """
+        batch = await self._search(
+            keywords, latitude, longitude, max_results, None, RequestKind.COMPARABLES
+        )
         return list(batch.listings)
 
     async def search_with_scope(
@@ -244,6 +249,19 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
         category: MarketplaceCategory | None = None,
     ) -> MarketplaceSearchBatch:
         """Capture data and coverage atomically under the same browser lock."""
+        return await self._search(
+            keywords, latitude, longitude, max_results, category, RequestKind.SEARCH
+        )
+
+    async def _search(
+        self,
+        keywords: str,
+        latitude: float,
+        longitude: float,
+        max_results: int,
+        category: MarketplaceCategory | None,
+        first_kind: RequestKind,
+    ) -> MarketplaceSearchBatch:
         if category is not None and category is not MarketplaceCategory.CONSOLES_AND_VIDEO_GAMES:
             raise ValueError("Unsupported discovery category")
         if not keywords.strip() and category is None:
@@ -270,6 +288,7 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
                 longitude=longitude,
                 max_results=max_results,
                 category=category,
+                first_kind=first_kind,
             )
 
     async def _capture_search(
@@ -281,6 +300,7 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
         longitude: float,
         max_results: int,
         category: MarketplaceCategory | None = None,
+        first_kind: RequestKind = RequestKind.SEARCH,
     ) -> MarketplaceSearchBatch:
         response_queue: asyncio.Queue[Response] = asyncio.Queue()
 
@@ -306,6 +326,7 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
             try:
                 navigation = await self._send(
                     keywords,
+                    first_kind,
                     lambda: page.goto(
                         search_url,
                         wait_until="domcontentloaded",
@@ -380,6 +401,7 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
                 pending = True
                 await self._send(
                     keywords,
+                    RequestKind.PAGE,
                     lambda: page.evaluate("window.scrollTo(0, document.body.scrollHeight)"),
                 )
 
@@ -399,9 +421,11 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
         finally:
             page.remove_listener("response", handle_response)
 
-    async def _send(self, search: str, request: Callable[[], Awaitable[_T]]) -> _T:
+    async def _send(
+        self, search: str, kind: RequestKind, request: Callable[[], Awaitable[_T]]
+    ) -> _T:
         """The one way to reach Wallapop: wait for the pacer, then make the request."""
-        await self._pacer.acquire(search)
+        await self._pacer.acquire(search, kind)
         return await request()
 
     @staticmethod

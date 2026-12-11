@@ -31,9 +31,10 @@ from application.interfaces.search_orchestrator import (
 )
 from application.interfaces.search_plan_generator import SearchPlanGenerationResult
 from application.interfaces.title_resolver import TitleResolutionStatus
+from domain.contact_redaction import redact_contact_data
 from domain.entities.game_valuation import GameValuation
 from domain.entities.lot_opportunity import LotOpportunity
-from domain.entities.request_run import RunStatusReport
+from domain.entities.request_run import RequestTiming, RunStatusReport
 from domain.entities.resale_economics import EconomicBreakdown
 from domain.interfaces.arbitrage_opportunity_detector import ArbitrageOpportunity
 from presentation.cli.cost_assumptions import CostAssumptions, PriceMethodAssumption
@@ -142,6 +143,18 @@ def _safe_url(value: str) -> str:
     return _one_line(value).partition("?")[0].partition("#")[0]
 
 
+def _listing_url(value: str) -> str | None:
+    """ROB-2: the public link built from the listing's web_slug, or None without it;
+    a link is never built from the listing id (which stays in listing_id)."""
+    url = _safe_url(value)
+    return url or None
+
+
+def _seller_text(value: str) -> str:
+    """ROB-2: seller-written text on one line, without contact data."""
+    return redact_contact_data(_one_line(value))
+
+
 def _finite(value: float) -> float:
     if not math.isfinite(value):
         raise ValueError("JSON report contains a non-finite number")
@@ -190,8 +203,8 @@ def _opportunity_mapping(opportunity: ArbitrageOpportunity) -> dict[str, JsonVal
     listing = opportunity.listing
     return {
         "listing_id": listing.listing_id,
-        "title": _one_line(listing.title),
-        "url": _safe_url(listing.url),
+        "title": _seller_text(listing.title),
+        "url": _listing_url(listing.url),
         "game": opportunity.game.canonical_name,
         "platform": opportunity.game.platform.value,
         "purchase_price": str(opportunity.listing_price),
@@ -326,6 +339,43 @@ def _run_status_mapping(status: RunStatusReport) -> dict[str, JsonValue]:
         "requests_refused": status.requests_refused,
         "request_budget": status.request_budget,
         "searches_not_run": status.searches_not_run,
+        "pauses": _pauses_mapping(status),
+        "requests": _json_list([_timing_mapping(timing) for timing in status.timings]),
+    }
+
+
+def _pauses_mapping(status: RunStatusReport) -> JsonValue:
+    """ROB-2: minimum, mean and maximum pause between requests, in seconds."""
+    pauses = status.pause_summary
+    if pauses is None:
+        return None
+    return {
+        "min_s": round(_finite(pauses.minimum), 3),
+        "mean_s": round(_finite(pauses.mean), 3),
+        "max_s": round(_finite(pauses.maximum), 3),
+        "count": pauses.count,
+    }
+
+
+def _timing_mapping(timing: RequestTiming) -> dict[str, JsonValue]:
+    """ROB-2: one request of the log; no search words, URL or listing data."""
+    return {
+        "request": timing.index,
+        "kind": timing.kind.value,
+        "at": _timestamp(timing.started_at),
+        "pause_s": None if timing.pause_s is None else round(_finite(timing.pause_s), 3),
+        "duration_s": round(_finite(timing.duration_s), 3),
+        "outcome": timing.outcome.name,
+    }
+
+
+def build_internal_error_report(run_status: RunStatusReport | None) -> dict[str, JsonValue]:
+    """ROB-2: the minimal report left by an internal error (exit 70): the run status
+    only. The cause is in error_trace.txt, never here."""
+    return {
+        "schema_version": 2,
+        "internal_error": True,
+        "run_status": None if run_status is None else _run_status_mapping(run_status),
     }
 
 
@@ -335,8 +385,8 @@ def _lot_mapping(
     listing = result.listing
     return {
         "listing_id": listing.listing_id,
-        "title": _one_line(listing.title),
-        "url": _safe_url(listing.url),
+        "title": _seller_text(listing.title),
+        "url": _listing_url(listing.url),
         "lot_price": str(listing.price),
         "detected_games": _json_list([
             {"game": game.canonical_name, "platform": game.platform.value}
@@ -346,9 +396,9 @@ def _lot_mapping(
         "valuation_failures": result.failed_games,
         "is_complete": result.is_complete,
         "valuation_complete": result.valuation_complete,
-        # Seller-written fragments, kept verbatim; invisible characters are escaped
-        # losslessly when the report is written (see _escape_invisible).
-        "unknown_extras": list(result.unknown_extras),
+        # Seller-written fragments, verbatim but without contact data (ROB-2);
+        # invisible characters are escaped losslessly when written (_escape_invisible).
+        "unknown_extras": [redact_contact_data(extra) for extra in result.unknown_extras],
         "unknown_extra_count": result.unknown_extra_count,
         "game_valuations": _json_list(
             [_valuation_mapping(item) for item in result.game_valuations]
@@ -401,7 +451,7 @@ def _candidate_routing_mapping(
 ) -> dict[str, JsonValue]:
     return {
         "listing_id": record.listing_id,
-        "listing_title": _one_line(record.listing_title),
+        "listing_title": _seller_text(record.listing_title),
         "disposition": record.disposition.value,
         "reason": record.reason.value,
         **_lot_titles_field((titles or {}).get(record.listing_id)),
@@ -418,7 +468,7 @@ def _lot_titles_field(record: ListingTitleResolutions | None) -> dict[str, JsonV
         if item.status is TitleResolutionStatus.LEARNED:
             learned.append(
                 {
-                    "title": _one_line(item.title),
+                    "title": _seller_text(item.title),
                     "game": _one_line(item.entry.canonical_name)
                     if item.entry is not None
                     else None,
@@ -429,7 +479,7 @@ def _lot_titles_field(record: ListingTitleResolutions | None) -> dict[str, JsonV
         elif item.status is not TitleResolutionStatus.KNOWN:
             unresolved.append(
                 {
-                    "title": _one_line(item.title),
+                    "title": _seller_text(item.title),
                     "status": item.status.value,
                     "reason": item.reason,
                 }
