@@ -3,9 +3,9 @@
 import asyncio
 import json
 import logging
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Final, Protocol, TypeVar
 from urllib.parse import urlencode, urlsplit
 
 from playwright.async_api import (
@@ -20,6 +20,7 @@ from playwright.async_api import (
     TimeoutError as PlaywrightTimeoutError,
 )
 
+from domain.entities.request_run import RequestOutcome, RequestRefusedError
 from domain.entities.search_coverage import (
     MarketplaceCategory,
     MarketplaceSearchBatch,
@@ -28,11 +29,26 @@ from domain.entities.search_coverage import (
     SearchStopReason,
 )
 from domain.interfaces.marketplace_search import IMarketplaceSearch
+from domain.interfaces.request_pacer import IRequestPacer
 from infrastructure.marketplaces.wallapop.listing_id import (
     normalize_wallapop_listing_id,
 )
 
 logger = logging.getLogger(__name__)
+
+_T = TypeVar("_T")
+
+# ROB-1: signals of a challenge or captcha page. Wallapop's own anti-bot page has
+# never been observed here, so these are the generic marks of common providers:
+# "captcha" in a URL (reCAPTCHA, hCaptcha, DataDome's geo.captcha-delivery.com) or
+# "challenge" (Cloudflare's challenges.cloudflare.com and /cdn-cgi/challenge-platform/),
+# and the titles of Cloudflare's interstitial and block pages and of a plain denial.
+# A false positive only stops the run, which is the safe side.
+_CHALLENGE_URL_MARKERS: Final = ("captcha", "challenge")
+_CHALLENGE_TITLE_MARKERS: Final = (
+    "captcha", "just a moment", "attention required", "access denied",
+)
+_BLOCK_STATUSES: Final = frozenset({403, 429})
 
 
 class PlaywrightStarter(Protocol):
@@ -66,6 +82,25 @@ class WallapopSearchResponseError(WallapopPlaywrightError):
     """Raised when a captured response cannot be decoded or is malformed."""
 
 
+class WallapopBlockedError(WallapopPlaywrightError):
+    """ROB-1: the page navigation itself answered 403 or 429."""
+
+    def __init__(self, status_code: int) -> None:
+        self.status_code = status_code
+        super().__init__(f"Wallapop search page returned HTTP {status_code}")
+
+
+class WallapopChallengeError(WallapopPlaywrightError):
+    """ROB-1: Wallapop showed a captcha or challenge page."""
+
+
+def _detail(error: BaseException) -> str:
+    """A short, data-free description of a failed request for the run status."""
+    if isinstance(error, WallapopPlaywrightError):
+        return f"{type(error).__name__}: {error}"[:200]
+    return type(error).__name__  # browser errors may carry URLs or page text
+
+
 class WallapopPlaywrightClient(IMarketplaceSearch):
     """Search Wallapop by capturing its browser API responses.
 
@@ -73,6 +108,11 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
     search until :meth:`close` is called. Pagination is triggered through the
     Wallapop page itself, so the opaque ``meta.next_page`` token is never
     decoded or reconstructed by this client.
+
+    ROB-1: every request (the search navigation and each page scroll) goes through
+    ``_send``, which first waits for the pacer; each answer is classified and
+    recorded once. After a block signal or an error the pacer refuses every later
+    request: no retries, no evasion.
     """
 
     API_HOST = "api.wallapop.com"
@@ -80,7 +120,6 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
     SEARCH_URL = "https://es.wallapop.com/app/search"
     DEFAULT_TIMEOUT_MS = 30_000.0
     DEFAULT_MAX_PAGES = 3
-    DEFAULT_REQUEST_DELAY = 1.0
     DEFAULT_USER_AGENT = (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
         "AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -90,9 +129,9 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
     def __init__(
         self,
         *,
+        pacer: IRequestPacer,
         timeout_ms: float = DEFAULT_TIMEOUT_MS,
         max_pages: int = DEFAULT_MAX_PAGES,
-        request_delay: float = DEFAULT_REQUEST_DELAY,
         headless: bool = False,
         debug_response_dir: Path | str | None = None,
         playwright_factory: PlaywrightFactory = async_playwright,
@@ -101,12 +140,12 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
             raise ValueError("timeout_ms must be greater than zero")
         if max_pages <= 0:
             raise ValueError("max_pages must be greater than zero")
-        if request_delay < 0:
-            raise ValueError("request_delay cannot be negative")
+        if not isinstance(pacer, IRequestPacer):
+            raise TypeError("pacer must be IRequestPacer")
 
+        self._pacer = pacer
         self.timeout_ms = timeout_ms
         self.max_pages = max_pages
-        self.request_delay = request_delay
         self.headless = headless
         self.debug_response_dir = (
             Path(debug_response_dir) if debug_response_dir is not None else None
@@ -260,29 +299,52 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
         search_url = f"{self.SEARCH_URL}?{query}"
         received = 0
         pages_received = 0
+        pending = False  # a request was made and its outcome is not recorded yet
 
         try:
+            pending = True
             try:
-                await page.goto(
-                    search_url,
-                    wait_until="domcontentloaded",
-                    timeout=self.timeout_ms,
+                navigation = await self._send(
+                    keywords,
+                    lambda: page.goto(
+                        search_url,
+                        wait_until="domcontentloaded",
+                        timeout=self.timeout_ms,
+                    ),
                 )
             except PlaywrightTimeoutError as error:
                 raise WallapopSearchTimeoutError(
                     "Wallapop search page navigation timed out"
                 ) from error
+            status = getattr(navigation, "status", None)
+            if type(status) is int and status in _BLOCK_STATUSES:
+                raise WallapopBlockedError(status)
+            if type(status) is int and status >= 400:
+                raise WallapopSearchHTTPError(status)  # recorded as ERROR
+            signal = await self._challenge_signal(page, keywords)
+            if signal is not None:
+                raise WallapopChallengeError(f"Wallapop showed a challenge page ({signal})")
 
             listings: list[dict[str, Any]] = []
             seen_ids: set[str] = set()
             stop_reason = SearchStopReason.UNREPORTED
 
             for page_number in range(1, self.max_pages + 1):
-                response = await self._next_response(response_queue)
+                try:
+                    response = await self._next_response(response_queue)
+                except WallapopSearchTimeoutError:
+                    signal = await self._challenge_signal(page, keywords)
+                    if signal is not None:
+                        raise WallapopChallengeError(
+                            f"Wallapop showed a challenge page ({signal})"
+                        ) from None
+                    raise
                 self._last_response_urls.append(response.url)
                 payload = await self._read_payload(response)
                 await self._save_debug_payload(payload, page_number)
                 page_items, next_page = self._extract_page(payload)
+                pending = False
+                self._pacer.record(RequestOutcome.OK, keywords)
                 pages_received = page_number
                 received += len(page_items)
 
@@ -314,20 +376,73 @@ class WallapopPlaywrightClient(IMarketplaceSearch):
                     stop_reason = SearchStopReason.PAGE_LIMIT
                     break
 
-                if self.request_delay:
-                    await asyncio.sleep(self.request_delay)
-                await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+                # The pause between pages is the pacer's, like between searches.
+                pending = True
+                await self._send(
+                    keywords,
+                    lambda: page.evaluate("window.scrollTo(0, document.body.scrollHeight)"),
+                )
 
             return MarketplaceSearchBatch(tuple(listings[:max_results]), SearchCoverage(
                 pages_received, self.max_pages, received, stop_reason
             ))
-        except WallapopPlaywrightError as error:
-            error.coverage = SearchCoverage(
-                pages_received, self.max_pages, received, SearchStopReason.ERROR
-            )
+        except RequestRefusedError:
+            raise  # refused before any request: nothing to record
+        except Exception as error:
+            if pending:
+                self._pacer.record(self._outcome_of(error), keywords, _detail(error))
+            if isinstance(error, WallapopPlaywrightError):
+                error.coverage = SearchCoverage(
+                    pages_received, self.max_pages, received, SearchStopReason.ERROR
+                )
             raise
         finally:
             page.remove_listener("response", handle_response)
+
+    async def _send(self, search: str, request: Callable[[], Awaitable[_T]]) -> _T:
+        """The one way to reach Wallapop: wait for the pacer, then make the request."""
+        await self._pacer.acquire(search)
+        return await request()
+
+    @staticmethod
+    def _outcome_of(error: BaseException) -> RequestOutcome:
+        """Classify a failed request (ROB-1). Only a captured JSON is OK."""
+        if isinstance(error, WallapopChallengeError):
+            return RequestOutcome.BLOCKED_CHALLENGE
+        if isinstance(error, WallapopBlockedError):
+            return RequestOutcome.BLOCKED_HTTP
+        if isinstance(error, WallapopSearchHTTPError) and error.status_code in _BLOCK_STATUSES:
+            return RequestOutcome.BLOCKED_HTTP
+        if isinstance(error, WallapopSearchTimeoutError):
+            return RequestOutcome.NO_RESPONSE
+        return RequestOutcome.ERROR
+
+    @staticmethod
+    async def _challenge_signal(page: Page, keywords: str = "") -> str | None:
+        """The challenge signal the page shows, or None (see _CHALLENGE_* markers).
+
+        Only the host and path of a URL are named (never its query) and only the
+        marker of a title: nothing of the page is kept.
+        """
+        urls = [page.url, *(getattr(frame, "url", "") for frame in page.frames)]
+        for url in urls:
+            if isinstance(url, str):
+                parsed = urlsplit(url.casefold())
+                where = f"{parsed.hostname or ''}{parsed.path}"
+                if any(marker in where for marker in _CHALLENGE_URL_MARKERS):
+                    return f"url {where[:120]}"
+        try:
+            title = await page.title()
+        except Exception:
+            return None  # an unreadable title is no signal; a missing JSON still stops
+        if not isinstance(title, str):
+            return None
+        # The searched words can appear in the title: they are not a signal.
+        folded = title.casefold()
+        if keywords.strip():
+            folded = folded.replace(keywords.strip().casefold(), " ")
+        marker = next((m for m in _CHALLENGE_TITLE_MARKERS if m in folded), None)
+        return None if marker is None else f"title contains {marker!r}"
 
     async def _next_response(
         self,

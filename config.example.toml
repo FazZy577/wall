@@ -6,7 +6,14 @@
 headless = true
 timeout_ms = 30000
 max_pages = 1
-request_delay = 1.0
+# ROB-1: pause before every Wallapop request but the first = request_delay
+# (minimum, never below 2.0 s, fixed in code) + a random 0..request_jitter s.
+# A run makes at most max_requests_per_run requests (search pages and
+# comparables), then stops cleanly with a partial report. Any 403/429, captcha
+# or missing answer stops the run at once, with no retry.
+request_delay = 4.0
+request_jitter = 3.0
+max_requests_per_run = 60
 
 [location]
 latitude = 40.4168

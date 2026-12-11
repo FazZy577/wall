@@ -6,6 +6,8 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
+from domain.interfaces.request_pacer import IRequestPacer
+from infrastructure.marketplaces.request_pacer import RequestPacer
 from infrastructure.marketplaces.wallapop.playwright_client import (
     WallapopPlaywrightClient,
     WallapopSearchHTTPError,
@@ -69,6 +71,10 @@ class PlaywrightHarness:
         self.page.remove_listener = Mock(side_effect=self._remove_listener)
         self.page.goto = AsyncMock(side_effect=self._emit_next)
         self.page.evaluate = AsyncMock(side_effect=self._emit_next)
+        # ROB-1: what the challenge check reads after a navigation.
+        self.page.url = "https://es.wallapop.com/app/search?keywords=gta"
+        self.page.title = AsyncMock(return_value="Wallapop")
+        self.page.frames = []
 
         self.context = Mock()
         self.context.grant_permissions = AsyncMock()
@@ -113,12 +119,18 @@ class PlaywrightHarness:
         *,
         timeout_ms: float = 100,
         max_pages: int = 3,
+        pacer: IRequestPacer | None = None,
     ) -> WallapopPlaywrightClient:
-        """Build a client wired to the mocked object graph."""
+        """Build a client wired to the mocked object graph (ROB-1: paced, no real sleep)."""
+        self.sleeps: list[float] = []
+
+        async def fake_sleep(seconds: float) -> None:
+            self.sleeps.append(seconds)
+
         return WallapopPlaywrightClient(
             timeout_ms=timeout_ms,
             max_pages=max_pages,
-            request_delay=0,
+            pacer=pacer if pacer is not None else RequestPacer(2.0, 0.0, 1000, sleeper=fake_sleep),
             playwright_factory=self.factory,
         )
 

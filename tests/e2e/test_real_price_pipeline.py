@@ -15,6 +15,7 @@ from infrastructure.estimators.default_market_price_estimator import (
 from infrastructure.filters.rule_based_comparable_filter import (
     RuleBasedComparableFilter,
 )
+from infrastructure.marketplaces.request_pacer import RequestPacer
 from infrastructure.marketplaces.wallapop.playwright_client import (
     WallapopPlaywrightClient,
 )
@@ -34,7 +35,8 @@ async def test_real_price_estimation_pipeline() -> None:
         confidence=1.0,
         detection_method=DetectionMethod.EXACT_MATCH,
     )
-    client = WallapopPlaywrightClient(max_pages=2, request_delay=0, headless=False)
+    # ROB-1: live calls are paced like the CLI (defaults of WallapopConfig).
+    client = WallapopPlaywrightClient(max_pages=2, pacer=RequestPacer(4.0, 3.0, 60), headless=False)
     collector = WallapopPriceCollector(
         marketplace_search=client,
         game_detector=FuzzyGameDetector(PackagedGameCatalog()),

@@ -59,6 +59,7 @@ from domain.interfaces.outlier_removal import IOutlierRemoval
 from domain.interfaces.price_collector import IPriceCollector
 from domain.interfaces.price_dataset_builder import IPriceDatasetBuilder
 from domain.interfaces.price_statistics import IPriceStatistics
+from domain.interfaces.request_pacer import IRequestPacer
 from infrastructure.analyzers.default_lot_opportunity_analyzer import (
     DefaultLotOpportunityAnalyzer,
 )
@@ -241,6 +242,8 @@ def test_search_orchestrator_injects_only_application_and_domain_ports() -> None
         "identity_needs_resolution",
         "title_resolver",
         "title_resolution_notice",
+        # ROB-1: optional request pacer, a domain port.
+        "request_pacer",
     ]
     assert hints["candidate_search"] is ICandidateSearch
     assert hints["game_detector"] is IGameDetector
@@ -256,9 +259,11 @@ def test_search_orchestrator_injects_only_application_and_domain_ports() -> None
     # 3B-3: the lot title resolver is an application port too, optional like B09's.
     assert set(get_args(hints["title_resolver"])) == {ITitleResolver, type(None)}
     assert hints["title_resolution_notice"] == str | None
+    assert set(get_args(hints["request_pacer"])) == {IRequestPacer, type(None)}
+    assert parameters["request_pacer"].default is None
     assert parameters["title_resolver"].default is None
     assert parameters["title_resolution_notice"].default is None
-    required_parameters = tuple(parameters.values())[:-6]
+    required_parameters = tuple(parameters.values())[:-7]  # ROB-1: +request_pacer
     assert all(
         parameter.default is inspect.Parameter.empty
         for parameter in required_parameters

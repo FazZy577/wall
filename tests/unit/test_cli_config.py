@@ -199,7 +199,7 @@ def test_wallapop_defaults_are_safe_cli_defaults() -> None:
     assert config.headless is True
     assert config.timeout_ms == 30_000
     assert config.max_pages == 1
-    assert config.request_delay == 1.0
+    assert config.request_delay == 4.0  # ROB-1: conservative default
 
 
 @pytest.mark.parametrize("value", [0, 1, "true", "false"])
@@ -232,7 +232,7 @@ def test_wallapop_max_pages_rejects_out_of_range_or_non_integer(value: object) -
 
 @pytest.mark.parametrize(
     ("value", "expected"),
-    [(0, 0.0), (1, 1.0), (0.25, 0.25), (10, 10.0)],
+    [(2, 2.0), (4, 4.0), (2.25, 2.25), (60, 60.0)],  # ROB-1: floor 2 s, cap 60 s
 )
 def test_wallapop_request_delay_accepts_real_numbers(
     value: int | float,
@@ -246,7 +246,7 @@ def test_wallapop_request_delay_accepts_real_numbers(
 
 @pytest.mark.parametrize(
     "value",
-    [-0.1, 10.1, float("nan"), float("inf"), float("-inf"), True, "1"],
+    [-0.1, 0, 1.99, 60.1, float("nan"), float("inf"), float("-inf"), True, "1"],
 )
 def test_wallapop_request_delay_rejects_invalid_values(value: object) -> None:
     with pytest.raises(ValidationError):

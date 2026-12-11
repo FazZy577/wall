@@ -19,6 +19,7 @@ from domain.entities.candidate_classification import (
     CandidateClassificationReason,
     CandidateDisposition,
 )
+from domain.entities.request_run import RunStatusReport
 from domain.listing_id import validate_listing_id
 
 
@@ -220,8 +221,12 @@ class SearchOrchestrationResult:
     # 3B-3, additive: empty and None when no lot title was looked up.
     lot_title_resolutions: tuple[ListingTitleResolutions, ...] = ()
     title_resolution: TitleResolutionSummary | None = None
+    # ROB-1, additive: None when the run had no request pacer (offline callers).
+    run_status: RunStatusReport | None = None
 
     def __post_init__(self) -> None:
+        if self.run_status is not None and not isinstance(self.run_status, RunStatusReport):
+            raise TypeError("run_status must be RunStatusReport or None")
         lot_title_resolutions = tuple(self.lot_title_resolutions)
         if any(not isinstance(item, ListingTitleResolutions) for item in lot_title_resolutions):
             raise TypeError("lot_title_resolutions must contain only ListingTitleResolutions")
@@ -314,9 +319,12 @@ class SearchOrchestrationResult:
         for name in counter_names:
             _require_non_negative_integer(name, getattr(self, name))
 
-        if self.executed_queries + self.duplicate_queries != self.total_queries:
+        # ROB-1: a stopped run leaves searches that never started.
+        not_run = self.run_status.searches_not_run if self.run_status is not None else 0
+        if self.executed_queries + self.duplicate_queries + not_run != self.total_queries:
             raise ValueError(
-                "executed_queries + duplicate_queries must equal total_queries"
+                "executed_queries + duplicate_queries (+ searches not run) must equal "
+                "total_queries"
             )
         if self.duplicate_candidates > self.valid_candidates_received:
             raise ValueError(

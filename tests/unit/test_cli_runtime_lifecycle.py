@@ -14,6 +14,8 @@ from application.use_cases.default_search_plan_generator import (
 )
 from domain.entities.detected_game import Platform
 from domain.interfaces.marketplace_search import IMarketplaceSearch
+from domain.interfaces.request_pacer import IRequestPacer
+from infrastructure.marketplaces.request_pacer import RequestPacer
 from presentation.cli import composition
 from presentation.cli.composition import OperationalRuntime, open_operational_runtime
 from presentation.cli.config import (
@@ -37,14 +39,14 @@ class _FakePlaywrightClient(IMarketplaceSearch):
         *,
         timeout_ms: float,
         max_pages: int,
-        request_delay: float,
+        pacer: object,
         headless: bool,
         debug_response_dir: object,
     ) -> None:
         self.constructor_arguments = {
             "timeout_ms": timeout_ms,
             "max_pages": max_pages,
-            "request_delay": request_delay,
+            "pacer": pacer,
             "headless": headless,
             "debug_response_dir": debug_response_dir,
         }
@@ -103,7 +105,7 @@ def _config() -> AppConfig:
             headless=True,
             timeout_ms=12_345,
             max_pages=2,
-            request_delay=0.25,
+            request_delay=2.25,
         ),
         location=LocationConfig(latitude=40.4168, longitude=-3.7038),
         search=SearchConfig(
@@ -175,13 +177,21 @@ async def test_wallapop_config_maps_exactly_and_disables_debug_output() -> None:
     async with open_operational_runtime(config):
         client = _FakePlaywrightClient.instances[0]
 
+    pacer = client.constructor_arguments.pop("pacer")
     assert client.constructor_arguments == {
         "timeout_ms": config.wallapop.timeout_ms,
         "max_pages": config.wallapop.max_pages,
-        "request_delay": config.wallapop.request_delay,
         "headless": config.wallapop.headless,
         "debug_response_dir": None,
     }
+    # ROB-1: the pause and the budget come from the configuration.
+    assert isinstance(pacer, RequestPacer)
+    assert pacer.max_requests == config.wallapop.max_requests_per_run
+    assert (
+        config.wallapop.request_delay
+        <= pacer.next_pause()
+        <= config.wallapop.request_delay + config.wallapop.request_jitter
+    )
 
 
 @pytest.mark.parametrize("invalid", [None, object(), "config", 1, False])
@@ -206,9 +216,12 @@ async def test_exact_entered_client_is_passed_to_runtime_builder(
     def recording_builder(
         config: AppConfig,
         marketplace_search: IMarketplaceSearch,
+        request_pacer: IRequestPacer | None = None,
     ) -> OperationalRuntime:
         received_clients.append(marketplace_search)
-        return original_builder(config, marketplace_search)
+        # ROB-1: the same pacer the client got reaches the orchestrator.
+        assert request_pacer is _FakePlaywrightClient.instances[0].constructor_arguments["pacer"]
+        return original_builder(config, marketplace_search, request_pacer)
 
     monkeypatch.setattr(composition, "build_operational_runtime", recording_builder)
 

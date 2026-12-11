@@ -4,6 +4,7 @@ from urllib.parse import urlsplit
 
 import pytest
 
+from infrastructure.marketplaces.request_pacer import RequestPacer
 from infrastructure.marketplaces.wallapop.playwright_client import (
     WallapopPlaywrightClient,
 )
@@ -14,7 +15,8 @@ from infrastructure.marketplaces.wallapop.playwright_client import (
 @pytest.mark.asyncio
 async def test_wallapop_playwright_live_search() -> None:
     """Capture a small real search without login, writes, or persisted state."""
-    client = WallapopPlaywrightClient(max_pages=1, request_delay=0, headless=False)
+    # ROB-1: live calls are paced like the CLI (defaults of WallapopConfig).
+    client = WallapopPlaywrightClient(max_pages=1, pacer=RequestPacer(4.0, 3.0, 60), headless=False)
 
     async with client:
         listings = await client.search_listings(

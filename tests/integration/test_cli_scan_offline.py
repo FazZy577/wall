@@ -94,7 +94,7 @@ def _write_config(
             "headless = true\n"
             "timeout_ms = 20000\n"
             "max_pages = 1\n"
-            "request_delay = 0.0\n\n"
+            "request_delay = 2.0\n\n"
             "[location]\n"
             "latitude = 40.4168\n"
             "longitude = -3.7038\n\n"

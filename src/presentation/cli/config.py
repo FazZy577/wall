@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validat
 
 from application.interfaces.search_plan_generator import SearchPlanGenerationStrategy
 from domain.entities.detected_game import Platform
+from domain.entities.request_run import MIN_REQUEST_DELAY_FLOOR
 from domain.entities.resale_economics import AcquisitionCostModel, AcquisitionMode
 from domain.value_objects.buyer_protection import (
     ROUNDING_MODES,
@@ -73,7 +74,12 @@ class WallapopConfig(_StrictFrozenConfigModel):
     headless: bool = True
     timeout_ms: int = 30_000
     max_pages: int = 1
-    request_delay: float = 1.0
+    # ROB-1: the pause before every Wallapop request but the first is
+    # request_delay (minimum, never below MIN_REQUEST_DELAY_FLOOR) plus a random
+    # jitter in [0, request_jitter]; a run makes at most max_requests_per_run.
+    request_delay: float = 4.0
+    request_jitter: float = 3.0
+    max_requests_per_run: int = 60
 
     @field_validator("timeout_ms")
     @classmethod
@@ -95,9 +101,21 @@ class WallapopConfig(_StrictFrozenConfigModel):
         return _validate_real_number(
             value,
             "request_delay",
-            minimum=0.0,
-            maximum=10.0,
+            minimum=MIN_REQUEST_DELAY_FLOOR,
+            maximum=60.0,
         )
+
+    @field_validator("request_jitter", mode="before")
+    @classmethod
+    def _validate_request_jitter(cls, value: object) -> float:
+        return _validate_real_number(value, "request_jitter", minimum=0.0, maximum=60.0)
+
+    @field_validator("max_requests_per_run", mode="before")
+    @classmethod
+    def _validate_max_requests_per_run(cls, value: object) -> int:
+        if type(value) is not int or not 1 <= value <= 10_000:
+            raise ValueError("max_requests_per_run must be an integer between 1 and 10000")
+        return value
 
 
 class LocationConfig(_StrictFrozenConfigModel):

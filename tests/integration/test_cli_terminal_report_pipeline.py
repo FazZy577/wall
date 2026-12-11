@@ -83,7 +83,7 @@ def _comparables(prefix: str, title: str, prices: tuple[str, ...]) -> list[dict[
 
 def _config() -> AppConfig:
     return AppConfig(
-        wallapop=WallapopConfig(headless=True, timeout_ms=20_000, max_pages=1, request_delay=0.0),
+        wallapop=WallapopConfig(headless=True, timeout_ms=20_000, max_pages=1, request_delay=2.0),
         location=LocationConfig(latitude=40.4168, longitude=-3.7038),
         search=SearchConfig(
             max_queries=2,

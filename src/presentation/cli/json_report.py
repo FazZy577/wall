@@ -33,6 +33,7 @@ from application.interfaces.search_plan_generator import SearchPlanGenerationRes
 from application.interfaces.title_resolver import TitleResolutionStatus
 from domain.entities.game_valuation import GameValuation
 from domain.entities.lot_opportunity import LotOpportunity
+from domain.entities.request_run import RunStatusReport
 from domain.entities.resale_economics import EconomicBreakdown
 from domain.interfaces.arbitrage_opportunity_detector import ArbitrageOpportunity
 from presentation.cli.cost_assumptions import CostAssumptions, PriceMethodAssumption
@@ -309,6 +310,25 @@ def _lot_opportunity_mapping(opportunity: LotOpportunity) -> dict[str, JsonValue
     }
 
 
+def _run_status_mapping(status: RunStatusReport) -> dict[str, JsonValue]:
+    signal = (
+        None if not status.partial
+        else status.outcome.name if status.outcome is not None
+        else "REQUEST_BUDGET"
+    )
+    return {
+        "status": status.status.name,
+        "partial": status.partial,
+        "stopped_at_search": status.stopped_at_search,
+        "stop_signal": signal,
+        "stop_detail": status.detail or None,
+        "requests_made": status.requests_made,
+        "requests_refused": status.requests_refused,
+        "request_budget": status.request_budget,
+        "searches_not_run": status.searches_not_run,
+    }
+
+
 def _lot_mapping(
     result: LotScanResult, titles: Mapping[str, ListingTitleResolutions] | None = None
 ) -> dict[str, JsonValue]:
@@ -499,7 +519,12 @@ def build_json_report(
         [_opportunity_mapping(opportunity) for opportunity in individual_opportunities]
     )
     titles = {record.listing_id: record for record in execution.lot_title_resolutions}
-    lot_json = _json_list([_lot_mapping(result, titles) for result in execution.lot_results])
+    partial_run = execution.run_status is not None and execution.run_status.partial
+    lot_json = _json_list([
+        {**_lot_mapping(result, titles),
+         **({"partial": partial_run} if execution.run_status is not None else {})}
+        for result in execution.lot_results
+    ])
     ignored_candidates_json = _json_list(
         [_candidate_routing_mapping(record, titles) for record in execution.ignored_candidates]
     )
@@ -537,8 +562,14 @@ def build_json_report(
         [_scan_failure_mapping(failure) for failure in individual_failures]
     )
     lot_failures_json = _json_list(lot_failures)
+    run_status: dict[str, JsonValue] = (
+        {} if execution.run_status is None
+        else {"run_status": _run_status_mapping(execution.run_status)}
+    )
     return {
         "schema_version": 2,
+        # ROB-1, additive: present when the run had a request pacer.
+        **run_status,
         # Additive (2C); null when the caller did not pass the configuration.
         "cost_assumptions": (
             _cost_assumptions_mapping(cost_assumptions)

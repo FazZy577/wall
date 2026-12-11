@@ -9,6 +9,7 @@ import sys
 from collections.abc import Sequence
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
+from typing import Final
 
 from application.interfaces.listing_observation_recorder import ObservationStorageError
 from application.interfaces.search_orchestrator import SearchOrchestrationResult
@@ -19,6 +20,7 @@ from application.interfaces.search_plan_generator import (
     SearchPlanLimitExceededError,
     UnknownGameSearchTargetError,
 )
+from domain.entities.request_run import RunStatus
 from infrastructure.marketplaces.wallapop.playwright_client import (
     WallapopPlaywrightError,
 )
@@ -115,7 +117,23 @@ def _has_structured_failures(execution: SearchOrchestrationResult) -> bool:
     )
 
 
+# ROB-1 exit codes of a stopped run (the report is partial). They take precedence
+# over 0, 1 and 6. Others: 2 no --confirm-live, 3 configuration, 4 unknown target,
+# 5 plan limit, 6 marketplace failure, 7 JSON report, 8 observation storage,
+# 70 internal error, 130 cancelled.
+EXIT_STOPPED_BLOCKED: Final = 9
+EXIT_STOPPED_BUDGET: Final = 10
+EXIT_STOPPED_ERROR: Final = 11
+_EXIT_BY_STATUS: Final = {
+    RunStatus.STOPPED_BLOCKED: EXIT_STOPPED_BLOCKED,
+    RunStatus.STOPPED_BUDGET: EXIT_STOPPED_BUDGET,
+    RunStatus.STOPPED_ERROR: EXIT_STOPPED_ERROR,
+}
+
+
 def _execution_exit_code(execution: SearchOrchestrationResult) -> int:
+    if execution.run_status is not None and execution.run_status.partial:
+        return _EXIT_BY_STATUS[execution.run_status.status]
     if not _has_structured_failures(execution):
         return 0
 

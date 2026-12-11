@@ -25,7 +25,7 @@ def test_operational_cli_live_smoke(
 headless = true
 timeout_ms = 15000
 max_pages = 1
-request_delay = 1.0
+request_delay = 4.0
 
 [location]
 latitude = 40.4168

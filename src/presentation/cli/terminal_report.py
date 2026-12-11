@@ -21,6 +21,7 @@ from application.interfaces.search_plan_generator import SearchPlanGenerationRes
 from application.interfaces.title_resolver import TitleResolutionStatus
 from domain.entities.game_valuation import GameValuation
 from domain.entities.lot_opportunity import LotReasonCode
+from domain.entities.request_run import RunStatusReport
 from domain.entities.resale_economics import EconomicBreakdown
 from domain.interfaces.arbitrage_opportunity_detector import (
     ArbitrageOpportunity,
@@ -368,11 +369,13 @@ def _render_lot_result(
     position: int,
     assumptions: CostAssumptions | None,
     titles: ListingTitleResolutions | None = None,
+    partial: bool = False,
 ) -> None:
     listing = result.listing
+    marker = "[PARCIAL] " if partial else ""
     lines.extend(
         (
-            f"{position}. {_one_line(listing.title)}",
+            f"{position}. {marker}{_one_line(listing.title)}",
             f"   Listing ID: {_one_line(listing.listing_id)}",
             f"   URL: {_safe_url(listing.url)}",
             f"   Lot price: {_money(listing.price, listing.currency)}",
@@ -453,11 +456,46 @@ def _render_lots(
         lines.append("No lot results.")
         return []
     titles = _titles_by_listing(execution)
+    partial = execution.run_status is not None and execution.run_status.partial
     for position, result in enumerate(execution.lot_results, 1):
         _render_lot_result(
-            lines, result, position, assumptions, titles.get(result.listing.listing_id)
+            lines, result, position, assumptions, titles.get(result.listing.listing_id),
+            partial,
         )
     return list(execution.lot_results)
+
+
+_BANNER = "=" * 72
+
+
+def _render_partial_banner(lines: list[str], status: RunStatusReport) -> None:
+    """ROB-1: a stopped run is never presented as complete."""
+    lines.extend(
+        (
+            _BANNER,
+            "INFORME PARCIAL",
+            f"La ejecucion se detuvo ({status.status.name}) en la busqueda "
+            f"\"{_one_line(status.stopped_at_search or '')}\": los resultados no estan completos.",
+            _BANNER,
+        )
+    )
+
+
+def _render_run_status(lines: list[str], status: RunStatusReport) -> None:
+    lines.extend(("RUN STATUS", f"Run status: {status.status.name}"))
+    if status.partial:
+        lines.append(f"Stopped at search: {_one_line(status.stopped_at_search or '')}")
+        signal = status.outcome.name if status.outcome is not None else "REQUEST_BUDGET"
+        lines.append(f"Stop signal: {signal}")
+        if status.detail:
+            lines.append(f"Stop detail: {_one_line(status.detail)}")
+    lines.extend(
+        (
+            f"Requests made: {status.requests_made} of a budget of {status.request_budget}",
+            f"Requests refused after the stop: {status.requests_refused}",
+            f"Searches not run: {status.searches_not_run}",
+        )
+    )
 
 
 def _render_candidate_records(
@@ -705,6 +743,10 @@ def render_terminal_report(
         raise TypeError("cost_assumptions must be CostAssumptions or None")
 
     lines: list[str] = []
+    status = execution.run_status
+    if status is not None and status.partial:
+        _render_partial_banner(lines, status)
+        lines.append("")
     if cost_assumptions is not None:
         _render_cost_assumptions(lines, cost_assumptions)
         lines.append("")
@@ -712,6 +754,9 @@ def render_terminal_report(
     lines.append("")
     _render_execution(lines, execution)
     lines.append("")
+    if status is not None:
+        _render_run_status(lines, status)
+        lines.append("")
     individual_opportunities = _render_individuals(lines, execution, cost_assumptions)
     lines.append("")
     lot_results = _render_lots(lines, execution, cost_assumptions)

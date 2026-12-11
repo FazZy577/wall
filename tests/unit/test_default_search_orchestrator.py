@@ -1106,6 +1106,8 @@ async def test_orchestrator_does_not_close_dependencies_or_expose_ranker(
         # 3B-3: optional lot title resolver and its run-level notice.
         "title_resolver",
         "title_resolution_notice",
+        # ROB-1: optional request pacer, read to stop the run.
+        "request_pacer",
     ]
     assert all(closer.call_count == 0 for closer in closers)
 

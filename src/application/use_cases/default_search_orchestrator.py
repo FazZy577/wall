@@ -53,6 +53,7 @@ from domain.entities.candidate_classification import (
 )
 from domain.entities.candidate_listing import CandidateListing
 from domain.entities.detected_game import DetectedGame
+from domain.entities.request_run import RunStatusReport
 from domain.entities.search_coverage import (
     MarketplaceCategory,
     MarketplaceSearchFailure,
@@ -64,6 +65,7 @@ from domain.interfaces.candidate_eligibility_policy import (
     ICandidateEligibilityPolicy,
 )
 from domain.interfaces.game_detector import IGameDetector, ListingText
+from domain.interfaces.request_pacer import IRequestPacer
 
 logger = logging.getLogger(__name__)
 
@@ -93,7 +95,10 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
         identity_needs_resolution: Callable[[CandidateListing, tuple[DetectedGame, ...]], bool] | None = None,
         title_resolver: ITitleResolver | None = None,
         title_resolution_notice: str | None = None,
+        request_pacer: IRequestPacer | None = None,
     ) -> None:
+        # ROB-1: the gate of every marketplace request; read here to stop the run.
+        self.request_pacer = request_pacer
         self.unknown_game_resolver = unknown_game_resolver
         # 3B-3: unknown titles of a lot, resolved before the policy classifies it.
         self.title_resolver = title_resolver
@@ -156,8 +161,13 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
         query_failures: list[SearchQueryFailure] = []
         item_failures: list[CandidateItemFailureRecord] = []
         total_items_received = 0
+        searches_run = 0
 
         for query_index, query in unique_queries:
+            # ROB-1: after a block, an error or the budget, no further search starts.
+            if self._run_stopped():
+                break
+            searches_run += 1
             query_started_at = datetime.now(UTC)
             logger.info("Executing candidate query at index %d", query_index)
             try:
@@ -439,7 +449,7 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
             item_failures=tuple(item_failures),
             routing_failures=tuple(routing_failures),
             total_queries=len(plan.queries),
-            executed_queries=len(unique_queries),
+            executed_queries=searches_run,
             duplicate_queries=duplicate_queries,
             total_items_received=total_items_received,
             valid_candidates_received=len(candidates_received),
@@ -455,6 +465,22 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
             query_scans=tuple(query_scans),
             lot_title_resolutions=tuple(lot_title_resolutions),
             title_resolution=self._title_resolution_summary(lot_title_resolutions),
+            run_status=self._run_status(len(unique_queries) - searches_run),
+        )
+
+    def _run_stopped(self) -> bool:
+        return self.request_pacer is not None and self.request_pacer.stop is not None
+
+    def _run_status(self, searches_not_run: int) -> RunStatusReport | None:
+        pacer = self.request_pacer
+        if pacer is None:
+            return None
+        return RunStatusReport.from_stop(
+            pacer.stop,
+            requests_made=pacer.requests_made,
+            requests_refused=pacer.requests_refused,
+            request_budget=pacer.max_requests,
+            searches_not_run=searches_not_run,
         )
 
     async def _resolve_lot_titles(

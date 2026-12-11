@@ -96,7 +96,7 @@ def _config() -> AppConfig:
             headless=True,
             timeout_ms=20_000,
             max_pages=2,
-            request_delay=0.5,
+            request_delay=2.5,
         ),
         location=LocationConfig(latitude=40.4168, longitude=-3.7038),
         search=SearchConfig(

@@ -124,7 +124,7 @@ def _config(*, multiple_currencies: bool = False) -> AppConfig:
             headless=True,
             timeout_ms=12_345,
             max_pages=2,
-            request_delay=0.25,
+            request_delay=2.25,
         ),
         location=LocationConfig(latitude=40.4168, longitude=-3.7038),
         search=SearchConfig(

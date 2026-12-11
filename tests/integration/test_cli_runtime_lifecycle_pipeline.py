@@ -40,11 +40,11 @@ class _OfflinePlaywrightClient(IMarketplaceSearch):
         *,
         timeout_ms: float,
         max_pages: int,
-        request_delay: float,
+        pacer: object,
         headless: bool,
         debug_response_dir: object,
     ) -> None:
-        del timeout_ms, max_pages, request_delay, headless
+        del timeout_ms, max_pages, pacer, headless
         assert debug_response_dir is None
         self.is_open = False
         self.closed = False
@@ -121,7 +121,7 @@ def _config() -> AppConfig:
             headless=True,
             timeout_ms=20_000,
             max_pages=2,
-            request_delay=0.5,
+            request_delay=2.5,
         ),
         location=LocationConfig(latitude=40.4168, longitude=-3.7038),
         search=SearchConfig(

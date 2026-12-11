@@ -41,6 +41,7 @@ from infrastructure.estimators.default_market_price_estimator import (
 from infrastructure.filters.rule_based_comparable_filter import (
     RuleBasedComparableFilter,
 )
+from infrastructure.marketplaces.request_pacer import RequestPacer
 from infrastructure.marketplaces.wallapop.adapter import WallapopCandidateSearchAdapter
 from infrastructure.marketplaces.wallapop.playwright_client import (
     WallapopPlaywrightClient,
@@ -83,7 +84,7 @@ async def test_search_orchestrator_live_smoke() -> None:
     client = WallapopPlaywrightClient(
         timeout_ms=15_000,
         max_pages=1,
-        request_delay=0,
+        pacer=RequestPacer(4.0, 3.0, 60),  # ROB-1: paced like the CLI
         headless=False,
     )
     marketplace_search = _BoundedMarketplaceSearch(client, limit=10)

@@ -39,6 +39,7 @@ from domain.interfaces.game_names import IGameNameSource
 from domain.interfaces.market_price_estimator import IMarketPriceEstimator
 from domain.interfaces.marketplace_search import IMarketplaceSearch
 from domain.interfaces.outlier_removal import IOutlierRemoval
+from domain.interfaces.request_pacer import IRequestPacer
 from infrastructure.analyzers.default_lot_opportunity_analyzer import (
     DefaultLotOpportunityAnalyzer,
 )
@@ -69,6 +70,7 @@ from infrastructure.estimators.typical_market_price_estimator import (
 from infrastructure.filters.rule_based_comparable_filter import (
     RuleBasedComparableFilter,
 )
+from infrastructure.marketplaces.request_pacer import RequestPacer
 from infrastructure.marketplaces.wallapop.adapter import (
     WallapopCandidateSearchAdapter,
 )
@@ -114,6 +116,7 @@ class OperationalRuntime:
 def build_operational_runtime(
     config: AppConfig,
     marketplace_search: IMarketplaceSearch,
+    request_pacer: IRequestPacer | None = None,
 ) -> OperationalRuntime:
     """Build an independent runtime without owning the external dependency."""
     if not isinstance(config, AppConfig):
@@ -275,6 +278,7 @@ def build_operational_runtime(
         identity_needs_resolution=partial(needs_identity_resolution, game_names=game_names),
         title_resolver=title_resolver,
         title_resolution_notice=title_resolution_notice,
+        request_pacer=request_pacer,
     )
 
     return OperationalRuntime(
@@ -291,11 +295,18 @@ async def open_operational_runtime(
     if not isinstance(config, AppConfig):
         raise TypeError("config must be AppConfig")
 
+    # ROB-1: one pacer per run, shared by every Wallapop request (candidate
+    # searches, their pages and the comparables searches).
+    pacer = RequestPacer(
+        config.wallapop.request_delay,
+        config.wallapop.request_jitter,
+        config.wallapop.max_requests_per_run,
+    )
     async with WallapopPlaywrightClient(
+        pacer=pacer,
         timeout_ms=config.wallapop.timeout_ms,
         max_pages=config.wallapop.max_pages,
-        request_delay=config.wallapop.request_delay,
         headless=config.wallapop.headless,
         debug_response_dir=None,
     ) as client:
-        yield build_operational_runtime(config, client)
+        yield build_operational_runtime(config, client, pacer)
