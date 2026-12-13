@@ -159,8 +159,8 @@ def test_json_adds_unknown_content_fields_and_keeps_old_ones():
     assert lot["unknown_extras"] == [] and lot["unknown_extra_count"] == 0
     assert lot["opportunity"]["buy_blocked_by_unknown_content"] is False
     assert (
-        clean["schema_version"] == 4
-    )  # ROB-3: 4 adds url/searches per listing, igdb per search, warnings
+        clean["schema_version"] == 5
+    )  # ROB-3: 4 adds url/searches per listing, igdb per search, warnings; 7-1: 5 adds price_rule
 
     generation, execution = _with_extras(("FIFA 19",), 1, buy_blocked=True)
     capped = json.loads(json.dumps(build_json_report(generation, execution)))["lot_results"][0]

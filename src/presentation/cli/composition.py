@@ -67,6 +67,9 @@ from infrastructure.estimators.default_market_price_estimator import (
 from infrastructure.estimators.typical_market_price_estimator import (
     TypicalMarketPriceEstimator,
 )
+from infrastructure.estimators.undercut_market_price_estimator import (
+    UndercutMarketPriceEstimator,
+)
 from infrastructure.filters.rule_based_comparable_filter import (
     RuleBasedComparableFilter,
 )
@@ -156,6 +159,10 @@ def build_operational_runtime(
         typical_parameters = config.pricing.typical_parameters()
         outlier_removal = ResaleOutlierRemoval(typical_parameters, statistics)
         market_estimator = TypicalMarketPriceEstimator(typical_parameters)
+    elif config.pricing.method == "undercut_cheapest":
+        # 7-1: same junk cut and upper fence as typical, then the user's rule.
+        outlier_removal = ResaleOutlierRemoval(config.pricing.typical_parameters(), statistics)
+        market_estimator = UndercutMarketPriceEstimator(config.pricing.undercut_parameters())
     else:
         outlier_removal = DefaultOutlierRemoval()
         market_estimator = DefaultMarketPriceEstimator()

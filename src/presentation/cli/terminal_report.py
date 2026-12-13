@@ -28,6 +28,11 @@ from domain.interfaces.arbitrage_opportunity_detector import (
     ArbitrageOpportunity,
     Recommendation,
 )
+from domain.value_objects.undercut_price import (
+    UNDERCUT_MIN_SAMPLE,
+    UndercutDecision,
+    UndercutSelection,
+)
 from presentation.cli.cost_assumptions import (
     CostAssumptions,
     PriceMethodAssumption,
@@ -109,6 +114,14 @@ _NEUTRAL_WARNING = (
 
 
 def _price_method_line(price_method: PriceMethodAssumption) -> str:
+    undercut = price_method.undercut
+    if undercut is not None:
+        return (
+            f"Price method: {_one_line(price_method.method)}, the 2nd cheapest without risk "
+            f"(a cheapest alone is ignored), {undercut.undercut_step:.2f} below "
+            f"with >= {undercut.many_listings} at that price "
+            f"(tie +/-{undercut.tie_tolerance:.2f})"
+        )
     parameters = price_method.parameters
     if parameters is None:
         return f"Price method: {_one_line(price_method.method)}"
@@ -312,6 +325,13 @@ def _render_individual_opportunity(
             f"   Opportunity score: {opportunity.opportunity_score:.2f}",
         )
     )
+    _render_rule(
+        lines,
+        opportunity.price_rule,
+        opportunity.currency,
+        opportunity.confidence_score,
+        indent="   ",
+    )
 
 
 def _render_individuals(
@@ -343,6 +363,53 @@ def _render_game_valuation(lines: list[str], valuation: GameValuation) -> None:
         f"confidence {valuation.confidence_score:.2f}, "
         f"observations {valuation.observations_used}, "
         f"outliers removed {valuation.observations_removed}"
+    )
+    _render_price_rule(lines, valuation)
+
+
+def _render_price_rule(lines: list[str], valuation: GameValuation) -> None:
+    """7-1: how the user's rule priced this game (nothing with other methods)."""
+    _render_rule(
+        lines,
+        valuation.market_price_estimate.price_rule,
+        valuation.currency,
+        valuation.confidence_score,
+        indent="     ",
+    )
+
+
+def _render_rule(
+    lines: list[str],
+    rule: UndercutSelection | None,
+    currency: str,
+    confidence: float,
+    *,
+    indent: str,
+) -> None:
+    if rule is None:
+        return
+    cheapest = (
+        f" (cheapest {_money(rule.cheapest, currency)} alone, ignored)"
+        if rule.cheapest_ignored
+        else ""
+    )
+    decision = (
+        f"undercut {_money(rule.undercut_step, currency)}"
+        if rule.decision is UndercutDecision.UNDERCUT
+        else "match"
+    )
+    notes = [f"anchor set {rule.anchor_set_size}"]
+    if rule.excluded_count:
+        notes.append(f"{rule.excluded_count} left out (condition risk)")
+    if rule.small_sample:
+        notes.append(f"SMALL SAMPLE (< {UNDERCUT_MIN_SAMPLE})")
+    if rule.fallback:
+        notes.append("FALLBACK (fewer than 2 to compare)")
+    notes.append(f"confidence {confidence:.2f}")
+    lines.append(
+        f"{indent}Price rule: anchor {_money(rule.anchor, currency)}{cheapest}, "
+        f"{rule.anchor_count} at that price (K {rule.many_listings}) -> {decision}; "
+        + ", ".join(notes)
     )
 
 

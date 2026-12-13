@@ -35,7 +35,7 @@ SEARCHES = (("lote juegos ps4", "PS4"), ("lote juegos ps3", "PS3"))
 async def test_every_listing_has_its_link_and_its_searches(tmp_path: Path) -> None:
     generation, execution, _ = await _run(_config(tmp_path, SEARCHES), _answers())
     report = json.loads(json.dumps(build_json_report(generation, execution)))
-    assert report["schema_version"] == 4
+    assert report["schema_version"] == 5  # 7-1: 5 adds price_rule per game valuation
     records = {
         **{r["listing_id"]: r for r in report["ignored_candidates"]},
         **{r["listing_id"]: r for r in report["ambiguous_candidates"]},

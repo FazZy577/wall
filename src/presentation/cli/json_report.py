@@ -38,6 +38,7 @@ from domain.entities.lot_opportunity import LotOpportunity
 from domain.entities.request_run import RequestTiming, RunStatusReport
 from domain.entities.resale_economics import EconomicBreakdown
 from domain.interfaces.arbitrage_opportunity_detector import ArbitrageOpportunity
+from domain.value_objects.undercut_price import UNDERCUT_MIN_SAMPLE, UndercutSelection
 from presentation.cli.cost_assumptions import CostAssumptions, PriceMethodAssumption
 
 _JsonScalar: TypeAlias = None | bool | int | float | str
@@ -69,7 +70,7 @@ class JsonReportWriteError(OSError):
 
 # 5-1: 3 adds the searches block; since ROB-2 a listing url may be null.
 # ROB-3: 4 adds url and searches to every listing, IGDB use per search and warnings.
-REPORT_SCHEMA_VERSION: Final = 4
+REPORT_SCHEMA_VERSION: Final = 5  # 7-1: price_rule per game valuation
 
 
 def run_warnings(execution: SearchOrchestrationResult) -> list[str]:
@@ -283,6 +284,7 @@ def _opportunity_mapping(opportunity: ArbitrageOpportunity) -> dict[str, JsonVal
         "opportunity_score": _finite(opportunity.opportunity_score),
         "currency": opportunity.currency,
         **_acquisition_cost_fields(opportunity.economic_breakdown),
+        "price_rule": _rule_mapping(opportunity.price_rule, opportunity.confidence_score),
     }
 
 
@@ -297,6 +299,16 @@ def _acquisition_cost_fields(breakdown: EconomicBreakdown) -> dict[str, JsonValu
 
 
 def _price_method_mapping(price_method: PriceMethodAssumption) -> dict[str, JsonValue]:
+    undercut = price_method.undercut
+    if undercut is not None:
+        return {
+            "method": price_method.method,
+            "low_junk_ratio": str(undercut.low_junk_ratio),
+            "undercut_min_listings": undercut.many_listings,
+            "undercut_step": str(undercut.undercut_step),
+            "anchor_tie_tolerance": str(undercut.tie_tolerance),
+            "min_sample": UNDERCUT_MIN_SAMPLE,
+        }
     parameters = price_method.parameters
     if parameters is None:
         return {"method": price_method.method}
@@ -369,6 +381,33 @@ def _valuation_mapping(valuation: GameValuation) -> dict[str, JsonValue]:
         "observations_used": valuation.observations_used,
         "outliers_removed": valuation.observations_removed,
         "currency": valuation.currency,
+        "price_rule": _price_rule_mapping(valuation),
+    }
+
+
+def _price_rule_mapping(valuation: GameValuation) -> JsonValue:
+    """7-1: how the user's rule priced this game; null with any other method."""
+    return _rule_mapping(valuation.market_price_estimate.price_rule, valuation.confidence_score)
+
+
+def _rule_mapping(rule: UndercutSelection | None, confidence: float) -> JsonValue:
+    """7-1: the rule of a game valuation or of an individual opportunity."""
+    if rule is None:
+        return None
+    return {
+        "method": "undercut_cheapest",
+        "anchor": str(rule.anchor),
+        "cheapest": str(rule.cheapest),
+        "cheapest_ignored": rule.cheapest_ignored,
+        "anchor_count": rule.anchor_count,
+        "many_listings": rule.many_listings,
+        "decision": rule.decision.value,
+        "undercut_step": str(rule.undercut_step),
+        "anchor_set_size": rule.anchor_set_size,
+        "excluded_condition_risk": rule.excluded_count,
+        "small_sample": rule.small_sample,
+        "fallback": rule.fallback,
+        "confidence": _finite(confidence),
     }
 
 

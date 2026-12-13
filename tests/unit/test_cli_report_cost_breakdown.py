@@ -92,8 +92,9 @@ REAL_HEADER = (
     # 3P-2: the header names the price method; _real() passes no [pricing].
     "Price method: median\n"
     "EUR costs: lot shipping 2.75 EUR, acquisition overhead 0.00 EUR, "
-    # 3P-2 closure: the example discount is 0.50 (was 1.50).
-    "fixed selling cost 0.50 EUR per game, quick-sale discount 0.50 EUR per game\n"
+    # 3P-2 closure: the example discount was 0.50 (was 1.50). 7-1: 0.00, the
+    # undercut of the user's rule replaces it (no double discount).
+    "fixed selling cost 0.50 EUR per game, quick-sale discount 0.00 EUR per game\n"
     "EUR minimum net profit: individual 10.00 EUR, lot 15.00 EUR\n"
 )
 
@@ -335,8 +336,8 @@ def test_json_adds_cost_fields_and_assumptions(tmp_path: Path) -> None:
     }
     assert assumptions["currencies"][0]["acquisition_shipping_cost"] == "2.75"
     assert (
-        report["schema_version"] == 4
-    )  # ROB-3: 4 adds url/searches per listing, igdb per search, warnings
+        report["schema_version"] == 5
+    )  # ROB-3: 4 adds url/searches per listing, igdb per search, warnings; 7-1: 5 adds price_rule
 
 
 def test_json_neutral_flag_and_unavailable_protection(tmp_path: Path) -> None:
@@ -359,10 +360,11 @@ def test_json_keeps_every_old_field_and_value() -> None:
     old = json.loads((FIXTURES / "pre_2c_json_report.json").read_text(encoding="utf-8"))
     new = json.loads(json.dumps(build_json_report(data.generation, data.execution)))
     # 2C added cost_assumptions; 5-1 added the searches block (schema 3); ROB-3 added
-    # warnings and, on each listing, the searches it came from (schema 4).
+    # warnings and, on each listing, the searches it came from (schema 4); 7-1 added
+    # price_rule on each game valuation and individual opportunity (schema 5).
     assert set(new) == set(old) | {"cost_assumptions", "searches", "warnings"}
-    assert (old["schema_version"], new["schema_version"]) == (2, 4)
-    added = NEW_OPPORTUNITY_FIELDS | {"searches"}
+    assert (old["schema_version"], new["schema_version"]) == (2, 5)
+    added = NEW_OPPORTUNITY_FIELDS | {"searches", "price_rule"}
 
     def without_new(value):
         if isinstance(value, dict):

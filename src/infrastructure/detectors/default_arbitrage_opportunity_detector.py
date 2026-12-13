@@ -175,6 +175,7 @@ class DefaultArbitrageOpportunityDetector(IArbitrageOpportunityDetector):
             reason=reason,
             created_at=datetime.now(UTC),
             economic_breakdown=economic_breakdown,
+            price_rule=market_estimate.price_rule,
         )
 
     def _make_recommendation(

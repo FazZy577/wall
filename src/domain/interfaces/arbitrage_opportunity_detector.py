@@ -18,6 +18,7 @@ from domain.interfaces.market_price_estimator import (
     ConfidenceLevel,
     MarketPriceEstimate,
 )
+from domain.value_objects.undercut_price import UndercutSelection
 
 
 class Recommendation(StrEnum):
@@ -59,6 +60,7 @@ class ArbitrageOpportunity:
         recommendation: BUY, MAYBE, or SKIP
         reason: Why this recommendation was made
         created_at: Detection timestamp
+        price_rule: 7-1, how the user's rule priced the game (None with other methods)
     """
 
     listing: CandidateListing
@@ -72,6 +74,7 @@ class ArbitrageOpportunity:
     reason: ReasonCode
     created_at: datetime
     economic_breakdown: EconomicBreakdown
+    price_rule: UndercutSelection | None = None
 
     def __post_init__(self) -> None:
         require_decimal("market_price", self.market_price)

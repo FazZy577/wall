@@ -52,7 +52,7 @@ def test_build_json_report_has_stable_schema_and_explicit_values() -> None:
     data = _report_data()
     report = build_json_report(data.generation, data.execution)
 
-    assert report["schema_version"] == 4  # ROB-3: 4 adds url/searches per listing, igdb per search, warnings
+    assert report["schema_version"] == 5  # ROB-3: 4 adds url/searches per listing, igdb per search, warnings; 7-1: 5 adds price_rule
     assert set(report) == {
         "schema_version",
         "cost_assumptions",  # 2C, additive (null when no configuration is passed)

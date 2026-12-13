@@ -146,11 +146,37 @@ def test_fixture_is_anonymized_and_labelled() -> None:
     assert not re.search(r"(?<!\d)(?:(?:\+|00)34[\s.-]?)?[6789](?:[\s.-]?\d){8}(?!\d)", text)
 
 
+# 7-1: the examples moved to method = "undercut_cheapest" with no quick-sale
+# discount. "typical" stays an option: this is the section the examples carried
+# from 3P-2 to 7-1, with its 0.50 quick-sale discount, kept to fix its regression.
+FORMER_TYPICAL_SECTION = (
+    '[pricing]\nmethod = "typical"\ngroup_selection = "cheapest_supported"\n'
+    'low_junk_ratio = "0.50"\nwindow_pct = "0.05"\nwindow_min_eur = "0.50"\nmin_support = 3\n\n'
+)
+
+
+def _former_typical_example() -> str:
+    """config.example.toml as it was before 7-1: typical price, 0.50 quick-sale discount."""
+    text = (ROOT / "config.example.toml").read_text(encoding="utf-8")
+    text = text.replace(
+        'quick_sale_discount_per_item = "0.00"', 'quick_sale_discount_per_item = "0.50"'
+    )
+    start, end = text.index("[pricing]"), text.index("[output]")
+    return text[:start] + FORMER_TYPICAL_SECTION + text[end:]
+
+
 def test_the_examples_configure_the_chosen_strategy(tmp_path: Path) -> None:
+    # 7-1 (rewritten): before, both examples configured CHOSEN; now they use the
+    # user's rule with the same junk cut, and CHOSEN is still what "typical" loads.
     for example in ("config.example.toml", "config.discovery.example.toml"):
         path = tmp_path / example
         path.write_text((ROOT / example).read_text(encoding="utf-8"), encoding="utf-8")
-        assert load_app_config(path).pricing.typical_parameters() == CHOSEN
+        pricing = load_app_config(path).pricing
+        assert pricing.method == "undercut_cheapest"
+        assert pricing.low_junk_ratio == CHOSEN.low_junk_ratio
+    path = tmp_path / "former.toml"
+    path.write_text(_former_typical_example(), encoding="utf-8")
+    assert load_app_config(path).pricing.typical_parameters() == CHOSEN
 
 
 @pytest.mark.parametrize("key", list(REGRESSION))
@@ -160,9 +186,10 @@ def test_cheapest_supported_regression_on_valid_listings(key: str, tmp_path: Pat
     assert estimate.strategy is EstimationStrategy.TYPICAL
     assert estimate.typical_price_supported is True
     assert (estimate.estimated_price, estimate.support_count) == (typical, support)
-    # The sale price comes from the example configuration's economic policy.
+    # The sale price comes from the economic policy that went with "typical" in the
+    # examples (0.50 quick-sale discount; 7-1 moved the examples to 0.00).
     path = tmp_path / "config.toml"
-    path.write_text((ROOT / "config.example.toml").read_text(encoding="utf-8"), encoding="utf-8")
+    path.write_text(_former_typical_example(), encoding="utf-8")
     policy, _ = _composed(load_app_config(path))
     breakdown = policy.calculate([estimate.estimated_price], D("5.00"), "EUR")
     assert breakdown.expected_item_sale_prices == (sale,)

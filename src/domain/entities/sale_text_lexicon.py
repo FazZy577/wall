@@ -76,6 +76,13 @@ CONDITION_RISK: Final = re.compile(
     r"|cajas? vacias?|solo (?:la |el |las |los )?(?:caja|cajas|caratula|caratulas|manual)"
     # Format: a missing box, cover or manual changes what a copy is worth.
     r"|sin (?:caja|cajas|manual|manuales|caratula|caratulas|portada|instrucciones)"
+    # 7-1 (P-2, Pokemon Sword): the case named otherwise, and "no tiene caja".
+    r"|sin (?:carcasa|carcasas|estuche|estuches|funda|fundas)"
+    # ... but "no tiene la caja rota" denies damage, it does not say the box is missing.
+    r"|no (?:tiene|tengo|lleva|trae) (?:la |su )?(?:caja|caratula|carcasa)"
+    r"(?! (?:rota|roto|rotas|rayada|rayadas|danada|danadas|estropeada|estropeadas"
+    r"|golpeada|golpeadas|abierta|sucia|despegada|desgastada|marcada|marcas|golpes"
+    r"|aranazos|rayas|rayones|desperfectos|danos)\b)"
     r"|solo (?:el |los )?(?:disco|discos|cartucho|cartuchos)"
     r"|broken|scratched|not working|disc missing|case only|box only|empty (?:case|box)"
     r"|disc only|cartridge only|no case|no box|no manual)\b"

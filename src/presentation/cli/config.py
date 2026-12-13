@@ -27,6 +27,10 @@ from domain.value_objects.typical_price import (
     GroupSelection,
     TypicalPriceParameters,
 )
+from domain.value_objects.undercut_price import (
+    DEFAULT_UNDERCUT_PRICE_PARAMETERS,
+    UndercutPriceParameters,
+)
 
 
 class _StrictFrozenConfigModel(BaseModel):
@@ -545,32 +549,62 @@ class EconomicsConfig(_StrictFrozenConfigModel):
         return self
 
 
+_TYPICAL_ONLY_FIELDS = frozenset({"group_selection", "window_pct", "window_min_eur", "min_support"})
+_UNDERCUT_ONLY_FIELDS = frozenset({"undercut_min_listings", "undercut_step", "anchor_tie_tolerance"})
+
+
 class PricingConfig(_StrictFrozenConfigModel):
-    """How the market price of a game is estimated (3P-2).
+    """How the market price of a game is estimated (3P-2, 7-1).
 
     "median" (default): median of the Tukey-clean asking prices, as before 3P-2.
-    "typical": the reseller's typical price (mode with a tolerance). The other
-    fields only apply to it; amounts and ratios are decimal strings, and
-    group_selection must be chosen explicitly (its default is never used
-    silently).
+    "typical": the reseller's typical price (mode with a tolerance);
+    group_selection must be chosen explicitly (its default is never used silently).
+    "undercut_cheapest" (7-1): the user's own rule (domain/value_objects/
+    undercut_price.py); undercut_min_listings (K) and undercut_step must be chosen
+    explicitly, and the economics quick-sale discount must be 0 (checked in
+    AppConfig): the undercut already goes inside the rule.
+    low_junk_ratio applies to "typical" and "undercut_cheapest"; every other field
+    belongs to one method and is refused with another. Amounts and ratios are
+    decimal strings.
     """
 
-    method: Literal["median", "typical"] = "median"
+    method: Literal["median", "typical", "undercut_cheapest"] = "median"
     group_selection: Literal["largest", "cheapest_supported"] = "largest"
     low_junk_ratio: Decimal = DEFAULT_TYPICAL_PRICE_PARAMETERS.low_junk_ratio
     window_pct: Decimal = DEFAULT_TYPICAL_PRICE_PARAMETERS.window_pct
     window_min_eur: Decimal = DEFAULT_TYPICAL_PRICE_PARAMETERS.window_min
     min_support: int = DEFAULT_TYPICAL_PRICE_PARAMETERS.min_support
+    undercut_min_listings: int = DEFAULT_UNDERCUT_PRICE_PARAMETERS.many_listings
+    undercut_step: Decimal = DEFAULT_UNDERCUT_PRICE_PARAMETERS.undercut_step
+    anchor_tie_tolerance: Decimal = DEFAULT_UNDERCUT_PRICE_PARAMETERS.tie_tolerance
 
-    @field_validator("low_junk_ratio", "window_pct", "window_min_eur", mode="before")
+    @field_validator(
+        "low_junk_ratio",
+        "window_pct",
+        "window_min_eur",
+        "undercut_step",
+        "anchor_tie_tolerance",
+        mode="before",
+    )
     @classmethod
     def _parse_decimal(cls, value: object, info: ValidationInfo) -> Decimal:
         return _parse_decimal_string(value, info.field_name)
 
     @model_validator(mode="after")
-    def _validate_typical_settings(self) -> Self:
-        typical_only = sorted(self.model_fields_set - {"method"})
-        if self.method == "median" and typical_only:
+    def _validate_method_settings(self) -> Self:
+        chosen = self.model_fields_set - {"method"}
+        typical_fields = sorted(chosen - _UNDERCUT_ONLY_FIELDS)
+        undercut_fields = sorted(chosen & _UNDERCUT_ONLY_FIELDS)
+        typical_only = sorted(chosen & _TYPICAL_ONLY_FIELDS)
+        if self.method == "median" and typical_fields:
+            shared = [name for name in typical_fields if name not in _TYPICAL_ONLY_FIELDS]
+            methods = '"typical" or "undercut_cheapest"' if shared else '"typical"'
+            raise ValueError(f"{', '.join(typical_fields)} only apply to method = {methods}")
+        if self.method != "undercut_cheapest" and undercut_fields:
+            raise ValueError(
+                f'{", ".join(undercut_fields)} only apply to method = "undercut_cheapest"'
+            )
+        if self.method == "undercut_cheapest" and typical_only:
             raise ValueError(f'{", ".join(typical_only)} only apply to method = "typical"')
         if self.method == "typical" and "group_selection" not in self.model_fields_set:
             # Never price with a group strategy the user did not choose.
@@ -578,7 +612,18 @@ class PricingConfig(_StrictFrozenConfigModel):
                 "con method = 'typical' debes elegir group_selection: "
                 "'cheapest_supported' o 'largest'"
             )
+        if self.method == "undercut_cheapest" and not {
+            "undercut_min_listings",
+            "undercut_step",
+        } <= self.model_fields_set:
+            # Never apply the user's rule with a K or a step the user did not choose.
+            raise ValueError(
+                "con method = 'undercut_cheapest' debes elegir undercut_min_listings y "
+                "undercut_step"
+            )
         self.typical_parameters()
+        if self.method == "undercut_cheapest":
+            self.undercut_parameters()
         return self
 
     def typical_parameters(self) -> TypicalPriceParameters:
@@ -590,6 +635,18 @@ class PricingConfig(_StrictFrozenConfigModel):
                 window_min=self.window_min_eur,
                 min_support=self.min_support,
                 group_selection=GroupSelection(self.group_selection),
+            )
+        except (TypeError, ValueError) as error:
+            raise ValueError(str(error)) from error
+
+    def undercut_parameters(self) -> UndercutPriceParameters:
+        """The domain parameters of the user's rule (validated there)."""
+        try:
+            return UndercutPriceParameters(
+                low_junk_ratio=self.low_junk_ratio,
+                many_listings=self.undercut_min_listings,
+                undercut_step=self.undercut_step,
+                tie_tolerance=self.anchor_tie_tolerance,
             )
         except (TypeError, ValueError) as error:
             raise ValueError(str(error)) from error
@@ -705,6 +762,19 @@ class AppConfig(_StrictFrozenConfigModel):
             raise ValueError("persistence.database_path and output.json_path must differ")
         if max(len(self.search.targets), len(self.search.discovery_platforms)) > self.safety.max_targets:
             raise ValueError("search targets exceed safety.max_targets")
+        if self.pricing.method == "undercut_cheapest":
+            # 7-1: no double discount, the undercut already goes inside the rule.
+            discounted = [
+                currency.currency
+                for currency in self.economics.currencies
+                if currency.quick_sale_discount_per_item != 0
+            ]
+            if discounted:
+                raise ValueError(
+                    "con method = 'undercut_cheapest' la rebaja por venta rapida "
+                    "(quick_sale_discount_per_item) debe ser \"0.00\": la rebaja ya va en "
+                    f"la regla (monedas con rebaja: {', '.join(discounted)})"
+                )
         if not self.output.terminal and self.output.json_path is None:
             raise ValueError(
                 "at least one output must be enabled: terminal or json_path"

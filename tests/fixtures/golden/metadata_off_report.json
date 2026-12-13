@@ -1,5 +1,5 @@
 {
-  "schema_version": 4,
+  "schema_version": 5,
   "warnings": [],
   "searches": {
     "searches": [
@@ -100,6 +100,7 @@
       "acquisition_shipping_cost": "0",
       "protection_available": true,
       "total_acquisition_cost": "7.00",
+      "price_rule": null,
       "searches": [
         "Grand Theft Auto V PS4"
       ]

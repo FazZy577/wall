@@ -330,7 +330,7 @@ def test_examples_load_with_the_real_costs(tmp_path: Path, example: str) -> None
         eur.fixed_selling_cost_per_item,
         eur.acquisition_overhead,
         eur.acquisition_shipping_cost,
-    ) == (D("0.50"), D("0.50"), D("0.00"), D("2.75"))  # 3P-2 closure: discount 1.50 -> 0.50
+    ) == (D("0.00"), D("0.50"), D("0.00"), D("2.75"))  # 3P-2: 1.50 -> 0.50; 7-1: -> 0.00
     assert economics.lot_min_net_profit_margin_percent == D("25.0")
     assert economics.lot_min_aggregate_confidence_score == 0.50
     acquisition = economics.acquisition
@@ -340,8 +340,10 @@ def test_examples_load_with_the_real_costs(tmp_path: Path, example: str) -> None
     assert model.protection.rounding == ROUND_DOWN
     policy, _ = _composed(config)
     oracle = policy.calculate([D("20"), D("25"), D("15")], D("30.00"), "EUR")
-    # 3P-2 closure: the examples price with the cheapest clear group, so the
-    # quick-sale discount drops from 1.50 to 0.50 per game (was 55.50 / 15.535).
+    # 3P-2 closure: the examples priced with the cheapest clear group, so the
+    # quick-sale discount dropped from 1.50 to 0.50 per game (was 55.50 / 15.535).
+    # 7-1: the examples price with the user's rule, whose undercut replaces the
+    # quick-sale discount (0.00): revenue 60.00 = 20 + 25 + 15 (was 58.50 / 18.385).
     # The 2B oracles with their explicit configuration (15.535, 12.925) are unchanged.
     assert (
         oracle.expected_sale_revenue,
@@ -349,6 +351,6 @@ def test_examples_load_with_the_real_costs(tmp_path: Path, example: str) -> None
         oracle.safety_buffer,
         oracle.total_acquisition_cost,
         oracle.net_profit,
-    ) == (D("58.50"), D("1.50"), D("2.925"), D("35.69"), D("18.385"))
-    assert oracle.net_profit_margin_percentage.quantize(D("0.01")) == D("31.43")
-    assert oracle.net_roi_percentage.quantize(D("0.01")) == D("51.51")
+    ) == (D("60.00"), D("1.50"), D("3.0000"), D("35.69"), D("19.8100"))
+    assert oracle.net_profit_margin_percentage.quantize(D("0.01")) == D("33.02")
+    assert oracle.net_roi_percentage.quantize(D("0.01")) == D("55.51")

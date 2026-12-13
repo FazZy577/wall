@@ -384,7 +384,7 @@ async def test_the_json_has_the_new_schema_and_the_search_block(tmp_path: Path) 
     answers = {"lote juegos ps4": [_item("a-1", "Mando PS4 azul")]}
     generation, execution, _ = await _run(config, answers)
     report = build_json_report(generation, execution)
-    assert report["schema_version"] == 4  # ROB-3: 4 adds url/searches, igdb, warnings
+    assert report["schema_version"] == 5  # ROB-3: 4 adds url/searches, igdb, warnings; 7-1: 5 adds price_rule
     block = report["searches"]
     assert block["searches"][0] == {  # type: ignore[index]
         "index": 0,

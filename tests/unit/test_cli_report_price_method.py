@@ -10,6 +10,7 @@ from presentation.cli.config_loader import load_app_config
 from presentation.cli.cost_assumptions import CostAssumptions, PriceMethodAssumption
 from presentation.cli.json_report import build_json_report
 from presentation.cli.terminal_report import render_terminal_report
+from tests.integration.test_typical_price_calibration import _former_typical_example
 from tests.unit.test_cli_config_loader import VALID_TOML
 from tests.unit.test_cli_terminal_report import _report_data
 
@@ -52,7 +53,8 @@ def test_header_shows_median_by_default(tmp_path: Path) -> None:
 
 
 def test_header_shows_typical_with_its_parameters(tmp_path: Path) -> None:
-    contents = (ROOT / "config.example.toml").read_text(encoding="utf-8")
+    # 7-1: the examples moved to "undercut_cheapest"; typical, as they carried it.
+    contents = _former_typical_example()
     header = _header(_assumptions(tmp_path, contents))
     assert TYPICAL_LINE in header
     lines = header.splitlines()
@@ -73,7 +75,8 @@ def test_header_reflects_custom_parameters(tmp_path: Path) -> None:
 
 def test_json_carries_the_price_method(tmp_path: Path) -> None:
     data = _report_data()
-    contents = (ROOT / "config.example.toml").read_text(encoding="utf-8")
+    # 7-1: the examples moved to "undercut_cheapest"; typical, as they carried it.
+    contents = _former_typical_example()
     typical = json.loads(
         json.dumps(
             build_json_report(data.generation, data.execution, _assumptions(tmp_path, contents))
@@ -94,5 +97,5 @@ def test_json_carries_the_price_method(tmp_path: Path) -> None:
     )
     assert median["cost_assumptions"]["price_method"] == {"method": "median"}
     assert (
-        median["schema_version"] == 4
-    )  # ROB-3: 4 adds url/searches per listing, igdb per search, warnings
+        median["schema_version"] == 5
+    )  # ROB-3: 4 adds url/searches per listing, igdb per search, warnings; 7-1: 5 adds price_rule

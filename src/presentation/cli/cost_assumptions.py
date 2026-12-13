@@ -10,6 +10,7 @@ from decimal import Decimal
 from domain.entities.resale_economics import PROTECTION_CURRENCY, EconomicBreakdown
 from domain.value_objects.buyer_protection import WALLAPOP_BUYER_PROTECTION_2026_12
 from domain.value_objects.typical_price import TypicalPriceParameters
+from domain.value_objects.undercut_price import UndercutPriceParameters
 from presentation.cli.config import EconomicsConfig, PricingConfig
 
 CALIBRATED_PROTECTION_LABEL = "Wallapop 2026-12 (calibrated 2026-12-04)"
@@ -18,15 +19,21 @@ CUSTOM_PROTECTION_LABEL = "custom (from TOML)"
 
 @dataclass(frozen=True)
 class PriceMethodAssumption:
-    """How market prices were estimated: "median", or "typical" with its parameters."""
+    """How market prices were estimated: "median", "typical" or "undercut_cheapest".
+
+    parameters: the typical price's; undercut: the user's rule's (7-1).
+    """
 
     method: str
     parameters: TypicalPriceParameters | None = None
+    undercut: UndercutPriceParameters | None = None
 
     @classmethod
     def from_pricing(cls, pricing: PricingConfig | None) -> "PriceMethodAssumption":
         if pricing is None or pricing.method == "median":
             return cls("median")
+        if pricing.method == "undercut_cheapest":
+            return cls(pricing.method, undercut=pricing.undercut_parameters())
         return cls(pricing.method, pricing.typical_parameters())
 
 

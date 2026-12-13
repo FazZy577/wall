@@ -28,6 +28,7 @@ from infrastructure.statistics.default_price_statistics import DefaultPriceStati
 from presentation.cli.composition import build_operational_runtime
 from presentation.cli.config import AppConfig, PricingConfig
 from presentation.cli.config_loader import AppConfigLoadError, load_app_config
+from tests.integration.test_typical_price_calibration import _former_typical_example
 from tests.unit.test_cli_composition import _FakeMarketplaceSearch
 from tests.unit.test_cli_config_loader import VALID_TOML
 from tests.unit.test_typical_market_price_estimator import _dataset
@@ -202,12 +203,17 @@ def test_invalid_pricing_is_rejected(tmp_path: Path, pricing: str, message: str)
 
 @pytest.mark.parametrize("example", ["config.example.toml", "config.discovery.example.toml"])
 def test_examples_use_the_typical_price(tmp_path: Path, example: str) -> None:
+    """Name kept on purpose (tests are never deleted or renamed away): since 7-1 it
+    checks that the examples use undercut_cheapest and that the typical section
+    they carried still loads; test_review_fixes_7_1.py checks that the templates
+    still document the typical option."""
+    # 7-1 (rewritten): the examples moved to the user's rule ("undercut_cheapest",
+    # quick-sale discount 0.00; see test_cli_undercut_pricing_config.py). The
+    # typical section they carried from 3P-2 still loads as before, with its 0.50.
     contents = (ROOT / example).read_text(encoding="utf-8")
-    assert "regla del revendedor: moda con tolerancia" in contents
-    assert "2026-12-05" in contents
-    assert "elegido por el usuario el 2026-12-05" in contents
     assert "PENDIENTE" not in contents
-    config = _load(tmp_path, contents)
+    assert _load(tmp_path, contents).pricing.method == "undercut_cheapest"
+    config = _load(tmp_path, _former_typical_example())
     assert config.pricing.method == "typical"
     assert config.pricing.group_selection == "cheapest_supported"
     assert config.pricing.typical_parameters() == replace(
