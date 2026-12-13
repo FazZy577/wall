@@ -1,9 +1,10 @@
 # Estado del proyecto wallapop-arbitrage
 
-Última actualización: 2026-12-13, tras ROB-3 (presupuesto de IGDB repartido
-de forma justa y suficiente, agotarlo es un aviso con código 0, enlace y
-búsqueda de origen en todos los anuncios del JSON, pausa dormida en el log).
-Siguiente: 7-0, auditoría de precios con los datos de P-2.
+Última actualización: 2026-12-13, tras 7-0 (auditoría offline de precios con
+los comparables de P-2: el precio alto de GTA V y DKC viene sobre todo de la
+distancia entre precio pedido y precio de venta, más un grupo barato que se
+queda a un anuncio del apoyo mínimo; ninguna regla sobre precios pedidos
+cumple el criterio). Siguiente: 7-1, pendiente del visto bueno del revisor.
 Este documento es la fuente de verdad del estado actual. Se lee al empezar
 cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 
@@ -62,7 +63,7 @@ cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 - Sin commit ni push salvo petición explícita.
 
 ## 3. Estado git
-Verificado con `git` el 2026-12-13, tras ROB-3.
+Verificado con `git` el 2026-12-13, tras 7-0.
 - Rama `feat/multiplatform-support`, subida a `origin/feat/multiplatform-support`.
   `main` sin tocar (`f76897a`, igual que `origin/main`).
 - **Todo el trabajo está commiteado y subido.** Commits del sub-bloque 1C sobre
@@ -223,7 +224,11 @@ Verificado con `git` el 2026-12-13, tras ROB-3.
   | Commit | Mensaje | Suite |
   |---|---|---|
   | `1d8973f` | feat(igdb,report): fair per-listing IGDB scheduling, realistic budget, budget exhaustion as a warning; url and search provenance for every listing; actual slept pause (ROB-3) | 4 341 |
-  | este commit | docs: project state after ROB-3 | 4 341 |
+  | `747bd90` | docs: project state after ROB-3 | 4 341 |
+- 7-0 no cambia código: un solo commit de docs sobre `747bd90`,
+  "docs: price audit 7-0 on P-2 comparables" (suite en su worktree: 4 341).
+  Control del índice antes: 0 credenciales, 0 URLs o ids de wallapop, 0 rutas
+  de `output/`.
   - Un solo commit de código: `schema_version` sube una vez (3 → 4) y esa
     versión lleva a la vez el aviso y el uso de IGDB por búsqueda y la
     `url`/`searches` de cada anuncio; el dorado y las aserciones de esquema
@@ -1362,6 +1367,98 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
   existentes reescritas una a una y justificadas (esquema 4, campos nuevos,
   `slept=`, valores por defecto 150/25); ninguna borrada ni saltada.
 
+### 7-0: auditoría offline de precios con los comparables de P-2 (2026-12-13, sin cambios de código)
+- Sobre una copia de la base de P-2 (la original intacta, mismo SHA-256);
+  scripts, etiquetas y tablas con títulos solo en la carpeta de salidas a70,
+  sin versionar. Ninguna llamada live.
+- **Camino del precio.** Consulta de comparables = nombre canónico + plataforma
+  (p. ej. "Grand Theft Auto V PS4"), sin categoría; el cliente no envía
+  parámetro de orden (orden por defecto de Wallapop, por relevancia); 1 página
+  (`max_pages = 1`, ~40 anuncios). La base guarda solo los comparables
+  ACEPTADOS: los rechazados por el filtro y las respuestas en bruto no se
+  guardaron, así que su motivo de rechazo no se puede reconstruir. Estimador:
+  corte de basura < 0,5 × mediana, valla de Tukey superior (Q3 + 1,5·IQR,
+  cuantiles de `statistics.quantiles` n=100), ventanas ±max(5 %, 0,50 €), el
+  grupo más barato con apoyo ≥ 3 (`cheapest_supported`) y su mediana. La
+  reconstrucción da exactamente el precio, las observaciones usadas y los
+  atípicos del JSON de P-2 en los 12 juegos.
+- **Juegos.** 3 auditados (GTA V PS4, DKC Tropical Freeze Switch, Spider-Man
+  PS4) y 9 controles (SMB Wonder, MK8 Deluxe, Splatoon 3, Pokémon Sword,
+  Minecraft Switch, EA FC 24 Switch, FIFA 20/21/22 Legacy). La lista del
+  usuario tiene 9 controles, no 10.
+- **Etiquetas de verdad** (criterio r3: válido, no válido sin caja, dudoso por
+  formato ambiguo, región o edición) de los aceptados de los 3 auditados y de
+  SMB Wonder, MK8 Deluxe y Pokémon Sword: GTA V 17 válidos y 2 dudosos; DKC 8 y
+  2; Spider-Man 5 y 1; SMB Wonder 23 y 3; MK8 Deluxe 17 y 6; Pokémon Sword 6
+  válidos, 2 dudosos y 2 no válidos (solo cartucho).
+- **Diagnóstico.**
+  - GTA V PS4 (bot 15,00; usuario 9,50-10,00): causa principal (D), distancia
+    entre precio pedido y precio de venta: muestra limpia de 17 válidos con 10
+    a 15 € y solo 1 a ≤ 10 €. Secundaria (B): el grupo barato de 12 € tiene 2
+    anuncios y se queda a uno del apoyo 3; el 2026-12-05, con la misma consulta,
+    tenía 4 y el típico salía 12,00. Contaminación (A) nula: los 2 dudosos no
+    mueven el resultado. (E) no.
+  - DKC Switch (bot 30,00; usuario ~25,00): (B) y (C): el grupo de 28 € tiene 2
+    anuncios (el 2026-12-05 tenía 4 y salía 28,00) y la muestra es pequeña (10
+    aceptados frente a 25 válidos el 2026-12-05 con la consulta sin dos puntos
+    ni "Nintendo"; hipótesis no verificable sin los rechazados). (D): ningún
+    válido a ≤ 25 € ni ahora ni el 2026-12-05 (los de 20-25 eran solo
+    cartucho): queda por confirmar si la referencia del usuario es con caja.
+  - Spider-Man PS4 (bot 15,00, sin referencia): (C), muestra de 6 con apoyo 3
+    justo; ningún comparable de otra identidad aceptado.
+  - Controles: el precio actual se apoya en grupos claros; quitar los dudosos
+    SUBE MK8 Deluxe de 30,00 a 35,00 (los cartuchos sueltos baratos sostienen
+    el 30,00) y Pokémon Sword de 24,90 a 26,45.
+- **Contrafactuales** (i solo válidos; ii apoyo 2; iii Q1 de los válidos; iv
+  ventana ±max(8 %, 1 €); v min(actual, Q1 de los limpios), que nunca sube). En
+  los auditados, error frente a la referencia; en los controles, cambio frente
+  al actual (sin etiquetar, i = actual e iii usa todos los aceptados):
+  | Juego | Ref. | Actual | i | ii | iii | iv | v |
+  |---|---|---|---|---|---|---|---|
+  | GTA V PS4 | 9,75 | 15,00 (+54 %) | 15,00 (+54 %) | 12,00 (+23 %) | 13,50 (+38 %) | 12,00 (+23 %) | 13,25 (+36 %) |
+  | DKC Switch | 25,00 | 30,00 (+20 %) | 30,00 (+20 %) | 28,00 (+12 %) | 28,50 (+14 %) | 30,00 (+20 %) | 28,00 (+12 %) |
+  | Spider-Man PS4 | - | 15,00 | 15,00 | 15,00 | 11,50 | 15,00 | 12,25 |
+  | SMB Wonder | 32,00 | 32,00 | 32,00 | 32,00 | 33,00 (+3 %) | 32,00 | 32,00 |
+  | MK8 Deluxe | 30,00 | 30,00 | 35,00 (+17 %) | 30,00 | 34,97 (+17 %) | 30,00 | 30,00 |
+  | Splatoon 3 | 23,50 | 23,50 | 23,50 | 22,50 (-4 %) | 24,50 (+4 %) | 23,50 | 23,50 |
+  | Pokémon Sword | 24,90 | 24,90 | 26,45 (+6 %) | 20,00 (-20 %) | 23,68 (-5 %) | 24,45 (-2 %) | 21,88 (-12 %) |
+  | Minecraft Switch | 15,00 | 15,00 | 15,00 | 15,00 | 15,00 | 15,00 | 15,00 |
+  | EA FC 24 Switch | 5,00 | 5,00 | 5,00 | 5,00 | 5,25 (+5 %) | 5,00 | 5,00 |
+  | FIFA 20 Legacy | 3,00 | 3,00 | 3,00 | 3,00 | 3,00 | 3,00 | 3,00 |
+  | FIFA 21 Legacy | 5,00 | 5,00 | 5,00 | 4,00 (-20 %) | 4,99 | 4,00 (-20 %) | 4,99 |
+  | FIFA 22 Legacy | 5,00 | 5,00 | 5,00 | 3,00 (-40 %) | 4,00 (-20 %) | 3,50 (-30 %) | 4,00 (-20 %) |
+  Ninguna variante cumple el criterio (auditados a ±10 % de la referencia y
+  controles a ±10 % de su valor); tampoco ventanas de 8-10 %, P10 ni
+  combinaciones probadas. Lo más cerca: apoyo 2 (GTA V +23 %, DKC +12 %), que
+  rompe Pokémon Sword y FIFA 21/22.
+- **Recomendación para 7-1 (sin implementar).**
+  1. No cambiar el estimador sobre precios pedidos por sí solo: ninguna regla
+     arregla GTA V sin hundir los controles baratos, y filtrar más estricto
+     puede SUBIR precios (MK8 Deluxe).
+  2. Representar (D) con un descuento de liquidez configurable, a 0 por
+     defecto, calibrado solo con ventas reales del usuario: para 20-30
+     juegos, precio de venta real, fecha y días hasta vender, junto con lo que
+     el bot veía ese día (típico, Q1, mínimo, apoyo, tamaño de la muestra).
+     Con GTA V (-35 %), DKC (-17 %) y los controles (~0 %) un descuento
+     uniforme no sirve: hace falta ver qué variable lo explica antes de
+     fijarlo.
+  3. Mientras tanto, como protección contra BUY falsos y sin que nada suba:
+     precio de referencia del usuario por juego (dato del usuario, nunca
+     inventado), usado como tope: min(típico, referencia).
+  4. Para (B) y (C): guardar en la carpeta de salidas, sin datos de vendedores,
+     los comparables rechazados con su motivo y el tamaño de la página, para
+     poder auditar el filtro y la consulta; medir si la consulta sin dos
+     puntos y con "Switch" en vez de "Nintendo Switch" amplía la muestra.
+  5. Fixture para fijarlo con tests: comparables de P-2 de los 12 juegos con
+     precio, título, descripción tachada y etiqueta de verdad, con ids
+     sintéticos y sin URLs ni datos de vendedores, más las referencias del
+     usuario.
+  Riesgos: cualquier cambio de regla debe probarse con la condición de que
+  ningún juego suba de precio; el apoyo cuenta anuncios, no vendedores (en
+  Pokémon Sword hay 3 anuncios con la misma descripción a 24,90-26,90, quizá
+  de un mismo vendedor, y la política de privacidad impide guardar el
+  vendedor).
+
 ## 5. Decisiones de producto
 - **Tipos de fragmento** (`SaleFragmentKind`): `KNOWN_ITEM`, `NOISE`,
   `COUNT_CLAIM`, `CONTEXT_REFERENCE`, `UNKNOWN_EXTRA`, `COUNT_CONFLICT`,
@@ -1759,8 +1856,13 @@ P-2):
 - Spider-Man PS4, 15,00 con solo 6 anuncios (sospechoso).
 - Lotes 1 y 4 de P-2: juegos bien identificados y el resto de precios
   "cuadran bastante".
-**Siguiente: 7-0, auditoría de precios con los datos de P-2.** Después, 3A-3
-(lectura de listas de juegos).
+**7-0 hecho** (auditoría offline, sin cambios de código: GTA V y DKC salen
+altos sobre todo por la distancia entre precio pedido y precio de venta (D) y
+por un grupo barato que se queda a un anuncio del apoyo mínimo (B); ninguna
+regla sobre precios pedidos cumple el criterio; recomendación en la entrada
+7-0 de la sección 4).
+**Siguiente: 7-1, arreglo del precio según la auditoría 7-0, pendiente del
+visto bueno del revisor.** Después, 3A-3 (lectura de listas de juegos).
 
 ## 10. Correcciones al documento de contexto antiguo
 - **El clasificador con IA nunca existió.** Sin rastro de `anthropic`, LLM ni
