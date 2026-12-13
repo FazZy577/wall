@@ -1,10 +1,9 @@
 # Estado del proyecto wallapop-arbitrage
 
-Última actualización: 2026-12-13, tras 7-0 (auditoría offline de precios con
-los comparables de P-2: el precio alto de GTA V y DKC viene sobre todo de la
-distancia entre precio pedido y precio de venta, más un grupo barato que se
-queda a un anuncio del apoyo mínimo; ninguna regla sobre precios pedidos
-cumple el criterio). Siguiente: 7-1, pendiente del visto bueno del revisor.
+Última actualización: 2026-12-13, tras 7-1 (método de precio
+"undercut_cheapest", la regla del propio usuario, validado offline con el
+fixture de P-2 y activo en los TOML de ejemplo). Siguiente: 3A-3, lectura de
+listas de juegos.
 Este documento es la fuente de verdad del estado actual. Se lee al empezar
 cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 
@@ -27,12 +26,14 @@ cada sesión y se actualiza al terminar cada sub-bloque aprobado.
   configuración es neutra y desglosan compra y venta en cada oportunidad.
 
 ### Limitaciones actuales
-- Precio de mercado = mediana de los precios **PEDIDOS** en anuncios
-  comparables (`DefaultMarketPriceEstimator`), no de precios de venta: es
-  optimista. Desde 3P-2 existe `[pricing] method = "typical"` (precio típico,
-  moda con tolerancia), activo en los TOML de ejemplo; el valor por defecto del
-  código sigue siendo la mediana. Los ejemplos usan `group_selection =
-  "cheapest_supported"` y rebaja de venta rápida 0,50 por juego.
+- Precio de mercado a partir de precios **PEDIDOS** en anuncios comparables,
+  no de precios de venta. El valor por defecto del código sigue siendo la
+  mediana (`DefaultMarketPriceEstimator`). Desde 7-1 los TOML de ejemplo usan
+  `[pricing] method = "undercut_cheapest"`, la regla del usuario (ver 7-1 en
+  la sección 4), con la rebaja de venta rápida a 0; `"typical"` (3P-2) sigue
+  disponible como opción, documentada en los ejemplos.
+- Los comparables salen de 1 página ordenada por relevancia: el más barato
+  real puede no aparecer (deuda de 7-1, a medir en P-3).
 - La Protección es una tabla calibrada con 5 lecturas (2026-12-04); Wallapop
   puede cambiarla sin avisar (configurable en `[economics.acquisition]`).
 - El envío del lote es una cifra fija por moneda (2,75 € en EUR), no por peso.
@@ -229,6 +230,18 @@ Verificado con `git` el 2026-12-13, tras 7-0.
   "docs: price audit 7-0 on P-2 comparables" (suite en su worktree: 4 341).
   Control del índice antes: 0 credenciales, 0 URLs o ids de wallapop, 0 rutas
   de `output/`.
+- Commits de 7-1 sobre `f8a09f3` (línea base en un worktree limpio de
+  `f8a09f3`: 4 341, mypy 0, ruff 7), cada uno verificado en su propio worktree
+  (suite completa, mypy 0, ruff 7 `UP017`):
+  | Commit | Mensaje | Suite |
+  |---|---|---|
+  | `56bb252` | test(fixtures): P-2 price audit comparables with ground truth and user references | 4 341 |
+  | `b8eb9db` | feat(price): undercut_cheapest method replicating the user's pricing rule (7-1) | 4 514 |
+  | (este) | docs: project state after 7-1 | 4 514 |
+  - El fixture va solo (datos + sección del README); su test usa el código
+    nuevo y va en el commit de feat. Antes de cada commit, sobre el índice:
+    0 credenciales, 0 URLs o ids reales de wallapop (el fixture solo con
+    `p2-NNN`), 0 teléfonos ni correos, 0 rutas de `output/`.
   - Un solo commit de código: `schema_version` sube una vez (3 → 4) y esa
     versión lleva a la vez el aviso y el uso de IGDB por búsqueda y la
     `url`/`searches` de cada anuncio; el dorado y las aserciones de esquema
@@ -282,6 +295,8 @@ Verificado con `git` el 2026-12-13, tras 7-0.
   - `pre-ROB2` (415): árbol limpio en `cdcd149`, antes de ROB-2.
   - `pre-5-1` (423): árbol limpio en `e08f303`, antes de 5-1.
   - `pre-ROB3` (422): árbol limpio en `aec8e15`, antes de ROB-3.
+  - `pre-7-1`: árbol limpio en `f8a09f3`, antes de 7-1 (restauración probada
+    en un worktree desechable).
 
 ## 4. Historial
 Números de suite: `pytest -m "not live"` (4 deseleccionados `live`).
@@ -1367,6 +1382,88 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
   existentes reescritas una a una y justificadas (esquema 4, campos nuevos,
   `slept=`, valores por defecto 150/25); ninguna borrada ni saltada.
 
+### 7-1: método "undercut_cheapest", la regla de precio del usuario (2026-12-13, offline, commits `56bb252` y `b8eb9db`)
+- **Regla del usuario, literal** (hoja de revisión 7-1, 2026-12-13, viendo los
+  anuncios): "miro el más barato; si está solo y por debajo del resto es una
+  ganga puntual y no me fío, miro el siguiente; me pongo a ese precio, o 0,50
+  por debajo si hay 3 o más a ese precio". (La versión anterior, "suelo buscar
+  el más barato… si hay muchos le bajo 0,5", no bastaba: ningún K cumplía.)
+- **Referencias de la hoja** (fuente en el fixture): GTA V PS4 11,50-12
+  (medio 11,75; la de 9-9,50 era de memoria y queda `superseded`), Splatoon 3
+  ~20, Pokémon Sword 22-23 (medio 22,50), FIFA 22 Legacy 4; los demás
+  controles, el valor que el usuario dio por bueno en P-2 (SMBW 32, MK8D 30,
+  Minecraft 15, EA FC 24 5, FIFA 20/21 3/5). DKC sin referencia (sus 24,50 eran
+  solo cartucho).
+- **Fixture** `tests/fixtures/real_listings/p2_price_audit.json`: los 182
+  comparables aceptados en P-2 para los 12 juegos de 7-0, ids `p2-NNN`,
+  descripciones tachadas, etiqueta r3 (sí / no / ?) con motivo; GTA V
+  confirmado por el usuario; las 6 etiquetas de controles que faltaban, en 7-1.
+  El método typical reproduce los 12 precios de P-2.
+- **Variantes** (K = 3, tolerancia max(10 %, 1 €)):
+  | Variante | Ancla | Fallos | Error total |
+  |---|---|---|---|
+  | V1 | el más barato | 2 (por debajo) | 11,77 |
+  | V4 | V1 ignorando el más barato si está solo | 3 (por encima) | 11,16 |
+  | **V5a** | V4 sin los anuncios que dicen "sin caja" | **0** | **6,26** |
+  | V5b | V5a sin cartucho/tarjeta sin palabra de caja | 3 (por encima) | 11,16 |
+  Empate 0,01 y 0,10 dan lo mismo; se elige 0,10 (29,99 y 30 son el mismo
+  precio para una persona). Con menos de 2 en el conjunto del ancla, se usa el
+  único con confianza baja (fallback).
+- **Barrido de K con V5a** (benchmark `price_rule`, `p2_price_rule_metrics.json`):
+  K 2 → 2 fallos (FIFA 21 y 22, por debajo), error 7,26; **K 3 → 0 fallos,
+  6,26**; K 4 → 0 fallos, 4,26. K = 3 porque es la regla del usuario ("3 o
+  más"); K = 4 daba menos error y se descarta por eso. Precios con K 3: GTA V
+  12,00 · DKC 28,00 · Spider-Man 13,00 · SMBW 29,99 · MK8D 29,50 · Splatoon
+  20,00 · Pokémon 22,50 · Minecraft 14,50 · EA FC 4,50 · FIFA 20/21/22
+  2,50/4,00/3,00. Ninguno sube respecto al typical.
+- **Diseño.** Dominio puro (`domain/value_objects/undercut_price.py`, Decimal):
+  conjunto del ancla = comparables limpios (mismo corte de basura y valla de
+  Tukey que typical) que no dicen un riesgo de estado (léxico `CONDITION_RISK`;
+  "cartucho" o "formato tarjeta" solos no lo son); ancla = el segundo más
+  barato; n_ancla = precios a ±0,10 del ancla; con n_ancla ≥ K se baja 0,50;
+  suelo = corte de basura y 0,01. Propiedad (casos generados con semilla): el
+  precio nunca supera el segundo precio más barato del conjunto del ancla.
+  Confianza = la de siempre × (1 − distancia relativa ancla-mediana), con tope
+  0,29 (VERY_LOW) si el conjunto tiene menos de 4 o hay fallback.
+- **Sin doble descuento**: con este método `quick_sale_discount_per_item` debe
+  ser "0.00" en todas las monedas (error de configuración si no); K y el paso
+  hay que elegirlos explícitamente. "typical" intacto como opción; el valor
+  por defecto del código sigue siendo la mediana.
+- **Léxico**: `CONDITION_RISK` + "sin carcasa/estuche/funda" y "no
+  tiene/tengo/lleva/trae (la|su) caja/carátula/carcasa" (no cuando se niega un
+  daño: "no tiene la caja golpeada"). Decisión del revisor (opción A): el
+  filtro de comparables también rechaza ya esos anuncios (regla 3A-2 c); en
+  el fixture, p2-111 y p2-115 de Pokémon (test que lo fija); precios iguales
+  (typical 24,90, undercut 22,50). `comparable_recall`, extracción, candidatos
+  de título y simulación de títulos: idénticos.
+- **Informe**: línea "Price method" en la cabecera y "Price rule" por juego de
+  lote y por anuncio individual (ancla, el más barato ignorado, n_ancla, K,
+  igualo/bajo, conjunto, excluidos, muestra pequeña, fallback, confianza); JSON
+  `schema_version` 5 con `price_rule` (null con otros métodos). Dorado JSON:
+  solo `schema_version` y `"price_rule": null` del anuncio individual; el de
+  terminal, idéntico.
+- **Impacto en los 8 lotes ELIGIBLE de P-2** (offline, comparables guardados;
+  con la config anterior se reproducen los 8): valor 57,90→51,00,
+  115,50→107,49, 42,00→37,48, 79,00→69,49, 21,75→18,80, 18,00→16,50,
+  10,00→8,50, 113,15→84,99; los 8 SKIP antes y después (uno pasa de
+  "sobreprecio" a "confianza baja"); ninguno BUY.
+- **R1**: clasificación (repetición offline de IGDB del 3B-10) idéntica a
+  `f8a09f3` en las dos pasadas, fila por fila: 4/26/70/9 y 4/25/72/8 (limpios /
+  tope MAYBE / AMBIGUOUS / IGNORED); las frases nuevas no aparecen en ningún
+  anuncio de R1. Ningún lote ELIGIBLE de R1 tiene todos sus juegos con
+  comparables guardados (8 tienen alguno: GTA V, Spider-Man, Minecraft, DKC,
+  EA FC 24, SMBW, FIFA 22, MK8D), así que no se puede revalorar un lote
+  entero; por juego, los mismos cambios que en P-2. Ninguno puede salir BUY
+  con contenido pendiente (invariante en `LotOpportunity`, sin cambios).
+- **Revisión** (code-review): 1 importante (el cambio del filtro, resuelto con
+  la opción A) y 7 menores arreglados con test (frase que niega un daño,
+  resumen del estimador, mensaje de `low_junk_ratio`, sin EUR fijo en la
+  cabecera, `price_rule` en anuncios individuales, plantillas que documentan
+  typical, regla calculada una vez por estimación).
+- **Limitación**: con las palabras de daño anteriores al 7-1 ("rota",
+  "rayada"), "no tiene la caja rota" sigue marcando riesgo (comportamiento del
+  léxico desde 3A-2, sin cambiar).
+
 ### 7-0: auditoría offline de precios con los comparables de P-2 (2026-12-13, sin cambios de código)
 - Sobre una copia de la base de P-2 (la original intacta, mismo SHA-256);
   scripts, etiquetas y tablas con títulos solo en la carpeta de salidas a70,
@@ -1460,6 +1557,12 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
   vendedor).
 
 ## 5. Decisiones de producto
+- **Precio de mercado (7-1, decisiones del usuario y del revisor del
+  2026-12-13)**: la verdad la tienen los anuncios ancla y la decide el
+  usuario; método de las plantillas "undercut_cheapest" con K = 3 (su regla,
+  aunque K = 4 diera menos error), paso 0,50, empate 0,10 y rebaja de venta
+  rápida 0 (sin doble descuento). Un anuncio que dice ir sin caja no es
+  comparable ni cuenta para el ancla (opción A).
 - **Tipos de fragmento** (`SaleFragmentKind`): `KNOWN_ITEM`, `NOISE`,
   `COUNT_CLAIM`, `CONTEXT_REFERENCE`, `UNKNOWN_EXTRA`, `COUNT_CONFLICT`,
   `IDENTITY_CONFLICT`, `CONDITION_RISK`, `EXCLUSION`. Bloquean
@@ -1602,6 +1705,14 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
 
 ## 8. Deuda aplazada
 Ninguno de estos puntos produce un BUY falso salvo que se indique.
+- 7-1, para P-3 (sin implementar ni llamar live): los comparables vienen
+  ordenados por relevancia y de 1 página, así que el más barato real puede no
+  aparecer; medir en P-3 si ordenar por precio ascendente mejora el ancla.
+- 7-1 → 3D: "sin caja" en los propios lotes (un lote cuyos juegos van sin
+  caja) con su propia ancla, en vez de quedar bloqueado; hoy esas frases lo
+  dejan AMBIGUOUS.
+- 7-1, revisión: "no tiene la caja rota" marca riesgo por la palabra "rota"
+  (léxico desde 3A-2); una negación de daño general queda para el 3D.
 - ROB-3, revisión (menores): (i) el aviso "Listing platform lookup failed"
   puede salir dos veces por lote (la estimación del reparto y el turno del
   lote consultan las plataformas del anuncio); (ii) la lógica de "títulos
@@ -1861,8 +1972,12 @@ altos sobre todo por la distancia entre precio pedido y precio de venta (D) y
 por un grupo barato que se queda a un anuncio del apoyo mínimo (B); ninguna
 regla sobre precios pedidos cumple el criterio; recomendación en la entrada
 7-0 de la sección 4).
-**Siguiente: 7-1, arreglo del precio según la auditoría 7-0, pendiente del
-visto bueno del revisor.** Después, 3A-3 (lectura de listas de juegos).
+**7-1 TERMINADO, commiteado y subido** (`56bb252`, `b8eb9db` y el commit
+de docs): método "undercut_cheapest" con la regla del usuario (el más barato
+solo se ignora; igualo o 0,50 por debajo con 3 o más a ese precio), K = 3,
+empate 0,10, rebaja de venta rápida 0 en los ejemplos; 0 fallos frente a las
+referencias del usuario en el fixture de P-2; ningún lote pasa a BUY.
+**Siguiente: 3A-3, lectura de listas de juegos.**
 
 ## 10. Correcciones al documento de contexto antiguo
 - **El clasificador con IA nunca existió.** Sin rastro de `anthropic`, LLM ni
