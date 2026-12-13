@@ -42,6 +42,17 @@ SearchRunStatus = Literal["done", "failed", "not_run"]
 
 
 @dataclass(frozen=True)
+class SearchTitleUse:
+    """ROB-3: IGDB use for the lots first found by one search."""
+
+    queries: int = 0
+    learned: int = 0
+    linked: int = 0
+    not_found: int = 0
+    deferred: int = 0
+
+
+@dataclass(frozen=True)
 class SearchRunSummary:
     """5-1: what one search of the plan did (the report's search block)."""
 
@@ -52,6 +63,7 @@ class SearchRunSummary:
     listings: int = 0
     unique_listings: int = 0  # first seen in this search
     repeated_listings: int = 0  # already seen earlier in the run (another search or this one)
+    igdb: SearchTitleUse | None = None  # ROB-3: None when lot titles are not resolved
 
     def __post_init__(self) -> None:
         if self.status not in ("done", "failed", "not_run"):
@@ -176,6 +188,8 @@ class CandidateRoutingRecord:
     disposition: CandidateDisposition
     reason: CandidateClassificationReason
     unresolved_items: tuple[str, ...] = ()
+    # ROB-3: the public link from web_slug; None without it, never built from the id.
+    url: str | None = None
 
     def __post_init__(self) -> None:
         validate_listing_id(self.listing_id)
@@ -201,9 +215,12 @@ class ListingTitleResolutions:
 
     listing_id: str
     resolutions: tuple[TitleResolution, ...]
+    queries: int = 0  # ROB-3: provider requests this listing cost (cache hits are free)
 
     def __post_init__(self) -> None:
         validate_listing_id(self.listing_id)
+        if type(self.queries) is not int or self.queries < 0:
+            raise ValueError("queries must be a non-negative integer")
         if type(self.resolutions) is not tuple or any(
             not isinstance(item, TitleResolution) for item in self.resolutions
         ):
@@ -266,6 +283,9 @@ class SearchOrchestrationResult:
     search_summaries: tuple[SearchRunSummary, ...] = ()
     listing_searches: tuple[tuple[str, tuple[str, ...]], ...] = ()
     platform_hint: PlatformHintMeasure | None = None
+    # ROB-3: titles left unasked because the IGDB budget of the run was spent (lot
+    # titles and single listings). A warning for the run, never a failure.
+    metadata_budget_deferred: int = 0
 
     def __post_init__(self) -> None:
         if self.run_status is not None and not isinstance(self.run_status, RunStatusReport):

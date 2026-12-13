@@ -15,6 +15,7 @@ from application.interfaces.game_metadata import (
     GameMetadata,
     IGameMetadataProvider,
     IMetadataSchedule,
+    MetadataBudgetExhausted,
     MetadataDeferred,
     MetadataTruncated,
     MetadataUnavailable,
@@ -160,7 +161,7 @@ class ScheduledMetadataProvider(IGameMetadataProvider, IMetadataSchedule):
             if row is not None and row[3] > now:
                 raise MetadataDeferred("Metadata request is already in progress")
             if self.queries_used >= self.max_queries:
-                raise MetadataDeferred("Metadata request budget exhausted for this scan")
+                raise MetadataBudgetExhausted("Metadata request budget exhausted for this scan")
             # Lease expires after a crashed worker; no external I/O inside the SQLite transaction.
             connection.execute("""INSERT INTO metadata_query_cache VALUES (?,?,'pending','[]',0,0,?,?)
                 ON CONFLICT(provider,query) DO UPDATE SET lease_owner=excluded.lease_owner,

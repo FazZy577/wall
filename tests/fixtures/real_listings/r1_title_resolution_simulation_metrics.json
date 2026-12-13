@@ -67,33 +67,34 @@
     "small": {
       "by_disposition": {
         "ambiguous": 75,
-        "eligible_lot": 12,
-        "ignored": 22
+        "eligible_lot": 13,
+        "ignored": 21
       },
       "eligible_lot_clean": 2,
-      "eligible_lot_capped_maybe": 10,
+      "eligible_lot_capped_maybe": 11,
       "listings_sent_to_resolver": 79,
       "clean_lots_with_unresolved_titles": [],
       "title_statuses": {
-        "ambiguous": 110,
-        "deferred": 221,
-        "known": 6,
-        "learned": 10,
-        "not_found": 1
+        "ambiguous": 85,
+        "deferred": 240,
+        "known": 7,
+        "learned": 11,
+        "not_found": 7
       },
       "title_reasons": {
-        "ambiguous:name_taken": 28,
-        "ambiguous:no_platform": 82,
-        "deferred:budget": 221,
-        "known:local": 6,
-        "learned:new_game": 10,
-        "not_found:not_found": 1
+        "ambiguous:name_taken": 4,
+        "ambiguous:no_platform": 81,
+        "deferred:budget": 240,
+        "known:local": 7,
+        "learned:new_game": 8,
+        "learned:seed_link": 3,
+        "not_found:not_found": 7
       },
       "queries_used": 20,
       "query_budget": 20,
-      "learned": 10,
-      "linked": 0,
-      "deferred": 221,
+      "learned": 8,
+      "linked": 3,
+      "deferred": 240,
       "metadata_routing_failures": 0
     }
   },
@@ -472,18 +473,6 @@
     }
   },
   "changed_listings_small": {
-    "r1-002": {
-      "off": {
-        "disposition": "ambiguous",
-        "reason": "unresolved_sale_terms"
-      },
-      "on": {
-        "disposition": "eligible_lot",
-        "reason": "eligible_multi_game_lot",
-        "games": 3,
-        "unknown_extras": 3
-      }
-    },
     "r1-006": {
       "off": {
         "disposition": "ambiguous",
@@ -492,25 +481,11 @@
       "on": {
         "disposition": "eligible_lot",
         "reason": "eligible_multi_game_lot",
-        "games": 4,
-        "unknown_extras": 1
-      }
-    },
-    "r1-017": {
-      "off": {
-        "disposition": "eligible_lot",
-        "reason": "eligible_multi_game_lot",
-        "games": 3,
-        "unknown_extras": 4
-      },
-      "on": {
-        "disposition": "eligible_lot",
-        "reason": "eligible_multi_game_lot",
-        "games": 4,
+        "games": 2,
         "unknown_extras": 3
       }
     },
-    "r1-038": {
+    "r1-036": {
       "off": {
         "disposition": "ignored",
         "reason": "no_included_game"
@@ -528,6 +503,68 @@
       "on": {
         "disposition": "ambiguous",
         "reason": "unresolved_sale_terms"
+      }
+    },
+    "r1-076": {
+      "off": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 2,
+        "unknown_extras": 2
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 3,
+        "unknown_extras": 1
+      }
+    },
+    "r1-088": {
+      "off": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 5,
+        "unknown_extras": 2
+      }
+    },
+    "r1-089": {
+      "off": {
+        "disposition": "ignored",
+        "reason": "no_included_game"
+      },
+      "on": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      }
+    },
+    "r1-091": {
+      "off": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 6,
+        "unknown_extras": 6
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 7,
+        "unknown_extras": 5
+      }
+    },
+    "r1-106": {
+      "off": {
+        "disposition": "ambiguous",
+        "reason": "unresolved_sale_terms"
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 2,
+        "unknown_extras": 10
       }
     }
   },

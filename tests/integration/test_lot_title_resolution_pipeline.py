@@ -165,7 +165,8 @@ async def test_a_learned_title_turns_the_lot_eligible_but_unknown_content_caps_i
     assert "Aprendido: Rayman Legends (PS4) via IGDB" in terminal
     assert "Sin resolver: zyxqv saga - not_found (not_found)" in terminal
     assert (
-        "Titulos de lote (IGDB): consultas 2/20, aprendidos 0, enlazados con la semilla 1, aplazados 0"
+        # ROB-3: the query budget shown is the new default per-run budget (150).
+        "Titulos de lote (IGDB): consultas 2/150, aprendidos 0, enlazados con la semilla 1, aplazados 0"
         in terminal
     )
     data = json.loads(report)
@@ -182,7 +183,7 @@ async def test_a_learned_title_turns_the_lot_eligible_but_unknown_content_caps_i
     }
     assert data["summary"]["lot_titles"] == {
         "queries_used": 2,
-        "query_budget": 20,
+        "query_budget": 150,  # ROB-3: the new default per-run budget
         "learned": 0,
         "linked": 1,
         "deferred": 0,
@@ -269,14 +270,14 @@ def test_the_lot_title_settings_have_safe_defaults_and_are_validated() -> None:
         config.lot_titles_per_listing,
         config.lot_title_ttl_seconds,
     ) == (
-        20,
-        15,
+        150,  # ROB-3: realistic per-run budget (was 20)
+        25,  # ROB-3: per-listing maximum (was 15)
         604800,
     )
     for invalid in (
         {"lot_titles_per_run": 0},
         {"lot_titles_per_listing": 0},
-        {"lot_titles_per_run": 201},
+        {"lot_titles_per_run": 301},  # ROB-3: the ceiling moved from 200 to 300
         {"lot_title_ttl_seconds": 59},
         {"lot_titles_per_run": 5, "lot_titles_per_listing": 6},
         {"lot_titles_per_run": "20"},

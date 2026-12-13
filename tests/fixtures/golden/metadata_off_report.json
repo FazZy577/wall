@@ -1,5 +1,6 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
+  "warnings": [],
   "searches": {
     "searches": [
       {
@@ -12,7 +13,8 @@
         "requests": null,
         "listings": 2,
         "unique_listings": 2,
-        "repeated_listings": 0
+        "repeated_listings": 0,
+        "igdb": null
       }
     ],
     "repeated_listings": {},
@@ -97,7 +99,10 @@
       "protection_fee": "0",
       "acquisition_shipping_cost": "0",
       "protection_available": true,
-      "total_acquisition_cost": "7.00"
+      "total_acquisition_cost": "7.00",
+      "searches": [
+        "Grand Theft Auto V PS4"
+      ]
     }
   ],
   "lot_results": [],
@@ -107,7 +112,11 @@
       "listing_id": "lot-1",
       "listing_title": "Lote 3 juegos PS4",
       "disposition": "ambiguous",
-      "reason": "unresolved_sale_terms"
+      "reason": "unresolved_sale_terms",
+      "url": "https://es.wallapop.com/item/lot-1",
+      "searches": [
+        "Grand Theft Auto V PS4"
+      ]
     }
   ],
   "failures": {

@@ -110,8 +110,10 @@ pending_retry_seconds = 86400
 error_retry_seconds = 300
 # Lot titles not recognized locally (3B-3): IGDB requests per run and per listing,
 # and how long a title answer is remembered. Without credentials nothing is learned.
-lot_titles_per_run = 20
-lot_titles_per_listing = 15
+# ROB-3: shared fairly among the lots of the run (fewer titles left first, one per
+# lot and turn); running out is a warning, not a failure. Ceilings: 300 and 50.
+lot_titles_per_run = 150
+lot_titles_per_listing = 25
 lot_title_ttl_seconds = 604800
 # A title is never learned when IGDB has this many different games with exactly
 # that name (3B-5): "Monopoly" has 22. 4: with 3, Killer Instinct for Xbox One (correct)

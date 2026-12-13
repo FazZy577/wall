@@ -241,7 +241,10 @@ def build_operational_runtime(
         scheduled_provider = ScheduledMetadataProvider(
             IgdbMetadataProvider(client_id, client_secret),
             catalog.database_path, config.metadata.provider,
-            max_queries=config.metadata.max_queries_per_scan,
+            # ROB-3: lot titles have their own budget on top of the single listings' one,
+            # so a run full of lots never leaves the single listings without requests.
+            max_queries=config.metadata.max_queries_per_scan
+            + (config.metadata.lot_titles_per_run if client_id and client_secret else 0),
             metadata_ttl_seconds=config.metadata.metadata_ttl_seconds,
             pending_retry_seconds=config.metadata.pending_retry_seconds,
             error_retry_seconds=config.metadata.error_retry_seconds,

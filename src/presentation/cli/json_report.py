@@ -68,7 +68,14 @@ class JsonReportWriteError(OSError):
 
 
 # 5-1: 3 adds the searches block; since ROB-2 a listing url may be null.
-REPORT_SCHEMA_VERSION: Final = 3
+# ROB-3: 4 adds url and searches to every listing, IGDB use per search and warnings.
+REPORT_SCHEMA_VERSION: Final = 4
+
+
+def run_warnings(execution: SearchOrchestrationResult) -> list[str]:
+    """ROB-3: run-level warnings that are not failures (ASCII, like the report text)."""
+    deferred = execution.metadata_budget_deferred
+    return [f"{deferred} titulos aplazados por presupuesto de IGDB"] if deferred else []
 
 
 def _validate_destination_arguments(path: Path, overwrite: bool) -> None:
@@ -208,6 +215,14 @@ def _search_summary_mapping(summary: SearchRunSummary) -> dict[str, JsonValue]:
         "listings": summary.listings,
         "unique_listings": summary.unique_listings,
         "repeated_listings": summary.repeated_listings,
+        # ROB-3: IGDB use of the lots first found by this search; null without IGDB.
+        "igdb": None if summary.igdb is None else {
+            "queries": summary.igdb.queries,
+            "learned": summary.igdb.learned,
+            "linked": summary.igdb.linked,
+            "not_found": summary.igdb.not_found,
+            "deferred": summary.igdb.deferred,
+        },
     }
 
 
@@ -414,6 +429,8 @@ def _timing_mapping(timing: RequestTiming) -> dict[str, JsonValue]:
         "kind": timing.kind.value,
         "at": _timestamp(timing.started_at),
         "pause_s": None if timing.pause_s is None else round(_finite(timing.pause_s), 3),
+        # ROB-3: the part of the pause the pacer really slept.
+        "slept_s": None if timing.slept_s is None else round(_finite(timing.slept_s), 3),
         "duration_s": round(_finite(timing.duration_s), 3),
         "outcome": timing.outcome.name,
     }
@@ -505,6 +522,7 @@ def _candidate_routing_mapping(
         "disposition": record.disposition.value,
         "reason": record.reason.value,
         **_lot_titles_field((titles or {}).get(record.listing_id)),
+        "url": _listing_url(record.url or ""),  # ROB-3
     }
 
 
@@ -634,6 +652,12 @@ def build_json_report(
             for record in execution.ambiguous_candidates
         ]
     )
+    # ROB-3: the searches each listing came from, even when it is a single one.
+    provenance = dict(execution.listing_searches)
+    for entries in (individual_json, lot_json, ignored_candidates_json, ambiguous_candidates_json):
+        for entry in entries:
+            if isinstance(entry, dict):
+                entry["searches"] = list(provenance.get(str(entry["listing_id"]), ()))
     title_summary = execution.title_resolution
     lot_titles_summary: dict[str, JsonValue] = (
         {}
@@ -668,7 +692,9 @@ def build_json_report(
     )
     return {
         # 3 (5-1): "searches" block; a listing url may be null (ROB-2).
+        # 4 (ROB-3): url and searches on every listing, IGDB use per search, warnings.
         "schema_version": REPORT_SCHEMA_VERSION,
+        "warnings": cast(JsonValue, run_warnings(execution)),
         "searches": _searches_mapping(execution),
         # ROB-1, additive: present when the run had a request pacer.
         **run_status,

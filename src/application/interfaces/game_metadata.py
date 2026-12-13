@@ -76,6 +76,10 @@ class MetadataDeferred(RuntimeError):
     """Query awaits the next run's budget or another worker's active request."""
 
 
+class MetadataBudgetExhausted(MetadataDeferred):
+    """ROB-3: the run's request budget is spent. A warning for the run, never a failure."""
+
+
 class IMetadataSchedule(ABC):
     @abstractmethod
     def begin_run(self) -> None:

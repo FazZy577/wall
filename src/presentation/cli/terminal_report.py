@@ -33,6 +33,7 @@ from presentation.cli.cost_assumptions import (
     PriceMethodAssumption,
     purchase_total,
 )
+from presentation.cli.json_report import run_warnings
 
 _SENSITIVE_MARKERS = (
     "authorization",
@@ -507,6 +508,12 @@ def _render_lot_searches(lines: list[str], execution: SearchOrchestrationResult)
             f"requests {requests}; listings {summary.listings}, new {summary.unique_listings}, "
             f"repeated {summary.repeated_listings})"
         )
+        if summary.igdb is not None:  # ROB-3
+            use = summary.igdb
+            lines.append(
+                f"  IGDB: queries {use.queries}, learned {use.learned}, linked {use.linked}, "
+                f"not found {use.not_found}, deferred {use.deferred}"
+            )
     for listing_id, searches in execution.listing_searches:
         if len(searches) > 1:
             found_in = ", ".join(_one_line(search) for search in searches)
@@ -806,6 +813,9 @@ def render_terminal_report(
         lines.append("")
     if any(summary.query.free_text for summary in execution.search_summaries):
         _render_lot_searches(lines, execution)
+        lines.append("")
+    for warning in run_warnings(execution):  # ROB-3: a warning, never a failure
+        lines.append(f"WARNING: {warning}")
         lines.append("")
     individual_opportunities = _render_individuals(lines, execution, cost_assumptions)
     lines.append("")

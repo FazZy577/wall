@@ -373,6 +373,7 @@ def test_candidate_routing_record_contains_context_and_pending_fragments() -> No
         "disposition",
         "reason",
         "unresolved_items",
+        "url",  # ROB-3: the public link (or None), never built from the id
     }
     assert not field_names.intersection(
         {

@@ -16,11 +16,13 @@ from typing import Final
 
 from application.interfaces.game_metadata import (
     GameMetadata,
+    MetadataBudgetExhausted,
     MetadataDeferred,
     MetadataTruncated,
 )
 from application.interfaces.title_resolver import (
     ITitleResolver,
+    ListingTitleOutcome,
     TitleResolution,
     TitleResolutionBudget,
     TitleResolutionStatus,
@@ -166,6 +168,12 @@ class MetadataTitleResolver(ITitleResolver):
         self.generic_threshold = generic_threshold
         self._run_queries = 0
         self._unavailable = False
+        # ROB-3: each planned lot's share of the run budget, and what is left for others.
+        self._quotas: dict[str, int] = {}
+        self._pool: int | None = None
+        self._plan: dict[str, int] = {}  # listing -> arrival index in the plan
+        self._asked: set[str] = set()
+        self._provider_spent = False
         with closing(sqlite3.connect(registry.database_path)) as connection, connection:
             connection.execute("""CREATE TABLE IF NOT EXISTS lot_title_resolutions (
                 provider TEXT NOT NULL, query TEXT NOT NULL, platform TEXT NOT NULL,
@@ -185,11 +193,17 @@ class MetadataTitleResolver(ITitleResolver):
     def begin_run(self) -> None:
         self._run_queries = 0
         self._unavailable = False
+        self._quotas = {}
+        self._pool = None
+        self._plan = {}
+        self._asked = set()
+        self._provider_spent = False
 
     async def resolve_titles(
         self, listing_id: str, candidates: tuple[TitleCandidate, ...]
     ) -> tuple[TitleResolution, ...]:
         normalize = PlatformLexicalMatcher.normalize_text
+        self._release_skipped_shares(listing_id)
         listing_queries = 0
         done: dict[tuple[str, Platform | None], TitleResolution] = {}
         results: list[TitleResolution] = []
@@ -199,11 +213,120 @@ class MetadataTitleResolver(ITitleResolver):
                 before = self.provider.queries_used
                 resolution = await self._resolve(listing_id, *key, listing_queries)
                 spent = max(0, self.provider.queries_used - before)
+                self._draw_from_pool(listing_id, listing_queries, spent)
                 listing_queries += spent
                 self._run_queries += spent
                 done[key] = resolution
             results.append(done[key])
+        self._return_unused_share(listing_id, listing_queries)
         return tuple(results)
+
+    def allocate(self, requests: tuple[tuple[str, tuple[TitleCandidate, ...]], ...]) -> None:
+        """ROB-3: a fair, deterministic share of the run budget for each lot.
+
+        1. Each lot's titles that need the provider: not free now (no platform, too
+           short, known or cached cost nothing) and not already counted for an
+           earlier lot (a title shared by two lots is asked once).
+        2. Order: fewer such titles first; on a tie, the order of arrival.
+        3. Turns: in that order, one request per lot and turn, never above the
+           per-listing maximum or the lot's own titles, until the run budget left is
+           shared out. Each lot then asks its titles in text order within its share.
+        4. What no lot needs stays in a shared remainder; a lot that ends with part
+           of its share unused gives it back, and so does a planned lot that is never
+           asked (lots are asked in order of arrival). Any lot, planned or not, may draw from
+           the remainder once its share is spent (the estimate does not run the game
+           detector, so a lot may turn out to need more or less than planned).
+        """
+        normalize = PlatformLexicalMatcher.normalize_text
+        counted: set[tuple[str, Platform | None]] = set()
+        needs: list[int] = []
+        for _listing_id, candidates in requests:
+            need = 0
+            for key in dict.fromkeys(
+                (normalize(candidate.title), candidate.platform) for candidate in candidates
+            ):
+                if key in counted or self._free(*key) is not None:
+                    continue
+                counted.add(key)
+                need += 1
+            needs.append(min(need, self.budget.per_listing))
+        left = max(0, self.budget.per_run - self._run_queries)
+        shares = [0] * len(requests)
+        order = sorted(range(len(requests)), key=lambda index: (needs[index], index))
+        while left > 0 and any(shares[index] < needs[index] for index in order):
+            for index in order:
+                if left > 0 and shares[index] < needs[index]:
+                    shares[index] += 1
+                    left -= 1
+        self._quotas = {}
+        self._plan = {}
+        self._asked = set()
+        for index, (listing_id, _candidates) in enumerate(requests):
+            self._quotas[listing_id] = self._quotas.get(listing_id, 0) + shares[index]
+            self._plan.setdefault(listing_id, index)
+        self._pool = left
+
+    async def resolve_listings(
+        self, requests: tuple[tuple[str, tuple[TitleCandidate, ...]], ...]
+    ) -> tuple[ListingTitleOutcome, ...]:
+        """ROB-3: allocate the shares, then ask each lot in order of arrival."""
+        self.allocate(requests)
+        outcomes = []
+        for listing_id, candidates in requests:
+            before = self._run_queries
+            resolutions = await self.resolve_titles(listing_id, candidates)
+            outcomes.append(
+                ListingTitleOutcome(listing_id, resolutions, self._run_queries - before)
+            )
+        return tuple(outcomes)
+
+    def _limit(self, listing_id: str) -> int:
+        """Requests this listing may make: its share plus what no lot has used of the
+        run budget, never above the per-listing maximum. Without a plan, the maximum."""
+        if self._pool is None:
+            return self.budget.per_listing
+        return min(self.budget.per_listing, self._quotas.get(listing_id, 0) + self._pool)
+
+    def _release_skipped_shares(self, listing_id: str) -> None:
+        """Lots are asked in order of arrival: a planned lot before this one that was
+        never asked (the detector did not leave it a lot) gives its share back."""
+        self._asked.add(listing_id)
+        position = self._plan.get(listing_id)
+        if self._pool is None or position is None:
+            return
+        for other, index in self._plan.items():
+            if index < position and other not in self._asked:
+                self._asked.add(other)
+                self._pool += self._quotas.get(other, 0)
+                self._quotas[other] = 0
+
+    def _return_unused_share(self, listing_id: str, used: int) -> None:
+        share = self._quotas.get(listing_id)
+        if self._pool is None or share is None or used >= share:
+            return
+        self._pool += share - used
+        self._quotas[listing_id] = used
+
+    def _draw_from_pool(self, listing_id: str, used: int, spent: int) -> None:
+        """Requests beyond the listing's share come out of the shared remainder."""
+        if self._pool is None or not spent:
+            return
+        share = self._quotas.get(listing_id, 0)
+        beyond = max(0, used + spent - share) - max(0, used - share)
+        self._pool = max(0, self._pool - beyond)
+
+    def _free(self, query: str, platform: Platform | None) -> TitleResolution | None:
+        """The answer when it costs no provider request, else None."""
+        if platform is None or platform is Platform.UNKNOWN:
+            return TitleResolution(query, platform, S.AMBIGUOUS, "no_platform")
+        if len(query) < 2:
+            return TitleResolution(query, platform, S.AMBIGUOUS, "too_short")
+        known = self.registry.known_releases(query, platform)
+        if len(known) == 1:
+            return TitleResolution(query, platform, S.KNOWN, "local", known[0])
+        if known:
+            return TitleResolution(query, platform, S.AMBIGUOUS, "local_duplicates")
+        return self._cached(query, platform)
 
     async def _resolve(
         self, listing_id: str, query: str, platform: Platform | None, listing_queries: int
@@ -222,7 +345,7 @@ class MetadataTitleResolver(ITitleResolver):
             return cached
         if self._unavailable:
             return TitleResolution(query, platform, S.UNAVAILABLE, "provider_unavailable")
-        if self._run_queries >= self.budget.per_run or listing_queries >= self.budget.per_listing:
+        if self._run_queries >= self.budget.per_run or listing_queries >= self._limit(listing_id):
             return TitleResolution(query, platform, S.DEFERRED, "budget")
         status, candidates, selected = await self._search(query, platform)
         try:
@@ -234,6 +357,8 @@ class MetadataTitleResolver(ITitleResolver):
         resolution = TitleResolution(
             query, platform, _BY_OUTCOME[outcome.status], outcome.reason, outcome.entry
         )
+        if resolution.status is S.DEFERRED and self._provider_spent:
+            resolution = replace(resolution, reason="budget")
         if resolution.status in _CACHED:
             self._remember(resolution)
         return resolution
@@ -245,6 +370,9 @@ class MetadataTitleResolver(ITitleResolver):
             candidates = await self.provider.search(query)
         except MetadataTruncated:
             return "truncated", (), None
+        except MetadataBudgetExhausted:
+            self._provider_spent = True  # ROB-3: reported as a budget deferral
+            return "deferred", (), None
         except MetadataDeferred:
             return "deferred", (), None
         except Exception:  # MetadataUnavailable or any other failure: never escapes

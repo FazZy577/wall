@@ -384,7 +384,7 @@ async def test_the_json_has_the_new_schema_and_the_search_block(tmp_path: Path) 
     answers = {"lote juegos ps4": [_item("a-1", "Mando PS4 azul")]}
     generation, execution, _ = await _run(config, answers)
     report = build_json_report(generation, execution)
-    assert report["schema_version"] == 3
+    assert report["schema_version"] == 4  # ROB-3: 4 adds url/searches, igdb, warnings
     block = report["searches"]
     assert block["searches"][0] == {  # type: ignore[index]
         "index": 0,
@@ -397,6 +397,7 @@ async def test_the_json_has_the_new_schema_and_the_search_block(tmp_path: Path) 
         "listings": 1,
         "unique_listings": 1,
         "repeated_listings": 0,
+        "igdb": None,  # ROB-3: this run has no lot-title resolver
     }
     assert block["searches"][1]["platform_label"] is None  # type: ignore[index]
     assert block["repeated_listings"] == {}  # type: ignore[index]

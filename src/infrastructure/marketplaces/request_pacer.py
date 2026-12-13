@@ -68,8 +68,9 @@ class RequestPacer(IRequestPacer):
         self._stop: RunStop | None = None
         self._wall_clock = wall_clock
         self._timings: list[RequestTiming] = []
-        # the request in flight: (kind, wall start, monotonic start, pause or None)
-        self._pending: tuple[RequestKind, datetime, float, float | None] | None = None
+        # the request in flight: (kind, wall start, monotonic start, pause or None,
+        # seconds slept or None)
+        self._pending: tuple[RequestKind, datetime, float, float | None, float | None] | None = None
 
     def next_pause(self) -> float:
         """One pause: the minimum plus a jitter drawn in [0, jitter]."""
@@ -86,22 +87,32 @@ class RequestPacer(IRequestPacer):
                 self._refused += 1
                 raise RequestRefusedError(self._stop)
             previous = self._last
+            slept: float | None = None
             if previous is not None:
                 wait = previous + self.next_pause() - self._clock()
+                slept = 0.0  # ROB-3: measured only; the wait itself is unchanged
                 if wait > 0:
+                    before = self._clock()
                     await self._sleeper(wait)
+                    slept = max(self._clock() - before, 0.0)
             self._made += 1
             self._last = self._clock()
             pause = None if previous is None else self._last - previous
-            self._pending = (kind, self._wall_clock(), self._last, pause)
+            self._pending = (kind, self._wall_clock(), self._last, pause, slept)
 
     def record(self, outcome: RequestOutcome, search: str, detail: str = "") -> None:
         self._last = self._clock()
         if self._pending is not None:
-            kind, started_at, started, pause = self._pending
+            kind, started_at, started, pause, slept = self._pending
             self._pending = None
             timing = RequestTiming(
-                self._made, kind, started_at, pause, max(self._last - started, 0.0), outcome
+                self._made,
+                kind,
+                started_at,
+                pause,
+                max(self._last - started, 0.0),
+                outcome,
+                slept,
             )
             self._timings.append(timing)
             _request_log.info(_log_line(timing))
@@ -138,6 +149,7 @@ def _log_line(timing: RequestTiming) -> str:
     at = timing.started_at.astimezone(UTC).isoformat().replace("+00:00", "Z")
     return (
         f"request={timing.index} kind={timing.kind.value} at={at} "
-        f"pause={_seconds(timing.pause_s)} duration={_seconds(timing.duration_s)} "
+        f"pause={_seconds(timing.pause_s)} slept={_seconds(timing.slept_s)} "
+        f"duration={_seconds(timing.duration_s)} "
         f"outcome={timing.outcome.name}"
     )

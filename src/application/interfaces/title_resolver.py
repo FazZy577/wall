@@ -33,14 +33,27 @@ class TitleResolution:
 
 @dataclass(frozen=True)
 class TitleResolutionBudget:
-    """Provider requests allowed per run and per listing (cache hits do not count)."""
+    """Provider requests allowed per run and per listing (cache hits do not count).
 
-    per_run: int = 20
-    per_listing: int = 15
+    ROB-3: 150 per run covers the ~200 candidate titles of three lot searches once
+    the cache warms up; 25 per listing covers a lot of 20-24 games.
+    """
+
+    per_run: int = 150
+    per_listing: int = 25
 
     def __post_init__(self) -> None:
         if any(type(value) is not int or value <= 0 for value in (self.per_run, self.per_listing)):
             raise ValueError("Title resolution budgets must be positive integers")
+
+
+@dataclass(frozen=True)
+class ListingTitleOutcome:
+    """ROB-3: the answers for one listing and the provider requests they cost."""
+
+    listing_id: str
+    resolutions: tuple[TitleResolution, ...]
+    queries: int = 0
 
 
 class ITitleResolver(ABC):
@@ -65,3 +78,23 @@ class ITitleResolver(ABC):
         self, listing_id: str, candidates: tuple[TitleCandidate, ...]
     ) -> tuple[TitleResolution, ...]:
         """One resolution per candidate, in order; never raises (except cancellation)."""
+
+    def allocate(self, requests: tuple[tuple[str, tuple[TitleCandidate, ...]], ...]) -> None:
+        """ROB-3: the lots of the run and their unknown titles, before the first request,
+        so a resolver with a shared budget can give each one its fair share. The
+        default keeps only the per-run and per-listing limits."""
+        del requests
+
+    async def resolve_listings(
+        self, requests: tuple[tuple[str, tuple[TitleCandidate, ...]], ...]
+    ) -> tuple[ListingTitleOutcome, ...]:
+        """ROB-3: allocate, then ask listing by listing in order; one outcome each."""
+        self.allocate(requests)
+        outcomes = []
+        for listing_id, candidates in requests:
+            before = self.queries_used
+            resolutions = await self.resolve_titles(listing_id, candidates)
+            outcomes.append(
+                ListingTitleOutcome(listing_id, tuple(resolutions), self.queries_used - before)
+            )
+        return tuple(outcomes)

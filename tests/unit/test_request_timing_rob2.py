@@ -30,7 +30,7 @@ START = datetime(2026, 12, 11, 19, 0, tzinfo=UTC)
 LINE = re.compile(
     r"^request=(?P<n>\d+) kind=(?P<kind>search|page|comparables) "
     r"at=(?P<at>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z) "
-    r"pause=(?P<pause>-|\d+\.\d{2}s) duration=(?P<duration>-|\d+\.\d{2}s) "
+    r"pause=(?P<pause>-|\d+\.\d{2}s) slept=(?P<slept>-|\d+\.\d{2}s) duration=(?P<duration>-|\d+\.\d{2}s) "
     r"outcome=(?P<outcome>OK|BLOCKED_HTTP|BLOCKED_CHALLENGE|NO_RESPONSE|ERROR)$"
 )
 
@@ -69,7 +69,13 @@ async def test_every_request_gets_one_timing_and_one_log_line(
     assert pacer.timings == (
         RequestTiming(1, RequestKind.SEARCH, START, None, 1.5, RequestOutcome.OK),
         RequestTiming(
-            2, RequestKind.PAGE, START + timedelta(seconds=5.5), 4.0, 0.5, RequestOutcome.OK
+            2,
+            RequestKind.PAGE,
+            START + timedelta(seconds=5.5),
+            4.0,
+            0.5,
+            RequestOutcome.OK,
+            4.0,
         ),
         RequestTiming(
             3,
@@ -78,6 +84,7 @@ async def test_every_request_gets_one_timing_and_one_log_line(
             6.0,
             0.25,
             RequestOutcome.BLOCKED_HTTP,
+            0.0,
         ),
     )
     lines = [r.getMessage() for r in caplog.records if r.name == REQUEST_LOGGER]
@@ -86,6 +93,8 @@ async def test_every_request_gets_one_timing_and_one_log_line(
     assert all(parsed), lines
     assert [m["kind"] for m in parsed if m] == ["search", "page", "comparables"]
     assert [m["pause"] for m in parsed if m] == ["-", "4.00s", "6.00s"]
+    # ROB-3: request 2 slept its whole pause; request 3 was already past it.
+    assert [m["slept"] for m in parsed if m] == ["-", "4.00s", "0.00s"]
     assert [m["duration"] for m in parsed if m] == ["1.50s", "0.50s", "0.25s"]
     assert [m["outcome"] for m in parsed if m] == ["OK", "OK", "BLOCKED_HTTP"]
     assert parsed[0] is not None and parsed[0]["at"] == "2026-12-11T19:00:00Z"

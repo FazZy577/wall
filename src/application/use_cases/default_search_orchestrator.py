@@ -4,7 +4,7 @@ import logging
 import time
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 
 from application.interfaces.candidate_search import (
@@ -18,7 +18,11 @@ from application.interfaces.catalog_discovery_recorder import (
     NullCatalogDiscoveryRecorder,
 )
 from application.interfaces.detected_candidate import DetectedCandidate
-from application.interfaces.game_metadata import IUnknownGameResolver, MetadataDeferred
+from application.interfaces.game_metadata import (
+    IUnknownGameResolver,
+    MetadataBudgetExhausted,
+    MetadataDeferred,
+)
 from application.interfaces.listing_observation_recorder import (
     IdentificationStatus,
     IListingObservationRecorder,
@@ -46,6 +50,7 @@ from application.interfaces.search_orchestrator import (
     SearchQueryFailure,
     SearchRunStatus,
     SearchRunSummary,
+    SearchTitleUse,
     TitleResolutionSummary,
 )
 from application.interfaces.title_resolver import ITitleResolver, TitleResolutionStatus
@@ -63,7 +68,11 @@ from domain.entities.search_coverage import (
     SearchCoverage,
     SearchStopReason,
 )
-from domain.entities.title_candidates import extract_title_candidates, is_lot_title
+from domain.entities.title_candidates import (
+    TitleCandidate,
+    extract_title_candidates,
+    is_lot_title,
+)
 from domain.interfaces.candidate_eligibility_policy import (
     ICandidateEligibilityPolicy,
 )
@@ -293,6 +302,10 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
             len(unique_candidates),
         )
 
+        # ROB-3: before any lot is asked, share the run budget fairly among them.
+        self._allocate_lot_title_budget(unique_candidates)
+        budget_deferred = 0
+
         individual_candidates: list[DetectedCandidate] = []
         lot_candidates: list[DetectedCandidate] = []
         ignored_candidates: list[CandidateRoutingRecord] = []
@@ -393,6 +406,8 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
                                 CandidateDisposition.AMBIGUOUS,
                                 CandidateClassificationReason.UNCONFIRMED_IDENTITY, (),
                             )
+                except MetadataBudgetExhausted:
+                    budget_deferred += 1  # ROB-3: a warning for the run, not a failure
                 except Exception as error:
                     routing_failures.append(CandidateRoutingFailure(
                         listing_id=listing.listing_id,
@@ -425,6 +440,7 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
                         disposition=classification.disposition,
                         reason=classification.reason,
                         unresolved_items=classification.unresolved_items,
+                        url=listing.url or None,
                     )
                 )
             elif classification.disposition is CandidateDisposition.AMBIGUOUS:
@@ -435,6 +451,7 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
                         disposition=classification.disposition,
                         reason=classification.reason,
                         unresolved_items=classification.unresolved_items,
+                        url=listing.url or None,
                     )
                 )
             elif classification.disposition is CandidateDisposition.ELIGIBLE_INDIVIDUAL:
@@ -495,7 +512,15 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
             lot_title_resolutions=tuple(lot_title_resolutions),
             title_resolution=self._title_resolution_summary(lot_title_resolutions),
             run_status=self._run_status(len(unique_queries) - searches_run),
-            search_summaries=tuple(summaries),
+            search_summaries=(
+                tuple(summaries) if self.title_resolver is None
+                else self._with_title_use(tuple(summaries), lot_title_resolutions, source_queries)
+            ),
+            metadata_budget_deferred=budget_deferred + sum(
+                item.status is TitleResolutionStatus.DEFERRED and item.reason == "budget"
+                for record in lot_title_resolutions
+                for item in record.resolutions
+            ),
             listing_searches=tuple(
                 (listing_id, tuple(searches)) for listing_id, searches in appearances.items()
             ),
@@ -571,6 +596,71 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
             timings=pacer.timings,
         )
 
+    def _allocate_lot_title_budget(self, listings: list[CandidateListing]) -> None:
+        """ROB-3: tell the resolver every lot of the run and an estimate of its unknown
+        titles, so it can give each lot a fair share before the first request.
+
+        The estimate does not run the game detector: each lot is still detected in
+        its turn, after the lots before it may have taught it a game, exactly as
+        before. Titles the detector already knows are free for the resolver (known in
+        the registry), so they take no share."""
+        resolver = self.title_resolver
+        if resolver is None:
+            return
+        requests = []
+        for listing in listings:
+            if not is_lot_title(listing.title):
+                continue
+            titles = self._lot_title_candidates(DetectedCandidate(listing, ()))
+            if titles:
+                requests.append((listing.listing_id, titles))
+        try:
+            resolver.allocate(tuple(requests))
+        except Exception:
+            # Without a plan the resolver keeps its per-listing and per-run limits.
+            logger.warning("Lot title budget allocation failed", exc_info=True)
+
+    def _lot_title_candidates(self, candidate: DetectedCandidate) -> tuple[TitleCandidate, ...]:
+        listing = candidate.listing
+        # 3B-8: the listing's own single platform when the detected games give none.
+        try:
+            mentioned = tuple(
+                self.game_detector.listing_platforms(
+                    ListingText(listing.title, listing.description)
+                )
+            )
+        except Exception:
+            logger.warning("Listing platform lookup failed", exc_info=True)
+            mentioned = ()
+        return extract_title_candidates(
+            listing, candidate.detected_games, listing_platforms=mentioned
+        )
+
+    @staticmethod
+    def _with_title_use(
+        summaries: tuple[SearchRunSummary, ...],
+        records: list[ListingTitleResolutions],
+        source_queries: dict[str, str],
+    ) -> tuple[SearchRunSummary, ...]:
+        """ROB-3: IGDB use per search; a lot counts for the search that found it first."""
+        use: dict[str, dict[str, int]] = {}
+        for record in records:
+            counts = use.setdefault(source_queries.get(record.listing_id, ""), dict.fromkeys(
+                ("queries", "learned", "linked", "not_found", "deferred"), 0
+            ))
+            counts["queries"] += record.queries
+            for item in record.resolutions:
+                if item.status is TitleResolutionStatus.LEARNED:
+                    counts["linked" if item.reason == "seed_link" else "learned"] += 1
+                elif item.status is TitleResolutionStatus.NOT_FOUND:
+                    counts["not_found"] += 1
+                elif item.status is TitleResolutionStatus.DEFERRED:
+                    counts["deferred"] += 1
+        return tuple(
+            replace(summary, igdb=SearchTitleUse(**use.get(summary.query.keywords, {})))
+            for summary in summaries
+        )
+
     async def _resolve_lot_titles(
         self,
         resolver: ITitleResolver,
@@ -583,24 +673,15 @@ class DefaultSearchOrchestrator(ISearchOrchestrator):
         Unresolved titles change nothing: the lot stays as the policy reads it today.
         """
         listing = candidate.listing
-        # 3B-8: the listing's own single platform when the detected games give none.
-        try:
-            mentioned = tuple(
-                self.game_detector.listing_platforms(
-                    ListingText(listing.title, listing.description)
-                )
-            )
-        except Exception:
-            logger.warning("Listing platform lookup failed", exc_info=True)
-            mentioned = ()
-        titles = extract_title_candidates(
-            listing, candidate.detected_games, listing_platforms=mentioned
-        )
+        titles = self._lot_title_candidates(candidate)
         if not titles:
             return candidate
         try:
+            before = resolver.queries_used
             resolutions = tuple(await resolver.resolve_titles(listing.listing_id, titles))
-            records.append(ListingTitleResolutions(listing.listing_id, resolutions))
+            records.append(ListingTitleResolutions(
+                listing.listing_id, resolutions, max(0, resolver.queries_used - before)
+            ))
             seen = {game.release_identity for game in candidate.detected_games}
             if not any(
                 item.status is TitleResolutionStatus.LEARNED

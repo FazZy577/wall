@@ -662,8 +662,11 @@ class MetadataConfig(_StrictFrozenConfigModel):
     error_retry_seconds: int = Field(default=300, ge=30, le=86400)
     # 3B-3: unknown titles of a lot. Provider requests per run and per listing, and
     # how long a lot title answer (found, not found or ambiguous) is reused.
-    lot_titles_per_run: int = Field(default=20, ge=1, le=200)
-    lot_titles_per_listing: int = Field(default=15, ge=1, le=200)
+    # ROB-3: 150 per run (P-2: three lot searches gave ~200 candidate titles) and 25 per
+    # listing (lots of 20-24 games). Ceilings: 300 per run (about 3-4 minutes of IGDB
+    # at its spacing of 0.3 s plus latency) and 50 per listing.
+    lot_titles_per_run: int = Field(default=150, ge=1, le=300)
+    lot_titles_per_listing: int = Field(default=25, ge=1, le=50)
     lot_title_ttl_seconds: int = Field(default=604800, ge=60, le=31536000)
     # 3B-5: this many different IGDB games named exactly the title make it generic.
     lot_title_generic_threshold: int = Field(default=3, ge=2, le=50)

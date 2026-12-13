@@ -88,8 +88,10 @@ class RequestKind(StrEnum):
 class RequestTiming:
     """ROB-2: one request as the log shows it. No search words, URL or listing data.
 
-    pause_s is the time between the previous answer (or request) and this request;
-    None for the first request of the run. duration_s runs until its outcome.
+    pause_s is the time between the previous answer (or request) and this request,
+    including any work done in between; None for the first request of the run.
+    slept_s (ROB-3) is the part the pacer really slept; None for the first request.
+    duration_s runs until its outcome.
     """
 
     index: int
@@ -98,11 +100,12 @@ class RequestTiming:
     pause_s: float | None
     duration_s: float
     outcome: RequestOutcome
+    slept_s: float | None = None
 
     def __post_init__(self) -> None:
         if type(self.index) is not int or self.index < 1:
             raise ValueError("index must be a positive integer")
-        for name in ("pause_s", "duration_s"):
+        for name in ("pause_s", "duration_s", "slept_s"):
             value = getattr(self, name)
             if value is not None and (not math.isfinite(value) or value < 0):
                 raise ValueError(f"{name} must be a finite number of seconds, zero or more")
@@ -145,8 +148,16 @@ class RunStatusReport:
 
     @property
     def pause_summary(self) -> PauseSummary | None:
-        """ROB-2: minimum, mean and maximum pause between requests, if there was one."""
-        pauses = [t.pause_s for t in self.timings if t.pause_s is not None]
+        """Minimum, mean and maximum pause between requests, if there was one.
+
+        ROB-3: the pause the pacer really slept; pause_s (which includes the work
+        between requests) only for a timing recorded without it."""
+        pauses = [
+            t.slept_s if t.slept_s is not None else t.pause_s
+            for t in self.timings
+            if t.pause_s is not None
+        ]
+        pauses = [pause for pause in pauses if pause is not None]
         if not pauses:
             return None
         return PauseSummary(min(pauses), sum(pauses) / len(pauses), max(pauses), len(pauses))

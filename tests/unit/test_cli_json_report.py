@@ -52,11 +52,12 @@ def test_build_json_report_has_stable_schema_and_explicit_values() -> None:
     data = _report_data()
     report = build_json_report(data.generation, data.execution)
 
-    assert report["schema_version"] == 3  # 5-1: 3 adds the searches block
+    assert report["schema_version"] == 4  # ROB-3: 4 adds url/searches per listing, igdb per search, warnings
     assert set(report) == {
         "schema_version",
         "cost_assumptions",  # 2C, additive (null when no configuration is passed)
         "searches",  # 5-1: each search, repeated listings and the platform-label hint
+        "warnings",  # ROB-3: run warnings that are not failures (IGDB budget)
         "generation",
         "execution",
         "individual_opportunities",
@@ -166,12 +167,16 @@ def test_expected_candidates_are_explicit_safe_ordered_and_not_failures() -> Non
             "listing_title": "PS4 Negra con mando Ñ",
             "disposition": "ignored",
             "reason": "unsupported_hardware",
+            "url": None,  # ROB-3: the record has no url here
+            "searches": [],  # ROB-3: no listing_searches in this hand-built result
         },
         {
             "listing_id": "ignored-no-game",
             "listing_title": "Anuncio no relacionado",
             "disposition": "ignored",
             "reason": "no_included_game",
+            "url": None,
+            "searches": [],
         },
     ]
     assert first["ambiguous_candidates"] == [
@@ -180,12 +185,16 @@ def test_expected_candidates_are_explicit_safe_ordered_and_not_failures() -> Non
             "listing_title": "GTA V PS4 y PS5",
             "disposition": "ambiguous",
             "reason": "ambiguous_multiplatform",
+            "url": None,
+            "searches": [],
         },
         {
             "listing_id": "ambiguous-edition",
             "listing_title": "GTA V Premium Edition PS4",
             "disposition": "ambiguous",
             "reason": "unsupported_edition",
+            "url": None,
+            "searches": [],
         },
     ]
     assert first["execution"]["candidates"]["ignored"] == 2  # type: ignore[index]

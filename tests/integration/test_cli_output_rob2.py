@@ -36,6 +36,7 @@ TERMINAL_REPORT = ROOT / "src" / "presentation" / "cli" / "terminal_report.py"
 SECRET = "Lote SECRETO de vendedor 612 345 678"
 REQUEST_LINE = re.compile(
     r"^request=\d+ kind=(search|page|comparables) at=\S+Z pause=(-|\d+\.\d{2}s) "
+    r"slept=(-|\d+\.\d{2}s) "  # ROB-3: the part of the pause the pacer slept
     r"duration=(-|\d+\.\d{2}s) outcome=(OK|BLOCKED_HTTP|BLOCKED_CHALLENGE|NO_RESPONSE|ERROR)$"
 )
 
