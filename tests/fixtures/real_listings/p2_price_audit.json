@@ -1,0 +1,1993 @@
+{
+ "source": "P-2 2026-12-11: accepted comparables stored in the P-2 observation base (1 page per query, default order), audited in 7-0",
+ "user_pricing_rule": "miro el mas barato; si esta solo y por debajo del resto es una ganga puntual y no me fio, miro el siguiente; me pongo a ese precio, o 0,50 por debajo si hay 3 o mas a ese precio",
+ "user_pricing_rule_source": "hoja de revision 7-1, 2026-12-13, viendo los anuncios",
+ "labels": {
+  "si": "valido",
+  "no": "no valido",
+  "?": "dudoso (cuenta como valido en GTA V por confirmacion del usuario)",
+  "null": "sin etiquetar"
+ },
+ "references": [
+  {
+   "key": "gta_v_ps4",
+   "kind": "sale_price_range",
+   "low": "11.50",
+   "high": "12.00",
+   "midpoint": "11.75",
+   "source": "hoja de revision 7-1, 2026-12-13, viendo los anuncios",
+   "note": "viendo los anuncios (1 a 10, 2 a 12, 1 a 13, 1 a 14, 10 a 15) el usuario ignora el de 10"
+  },
+  {
+   "key": "gta_v_ps4",
+   "kind": "superseded",
+   "low": "9.00",
+   "high": "9.50",
+   "midpoint": "9.25",
+   "source": "respuesta del usuario a P-2, 2026-12-13",
+   "note": "de memoria; sustituida por la hoja de revision 7-1"
+  },
+  {
+   "key": "splatoon_3_switch",
+   "kind": "sale_price",
+   "value": "20.00",
+   "source": "hoja de revision 7-1, 2026-12-13, viendo los anuncios",
+   "note": "~20; ignora el de 18"
+  },
+  {
+   "key": "pokemon_sword_switch",
+   "kind": "sale_price_range",
+   "low": "22.00",
+   "high": "23.00",
+   "midpoint": "22.50",
+   "source": "hoja de revision 7-1, 2026-12-13, viendo los anuncios",
+   "note": "ignora el de 20"
+  },
+  {
+   "key": "fifa_22_legacy_switch",
+   "kind": "sale_price",
+   "value": "4.00",
+   "source": "hoja de revision 7-1, 2026-12-13, viendo los anuncios",
+   "note": ""
+  },
+  {
+   "key": "dkc_tf_switch",
+   "kind": "excluded",
+   "source": "respuesta del usuario a P-2, 2026-12-13",
+   "note": "los 24,50 del usuario eran solo cartucho; no comparable con los anuncios con caja ('sin caja' es del 3D)"
+  },
+  {
+   "key": "smb_wonder_switch",
+   "kind": "current_value_accepted",
+   "value": "32.00",
+   "source": "respuesta del usuario a P-2, 2026-12-13",
+   "note": "valor actual del bot que el usuario da por bueno ('cuadran bastante')"
+  },
+  {
+   "key": "mk8_deluxe_switch",
+   "kind": "current_value_accepted",
+   "value": "30.00",
+   "source": "respuesta del usuario a P-2, 2026-12-13",
+   "note": "valor actual del bot que el usuario da por bueno ('cuadran bastante')"
+  },
+  {
+   "key": "minecraft_switch",
+   "kind": "current_value_accepted",
+   "value": "15.00",
+   "source": "respuesta del usuario a P-2, 2026-12-13",
+   "note": "valor actual del bot que el usuario da por bueno ('cuadran bastante')"
+  },
+  {
+   "key": "ea_fc_24_switch",
+   "kind": "current_value_accepted",
+   "value": "5.00",
+   "source": "respuesta del usuario a P-2, 2026-12-13",
+   "note": "valor actual del bot que el usuario da por bueno ('cuadran bastante')"
+  },
+  {
+   "key": "fifa_20_legacy_switch",
+   "kind": "current_value_accepted",
+   "value": "3.00",
+   "source": "respuesta del usuario a P-2, 2026-12-13",
+   "note": "valor actual del bot que el usuario da por bueno ('cuadran bastante')"
+  },
+  {
+   "key": "fifa_21_legacy_switch",
+   "kind": "current_value_accepted",
+   "value": "5.00",
+   "source": "respuesta del usuario a P-2, 2026-12-13",
+   "note": "valor actual del bot que el usuario da por bueno ('cuadran bastante')"
+  }
+ ],
+ "games": [
+  {
+   "key": "gta_v_ps4",
+   "game": "Grand Theft Auto V",
+   "platform": "PS4",
+   "query": "Grand Theft Auto V PS4",
+   "role": "audited",
+   "p2_typical_price": "15.00",
+   "p2_observations_used": 16,
+   "p2_outliers_removed": 3,
+   "listings": [
+    {
+     "id": "p2-001",
+     "title": "Grand Theft Auto V (GTA 5) - PS4",
+     "description": "Videojuego Grand Theft Auto V para la consola PlayStation 4.\n\n- Edici\u00f3n f\u00edsica con caja original.\n- Clasificaci\u00f3n PEGI 18.",
+     "price": "10",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "confirmed_by_user": true
+    },
+    {
+     "id": "p2-002",
+     "title": "Grand Theft Auto V (GTA V) PS4",
+     "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Edici\u00f3n f\u00edsica con caja original.\n- Clasificaci\u00f3n PEGI 18.",
+     "price": "12",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "confirmed_by_user": true
+    },
+    {
+     "id": "p2-003",
+     "title": "Grand Theft Auto V (GTA V) - PS4",
+     "description": "Videojuego Grand Theft Auto V para la consola PlayStation 4.\n\n- Edici\u00f3n f\u00edsica con caja original.",
+     "price": "12",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "confirmed_by_user": true
+    },
+    {
+     "id": "p2-004",
+     "title": "Grand Theft Auto V (GTA 5) - PS4",
+     "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Edici\u00f3n f\u00edsica con caja original.\n- Clasificaci\u00f3n PEGI 18.",
+     "price": "13",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "confirmed_by_user": true
+    },
+    {
+     "id": "p2-005",
+     "title": "Grand Theft Auto V (GTA V) PS4",
+     "description": "Videojuego Grand Theft Auto V para PlayStation 4.\nsolo envio\nLo envio ma\u00f1ana \nNo viene precintado, lo he jugado pero ya tengo em GTA VI\n- Clasificaci\u00f3n por edades M (Mature 17+).\n",
+     "price": "14",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido (usado, no precintado)",
+     "confirmed_by_user": true
+    },
+    {
+     "id": "p2-006",
+     "title": "Grand Theft Auto V (GTA 5) - PS4",
+     "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Edici\u00f3n con clasificaci\u00f3n por edades PEGI 18.\n- Car\u00e1tula original.",
+     "price": "15",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "confirmed_by_user": true
+    },
+    {
+     "id": "p2-007",
+     "title": "Grand Theft Auto V (GTA 5) - PS4",
+     "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Edici\u00f3n f\u00edsica con car\u00e1tula original.\n- Clasificaci\u00f3n por edades PEGI 18.\n- Car\u00e1tula en franc\u00e9s ",
+     "price": "15",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "region: caratula en frances",
+     "confirmed_by_user": true
+    },
+    {
+     "id": "p2-008",
+     "title": "Grand Theft Auto V (GTA 5) - PS4",
+     "description": "Videojuego Grand Theft Auto V para la consola PlayStation 4.\n\n- Edici\u00f3n f\u00edsica con car\u00e1tula original.\n- Clasificaci\u00f3n por edades PEGI 18.",
+     "price": "15",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "confirmed_by_user": true
+    },
+    {
+     "id": "p2-009",
+     "title": "Grand Theft Auto V (GTA 5) - PS4",
+     "description": "Videojuego Grand Theft Auto V para la consola PlayStation 4.\n\n- Edici\u00f3n f\u00edsica con caja original.\n- Clasificaci\u00f3n por edades PEGI 18.",
+     "price": "15",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "confirmed_by_user": true
+    },
+    {
+     "id": "p2-010",
+     "title": "Grand Theft Auto V (GTA V) - PS4",
+     "description": "Juego Grand Theft Auto V para la consola PlayStation 4. Edici\u00f3n con mapa en la car\u00e1tula.",
+     "price": "15",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido (mapa de serie, como r3)",
+     "confirmed_by_user": true
+    },
+    {
+     "id": "p2-011",
+     "title": "Grand Theft Auto V (GTA 5) - PS4",
+     "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Edici\u00f3n f\u00edsica con car\u00e1tula original.\n- Clasificaci\u00f3n PEGI 18.\n-el juego esta perfecto , sin ning\u00fan tipo de rayita.",
+     "price": "15",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "confirmed_by_user": true
+    },
+    {
+     "id": "p2-012",
+     "title": "Grand Theft Auto V (GTA 5) PS4",
+     "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Edici\u00f3n f\u00edsica con caja original.",
+     "price": "15",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "confirmed_by_user": true
+    },
+    {
+     "id": "p2-013",
+     "title": "Grand Theft Auto V (GTA V) PS4",
+     "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Edici\u00f3n est\u00e1ndar.\n- Caja original con car\u00e1tula.",
+     "price": "15",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "confirmed_by_user": true
+    },
+    {
+     "id": "p2-014",
+     "title": "Grand Theft Auto V (GTA 5) - PS4",
+     "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Edici\u00f3n f\u00edsica con caja original.\n- Clasificaci\u00f3n por edades PEGI 18.",
+     "price": "15",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "confirmed_by_user": true
+    },
+    {
+     "id": "p2-015",
+     "title": "Grand Theft Auto V (GTA V) - PS4",
+     "description": "Videojuego Grand Theft Auto V para PlayStation 4 en formato f\u00edsico.\n\n- Edici\u00f3n est\u00e1ndar.\n- Caja original con car\u00e1tula.",
+     "price": "15",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "confirmed_by_user": true
+    },
+    {
+     "id": "p2-016",
+     "title": "Grand Theft Auto V (GTA 5) PS4",
+     "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Formato f\u00edsico en caja original.\n- Clasificaci\u00f3n por edades PEGI 18.",
+     "price": "16",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "confirmed_by_user": true
+    },
+    {
+     "id": "p2-017",
+     "title": "Grand Theft Auto V (GTA 5) - PS4",
+     "description": "Juego probado y funciona perfectamente.\n\nVideojuego Grand Theft Auto V para PlayStation 4.\n\n- Edici\u00f3n f\u00edsica con caja original.\n- Clasificaci\u00f3n PEGI 18.\n\n*No olvides revisar mi perfil para ver todos los juegos disponibles.",
+     "price": "18",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "confirmed_by_user": true
+    },
+    {
+     "id": "p2-018",
+     "title": "Grand Theft Auto V (GTA 5) PS4",
+     "description": "- En perfectas condiciones, (salvo parte de abajo de la portada. Ver foto)\n- Funciona sin problemas.\n- Edici\u00f3n f\u00edsica con caja original.\n- Incluye folleto y mapa.\n\nSolo hago envios.\nENVIOS RAPIDOS\nHago lotes con otros productos de mi perfil",
+     "price": "20",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "edicion: 'incluye folleto y mapa' (r3 lo marco dudoso)",
+     "confirmed_by_user": true
+    },
+    {
+     "id": "p2-019",
+     "title": "Grand Theft Auto V (GTA 5) - PS4",
+     "description": "Videojuego Grand Theft Auto V para PlayStation 4.\n\n- Edici\u00f3n f\u00edsica con caja original.",
+     "price": "20",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "confirmed_by_user": true
+    }
+   ]
+  },
+  {
+   "key": "dkc_tf_switch",
+   "game": "Donkey Kong Country: Tropical Freeze",
+   "platform": "Nintendo Switch",
+   "query": "Donkey Kong Country: Tropical Freeze Nintendo Switch",
+   "role": "audited",
+   "p2_typical_price": "30.00",
+   "p2_observations_used": 9,
+   "p2_outliers_removed": 1,
+   "listings": [
+    {
+     "id": "p2-020",
+     "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+     "description": "Cartucho de juego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Formato f\u00edsico.",
+     "price": "22.5",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "formato_ambiguo: cartucho, sin mencion de caja (r3 igual)"
+    },
+    {
+     "id": "p2-021",
+     "title": "Donkey kong Country Tropical Freeze (Switch)",
+     "description": "- En estupendo estado, como nuevo. ",
+     "price": "28",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-022",
+     "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+     "description": "Juego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch \u2b50\ud83d\udc12\n\n\ud83d\udce6 Env\u00edos a toda Espa\u00f1a \n\u2753 Cualquier pregunta no dudes en escribirme ",
+     "price": "28",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-023",
+     "title": "Donkey Kong Country: Tropical Freeze",
+     "description": "Videojuego para Nintendo Switch con el modo Funky incluido.\n\n-Caja (en frances) y cartucho 100% original.\n-En buen estado y perfecto funcionamiento.",
+     "price": "29.99",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "region: caja en frances"
+    },
+    {
+     "id": "p2-024",
+     "title": "Donkey Kong Country: Tropical Freeze Switch",
+     "description": "Juego para Nintendo Switch.\n\n- T\u00edtulo: Donkey Kong Country: Tropical Freeze\n- G\u00e9nero: Plataformas\n\nSe entrega en mano en [UBICACION] ",
+     "price": "29.99",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-025",
+     "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+     "description": "Videojuego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "30",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-026",
+     "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+     "description": "Videojuego Donkey Kong Country: Tropical Freeze para Nintendo Switch.",
+     "price": "30",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-027",
+     "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+     "description": "Videojuego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con car\u00e1tula original.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "30",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-028",
+     "title": "Donkey Kong Country: Tropical Freeze (Switch)",
+     "description": "Videojuego Donkey Kong Country: Tropical Freeze para la consola Nintendo Switch.\n\n- Incluye la caja original con su car\u00e1tula.\n- Clasificaci\u00f3n por edades PEGI 3.",
+     "price": "30",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-029",
+     "title": "Donkey Kong Country Tropical Freeze Switch",
+     "description": "Juego de plataformas para Nintendo Switch.\nSe puede jugar en Nintendo Switch 2.\nEn buen estado y versi\u00f3n Pal Espa\u00f1a.\n\n- Nuevo Modo Funky incluido.\n- Aventura tropical con Donkey Kong y amigos.\n\n\ud83d\udce6 Env\u00edos r\u00e1pidos:Env\u00edo mediante Wallapop, perfectamente protegido y embalado para que el art\u00edculo llegue perfectas condiciones. \ud83d\ude9b\ud83d\udce6\n\n\ud83e\udd1d ENTREGA EN PERSONA: Tambi\u00e9n disponible la entrega en persona en la ubicaci\u00f3n indicada en mi perfil.\n\n\ud83d\udd04\u274c SIN CAMBIOS: No realizo intercambios por otros art\u00edculos. Solo venta.\ud83d\udc4d",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    }
+   ]
+  },
+  {
+   "key": "spider_man_ps4",
+   "game": "Spider-Man",
+   "platform": "PS4",
+   "query": "Spider-Man PS4",
+   "role": "audited",
+   "p2_typical_price": "15.00",
+   "p2_observations_used": 6,
+   "p2_outliers_removed": 0,
+   "listings": [
+    {
+     "id": "p2-030",
+     "title": "Spider-Man (PS4)",
+     "description": "Videojuego Spider-Man para la consola PlayStation 4.\n\n- Desarrollado por Insomniac Games.\n- Clasificaci\u00f3n PEGI 16.",
+     "price": "10",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-031",
+     "title": "Marvel Spider-Man (PS4)",
+     "description": "Videojuego Marvel Spider-Man para la consola PlayStation 4.\n\n- Desarrollado por Insomniac Games.\n- Clasificaci\u00f3n PEGI 16.",
+     "price": "13",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-032",
+     "title": "Spider-Man para PlayStation 4 en perfecto estado.",
+     "description": "Juego en perfecto estado",
+     "price": "15",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-033",
+     "title": "Spiderman ps4",
+     "description": "Videojuego Marvel's Spider-Man para la consola PlayStation 4.\n\n- Desarrollado por Insomniac Games.\n- Clasificaci\u00f3n PEGI 16.",
+     "price": "15",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-034",
+     "title": "Marvel Spider-Man (PS4)",
+     "description": "Videojuego Marvel Spider-Man para la consola PlayStation 4.\n\n- Edici\u00f3n f\u00edsica con car\u00e1tula original.",
+     "price": "15",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-035",
+     "title": "Spider-man ps4",
+     "description": "Juego de spider-man para ps4 en perfecto estado.",
+     "price": "25",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "precio alto sin explicacion (25 frente a 15)"
+    }
+   ]
+  },
+  {
+   "key": "smb_wonder_switch",
+   "game": "Super Mario Bros. Wonder",
+   "platform": "Nintendo Switch",
+   "query": "Super Mario Bros. Wonder Nintendo Switch",
+   "role": "control",
+   "p2_typical_price": "32.00",
+   "p2_observations_used": 23,
+   "p2_outliers_removed": 3,
+   "listings": [
+    {
+     "id": "p2-036",
+     "title": "Super Mario Bros. Wonder - Nintendo Switch",
+     "description": "Cartucho de juego Super Mario Bros. Wonder para la consola Nintendo Switch.\n\n- Formato f\u00edsico.",
+     "price": "25",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "formato_ambiguo: cartucho, formato fisico"
+    },
+    {
+     "id": "p2-037",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "29.99",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-038",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con car\u00e1tula original.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "32",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-039",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "32",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-040",
+     "title": "Super Mario Bros. Wonder Nintendo switch",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch. ",
+     "price": "32",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-041",
+     "title": "Super Mario Bros Wonder Nintendo Switch",
+     "description": "Super Mario Bros Wonder para NINTENDO SWITCH, funciona perfectamente, idiomas disponibles en la ultima foto! Se realizan envios!\n",
+     "price": "32.9",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-042",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "33",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-043",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch.\n\n- Formato f\u00edsico con caja original.",
+     "price": "34.99",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-044",
+     "title": "Super Mario Bros. Wonder - Nintendo Switch",
+     "description": "Buen estado, funciona perfectamente.\nMultiidioma.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-045",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-046",
+     "title": "Super Mario Bros. Wonder - Nintendo Switch",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-047",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Juego Super Mario Bros. Wonder para la consola Nintendo Switch.\nJuego en castellano e idiomas europeos \n- Formato f\u00edsico con caja original.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-048",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-049",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con car\u00e1tula original.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-050",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-051",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Videojuego Super Mario Bros. Wonder version JAPONESA COMPLETAMENTE EN CASTELLANO para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "region japonesa"
+    },
+    {
+     "id": "p2-052",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-053",
+     "title": "Super Mario Bros Wonder. (Nintendo Switch)",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con su caja original.\n- Comprado en Jap\u00f3n! Funciona perfectamente en la switch, en espa\u00f1ol",
+     "price": "35",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "region japonesa (comprado en Japon)"
+    },
+    {
+     "id": "p2-054",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Juego Super Mario Bros. Wonder para Nintendo Switch.\n\n- Incluye la caja original.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-055",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-056",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch....\n\n- Formato f\u00edsico con su caja original.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "35.99",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-057",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "37",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-058",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch.\nComo nuevo, perfecto estado ",
+     "price": "38",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-059",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "39.95",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-060",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con car\u00e1tula original.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "45",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-061",
+     "title": "Super Mario Bros. Wonder (Nintendo Switch)",
+     "description": "Videojuego Super Mario Bros. Wonder para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con caja original.",
+     "price": "47",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    }
+   ]
+  },
+  {
+   "key": "mk8_deluxe_switch",
+   "game": "Mario Kart 8 Deluxe",
+   "platform": "Nintendo Switch",
+   "query": "Mario Kart 8 Deluxe Nintendo Switch",
+   "role": "control",
+   "p2_typical_price": "30.00",
+   "p2_observations_used": 19,
+   "p2_outliers_removed": 4,
+   "listings": [
+    {
+     "id": "p2-062",
+     "title": "Mario Kart 8 Deluxe (Nintendo Switch)",
+     "description": "Videojuego Mario Kart 8 Deluxe para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con caja original.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "29.99",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-063",
+     "title": "Mario Kart 8 Deluxe - Nintendo Switch",
+     "description": "Cartucho de juego Mario Kart 8 Deluxe para la consola Nintendo Switch.\n\n- Formato f\u00edsico.",
+     "price": "30",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "formato_ambiguo: cartucho, formato fisico"
+    },
+    {
+     "id": "p2-064",
+     "title": "Mario Kart 8 Deluxe (Nintendo Switch)",
+     "description": "\ud83c\udfce\ufe0f MARIO KART 8 DELUXE \u00b7 SWITCH\n\ud83c\udfae Cartucho original\n\ud83d\udc65 Para jugar solo o con amigos\n\n\ud83d\ude9b Env\u00edos en 24/48h\n\ud83d\udc40 Mira mi perfil: si te interesa algo m\u00e1s, te bajo el precio",
+     "price": "30",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "formato_ambiguo: cartucho original, sin mencion de caja"
+    },
+    {
+     "id": "p2-065",
+     "title": "Mario Kart 8 Deluxe - Nintendo Switch",
+     "description": "Usado pero sin defectos \ud83d\udd1d Testado personalmente \ud83d\udd79 Env\u00edo r\u00e1pido \ud83d\ude9a Embalaje perfecto \ud83d\udce6",
+     "price": "34",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-066",
+     "title": "Mario Kart 8 Deluxe (Nintendo Switch)",
+     "description": "Videojuego Mario Kart 8 Deluxe para la consola Nintendo Switch.\n\n- Formato f\u00edsico en tarjeta de juego.",
+     "price": "34",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "formato_ambiguo: tarjeta de juego"
+    },
+    {
+     "id": "p2-067",
+     "title": "Mario Kart 8 Deluxe (Nintendo Switch)",
+     "description": "Juego usado, en perfectas condiciones. Nintendo Switch",
+     "price": "34",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-068",
+     "title": "Mario Kart 8 Deluxe (Nintendo Switch)",
+     "description": "\u00bfPreparado para perder amistades por culpa de un caparaz\u00f3n azul? \ud83d\ude02\n\nUno de los imprescindibles de Nintendo Switch, perfecto para disfrutar en familia, con amigos o en solitario.\n\nJuego 100 % original, edici\u00f3n espa\u00f1ola, con caja y car\u00e1tula originales.\n\nProbado y funcionando correctamente, tal y como se puede apreciar en las fotograf\u00edas.\n\nPeque\u00f1a marca en la esquina superior de la car\u00e1tula.\n\nEnv\u00edo cuidadosamente protegido.",
+     "price": "34.95",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-069",
+     "title": "Mario Kart 8 Deluxe (Nintendo Switch)",
+     "description": "Videojuego de carreras para Nintendo Switch.\n\n- Incluye la caja original y el cartucho del juego.\n\n\ud83d\udd25TENGO MAS ANUNCIOS EN MI PERFIL QUE PUEDEN INTERESARTE\ud83d\udd25",
+     "price": "34.99",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-070",
+     "title": "Mario Kart 8 Deluxe - Nintendo Switch",
+     "description": "Videojuego Mario Kart 8 Deluxe para consola Nintendo Switch. Incluye funda original.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-071",
+     "title": "Mario Kart 8 Deluxe (Nintendo Switch)",
+     "description": "Videojuego Mario Kart 8 Deluxe para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con su caja original.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-072",
+     "title": "Mario Kart 8 Deluxe (Nintendo Switch)",
+     "description": "Videojuego Mario Kart 8 Deluxe para la consola Nintendo Switch PRECINTADO\n\n- Edici\u00f3n f\u00edsica con su caja original.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "precintado (r3p2 lo dio por valido)"
+    },
+    {
+     "id": "p2-073",
+     "title": "Mario Kart 8 Deluxe (Nintendo Switch)",
+     "description": "Videojuego Mario Kart 8 Deluxe para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con caja original.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-074",
+     "title": "Mario Kart 8 Deluxe (Nintendo Switch)",
+     "description": "Videojuego Mario Kart 8 Deluxe para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con caja original.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-075",
+     "title": "Mario Kart 8 Deluxe - Nintendo Switch",
+     "description": "Videojuego Mario Kart 8 Deluxe para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con car\u00e1tula original.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-076",
+     "title": "Mario Kart 8 Deluxe (Nintendo Switch)",
+     "description": "Videojuego Mario Kart 8 Deluxe para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con caja original.\n- Juego de carreras multijugador.\n- Sin usar.\n- Incluye caja original.\n- En perfecto estado.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "sin usar / nuevo"
+    },
+    {
+     "id": "p2-077",
+     "title": "Mario Kart 8 Deluxe (Nintendo Switch)",
+     "description": "Videojuego Mario Kart 8 Deluxe para la consola Nintendo Switch.\n\n- Edici\u00f3n con textos en espa\u00f1ol y portugu\u00e9s.\n- Caja original incluida.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-078",
+     "title": "Mario Kart 8 Deluxe (Nintendo Switch)",
+     "description": "Videojuego Mario Kart 8 Deluxe para la consola Nintendo Switch. Compatible con Nintendo Switch 1, 2, lite y oled. Completamente funcional, videojuego comprobado que funciona, viene con su caja original en espa\u00f1ol.\n\n- Edici\u00f3n f\u00edsica con caja original.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-079",
+     "title": "Mario Kart 8 Deluxe Nintendo Switch",
+     "description": "Videojuego Mario Kart 8 Deluxe para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con caja original.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-080",
+     "title": "Mario Kart 8 Deluxe (Nintendo Switch)",
+     "description": "Videojuego Mario Kart 8 Deluxe para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con caja original.\n- Juego de carreras multijugador.",
+     "price": "36",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-081",
+     "title": "Mario Kart 8 Deluxe (Nintendo Switch)",
+     "description": "\ud83c\udfae [VENDEDOR] \ud83c\udfae\nBLACK LABEL/PRIMERA EDICION/PAL ESPA\u00d1A\n\u00bfTienes consolas o videojuegos que ya no utilizas? \u00a1Te los compramos! Compramos art\u00edculos sueltos, lotes y colecciones completas.\n\n\ud83d\udcde Atenci\u00f3n al cliente: [TELEFONO]\n\nContacta con nosotros para consultar cualquier duda sobre nuestros productos o env\u00edanos fotos de lo que quieras vender para que podamos valorarlo.\n\n\u00a1Dale una segunda vida a tus consolas y videojuegos!\n\n\nVideojuego Mario Kart 8 Deluxe para la consola Nintendo Switch.\n\n- Edici\u00f3n con clasificaci\u00f3n PEGI 3.\n- Formato f\u00edsico con caja original.",
+     "price": "37",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "edicion: 'black label / primera edicion'"
+    },
+    {
+     "id": "p2-082",
+     "title": "Mario Kart 8 Deluxe (Nintendo Switch)",
+     "description": "Videojuego Mario Kart 8 Deluxe para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con car\u00e1tula original.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "40",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-083",
+     "title": "Mario Kart 8 Deluxe (Nintendo Switch)",
+     "description": "Videojuego Mario Kart 8 Deluxe para la consola Nintendo Switch.\n\n- Edici\u00f3n est\u00e1ndar con car\u00e1tula original.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "40",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-084",
+     "title": "Mario Kart 8 Deluxe (Nintendo Switch)",
+     "description": "Videojuego Mario Kart 8 Deluxe para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con caja original.\n- Juego de carreras multijugador.",
+     "price": "45",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    }
+   ]
+  },
+  {
+   "key": "splatoon_3_switch",
+   "game": "Splatoon 3",
+   "platform": "Nintendo Switch",
+   "query": "Splatoon 3 Nintendo Switch",
+   "role": "control",
+   "p2_typical_price": "23.50",
+   "p2_observations_used": 23,
+   "p2_outliers_removed": 2,
+   "listings": [
+    {
+     "id": "p2-085",
+     "title": "Splatoon 3 - Nintendo Switch",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.\nSe entrega en mano.",
+     "price": "18",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-086",
+     "title": "Splatoon 3 (Nintendo Switch)",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "20",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-087",
+     "title": "Splatoon 3 (Nintendo Switch)",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "22",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-088",
+     "title": "Videojuego Nintendo Switch Splatoon 3",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja (caratula de fotocopia a color).",
+     "price": "23",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "caratula de fotocopia a color (no original)",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-089",
+     "title": "Splatoon 3 para Nintendo Switch",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "24",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-090",
+     "title": "Splatoon 3 (Nintendo Switch)",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\nJuego en castellano e idiomas europeos \n- Edici\u00f3n f\u00edsica con su caja original.",
+     "price": "24",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-091",
+     "title": "Splatoon 3 (Nintendo Switch)",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\nEn perfecto estado.\nEntrego en mano en [UBICACION] o envio.",
+     "price": "25",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-092",
+     "title": "Splatoon 3",
+     "description": "Juego para Nintendo Switch Splatoon 3",
+     "price": "25",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-093",
+     "title": "Splatoon 3 (Nintendo Switch)",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Clasificaci\u00f3n PEGI 7.\n- Formato f\u00edsico con caja original.",
+     "price": "25",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-094",
+     "title": "Splatoon 3 (Nintendo Switch)",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "25",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-095",
+     "title": "Splatoon 3 Nintendo Switch)",
+     "description": "Videojuego Splatoon 3, para Nintendo Switch 1 y 2.\n\n- En perfectas condiciones.\n- Para la Nintendo Switch 1 y 2.\n- Incluye su caja y cartucho.\n- Hago env\u00edos r\u00e1pidos.\n- Cualquier pregunta respondo.",
+     "price": "25",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-096",
+     "title": "Splatoon 3 (Nintendo Switch)",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "25",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-097",
+     "title": "Splatoon 3 - Nintendo Switch",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con caja original.\n- Clasificaci\u00f3n PEGI 7.",
+     "price": "25",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-098",
+     "title": "Splatoon 3 Nintendo Switch",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "25",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-099",
+     "title": "Splatoon 3 - Nintendo Switch",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Formato f\u00edsico con caja original. Recogida en mano.",
+     "price": "25",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-100",
+     "title": "Splatoon 3 (Nintendo Switch)",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Formato f\u00edsico con caja original.",
+     "price": "25",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-101",
+     "title": "Splatoon 3 (Nintendo Switch)",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Formato f\u00edsico.",
+     "price": "25",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-102",
+     "title": "Splatoon 3 (Nintendo Switch)",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "25",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-103",
+     "title": "Splatoon 3 (Nintendo Switch)",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Formato f\u00edsico con caja original.\n- Clasificaci\u00f3n PEGI 7.",
+     "price": "27",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-104",
+     "title": "Splatoon 3 para Nintendo Switch",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.\n- Clasificaci\u00f3n PEGI 7.",
+     "price": "27",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-105",
+     "title": "Splatoon 3 (Nintendo Switch)",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "28",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-106",
+     "title": "Splatoon 3 para Nintendo Switch",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con caja original.",
+     "price": "30",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-107",
+     "title": "Splatoon 3 para Nintendo Switch",
+     "description": "Splatoon 3 \u2013 Nintendo Switch\n\nVendo juego Splatoon 3 para Nintendo Switch en muy buen estado.\n\n* Cartucho en perfecto estado.\n* Funciona correctamente.\n* Incluye su caja original.\n* Sin da\u00f1os ni problemas.\n\nListo para jugar. Se puede entregar en mano o enviar por Wallapop.\n\n\u00a1Cualquier duda, preguntad sin compromiso!",
+     "price": "30",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-108",
+     "title": "Splatoon 3 para Nintendo Switch",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.",
+     "price": "35",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-109",
+     "title": "Splatoon 3 para Nintendo Switch",
+     "description": "Videojuego Splatoon 3 para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.\n- Juego de disparos en tercera persona.",
+     "price": "40",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    }
+   ]
+  },
+  {
+   "key": "pokemon_sword_switch",
+   "game": "Pok\u00e9mon Sword",
+   "platform": "Nintendo Switch",
+   "query": "Pok\u00e9mon Sword Nintendo Switch",
+   "role": "control",
+   "p2_typical_price": "24.90",
+   "p2_observations_used": 10,
+   "p2_outliers_removed": 0,
+   "listings": [
+    {
+     "id": "p2-110",
+     "title": "Pok\u00e9mon SWORD Nintendo Switch",
+     "description": "Espada Pok\u00e9mon - nintendo switch\nembalaje original, poco usado, excelente estado. ",
+     "price": "20",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-111",
+     "title": "Nintendo Switch Pok\u00e9mon Espada",
+     "description": "Cartucho sin carcasa",
+     "price": "20",
+     "currency": "EUR",
+     "label": "no",
+     "motivo": "sin_caja: cartucho sin carcasa"
+    },
+    {
+     "id": "p2-112",
+     "title": "Juego Pok\u00e9mon Sword para Nintendo Switch",
+     "description": "Cartucho del videojuego Pok\u00e9mon Sword para la consola Nintendo Switch.\n\n- Formato f\u00edsico.\n- Referencia LA-H-ALZAA-EUR.",
+     "price": "22.5",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "formato_ambiguo: cartucho"
+    },
+    {
+     "id": "p2-113",
+     "title": "Juego Nintendo Switch Pok\u00e9mon Sword",
+     "description": "Cartucho de juego Pok\u00e9mon Sword para Nintendo Switch.\n\n- Edici\u00f3n USA.",
+     "price": "24",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "region: edicion USA, cartucho"
+    },
+    {
+     "id": "p2-114",
+     "title": "Pokemon Espada Nintendo Switch",
+     "description": "Pokemon Espada para NINTENDO SWITCH, funciona perfectamente, idiomas disponibles en la ultima foto! Se realizan envios!\n",
+     "price": "24.9",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-115",
+     "title": "Nintendo Switch Pok\u00e9mon Sword",
+     "description": "Cartucho del videojuego Pok\u00e9mon Sword para Nintendo Switch.\n\n- Juego de rol.\n- Regi\u00f3n EUR.\n- No tiene caja.",
+     "price": "25",
+     "currency": "EUR",
+     "label": "no",
+     "motivo": "sin_caja: no tiene caja"
+    },
+    {
+     "id": "p2-116",
+     "title": "Pokemon Espada Nintendo Switch",
+     "description": "Pokemon Espada para NINTENDO SWITCH, funciona perfectamente, idiomas disponibles en la ultima foto! Se realizan envios!\n",
+     "price": "26",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-117",
+     "title": "Pok\u00e9mon Espada Nintendo Switch",
+     "description": "Pokemon Espada para NINTENDO SWITCH, funciona perfectamente, idiomas disponibles en la ultima foto! Se realizan envios!\n",
+     "price": "26.9",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-118",
+     "title": "Pok\u00e9mon Sword para Nintendo Switch",
+     "description": "Videojuego Pok\u00e9mon Sword para la consola Nintendo Switch.\nJuego en castellano e idiomas europeos \n- Edici\u00f3n f\u00edsica con car\u00e1tula original.\n- Clasificaci\u00f3n PEGI 7.",
+     "price": "27",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    },
+    {
+     "id": "p2-119",
+     "title": "Pok\u00e9mon Sword Nintendo Switch",
+     "description": "Pok\u00e9mon Sword Nintendo Switch",
+     "price": "28",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido"
+    }
+   ]
+  },
+  {
+   "key": "minecraft_switch",
+   "game": "Minecraft",
+   "platform": "Nintendo Switch",
+   "query": "Minecraft Nintendo Switch",
+   "role": "control",
+   "p2_typical_price": "15.00",
+   "p2_observations_used": 8,
+   "p2_outliers_removed": 0,
+   "listings": [
+    {
+     "id": "p2-120",
+     "title": "Minecraft para Nintendo Switch",
+     "description": "Juego Minecraft para la consola Nintendo Switch.\n\n- Formato f\u00edsico en tarjeta.",
+     "price": "15",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "formato_ambiguo: 'formato (fisico en) tarjeta', nada sobre la caja",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-121",
+     "title": "Minecraft para Nintendo Switch",
+     "description": "Videojuego Minecraft en formato f\u00edsico para la consola Nintendo Switch.\n\n- Cartucho original con el dise\u00f1o caracter\u00edstico del juego.\n- Cartucho nuevo.",
+     "price": "15",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "formato_ambiguo: cartucho, nada sobre la caja",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-122",
+     "title": "Minecraft para Nintendo Switch",
+     "description": "Videojuego Minecraft en formato f\u00edsico para la consola Nintendo Switch.\n\n- Cartucho original con etiqueta nuevo.",
+     "price": "15",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "formato_ambiguo: cartucho, nada sobre la caja",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-123",
+     "title": "Minecraft para Nintendo Switch",
+     "description": "Videojuego Minecraft para la consola Nintendo Switch.\n\n- Clasificaci\u00f3n PEGI 7.",
+     "price": "16",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-124",
+     "title": "Minecraft (Nintendo Switch)",
+     "description": "Videojuego Minecraft para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con caja original.",
+     "price": "17",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-125",
+     "title": "Minecraft (Nintendo Switch)",
+     "description": "Videojuego Minecraft para la consola Nintendo Switch.\n\n- Formato f\u00edsico con caja original.",
+     "price": "20",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-126",
+     "title": "Minecraft para Nintendo Switch",
+     "description": "Videojuego Minecraft para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con car\u00e1tula original",
+     "price": "20",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-127",
+     "title": "Juego Nintendo Switch Minecraft",
+     "description": "minecraft para nintendo switch",
+     "price": "20",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    }
+   ]
+  },
+  {
+   "key": "ea_fc_24_switch",
+   "game": "EA Sports FC 24",
+   "platform": "Nintendo Switch",
+   "query": "EA Sports FC 24 Nintendo Switch",
+   "role": "control",
+   "p2_typical_price": "5.00",
+   "p2_observations_used": 11,
+   "p2_outliers_removed": 1,
+   "listings": [
+    {
+     "id": "p2-128",
+     "title": "EA Sports FC 24 para Nintendo Switch",
+     "description": "Videojuego de f\u00fatbol EA Sports FC 24 para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con caja original.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "5",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-129",
+     "title": "EA Sports FC 24 para Nintendo Switch",
+     "description": "Videojuego de f\u00fatbol EA Sports FC 24 para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con car\u00e1tula original.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "5",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-130",
+     "title": "Juego Nintendo Switch EA Sports FC 24",
+     "description": "Videojuego EA Sports FC 24 para la consola Nintendo Switch.\n\n- Formato f\u00edsico en tarjeta.",
+     "price": "5",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "formato_ambiguo: 'formato (fisico en) tarjeta', nada sobre la caja",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-131",
+     "title": "EA Sports FC 24 para Nintendo Switch",
+     "description": "Videojuego de f\u00fatbol EA Sports FC 24 para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con car\u00e1tula original.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "6",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-132",
+     "title": "EA Sports FC 24 para Nintendo Switch",
+     "description": "Juego EA Sports FC 24 para la consola Nintendo Switch.\n\n- Formato f\u00edsico.",
+     "price": "6",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-133",
+     "title": "EA Sports FC 24 para Nintendo Switch",
+     "description": "Videojuego EA Sports FC 24 para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con car\u00e1tula original.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "8",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-134",
+     "title": "Videojuego EA Sports FC 24 (Nintendo Switch)",
+     "description": "Videojuego de f\u00fatbol EA Sports FC 24 para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con car\u00e1tula original.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "9",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-135",
+     "title": "EA Sports FC 24 para Nintendo Switch",
+     "description": "Videojuego de f\u00fatbol EA Sports FC 24 para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con car\u00e1tula original.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "10",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-136",
+     "title": "EA Sports FC 24 para Nintendo Switch",
+     "description": "Videojuego de f\u00fatbol FC 24 para la consola Nintendo Switch.\n\n- Formato f\u00edsico en tarjeta de juego.",
+     "price": "10",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "formato_ambiguo: 'formato (fisico en) tarjeta', nada sobre la caja",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-137",
+     "title": "EA Sports FC 24 para Nintendo Switch",
+     "description": "Videojuego de f\u00fatbol EA Sports FC 24 para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con car\u00e1tula original.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "12",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-138",
+     "title": "EA Sports FC 24 Nintendo Switch",
+     "description": "Videojuego EA Sports FC 24 para la consola Nintendo Switch.\n\n- Formato f\u00edsico con su caja original.\n- Requiere descarga de contenido a trav\u00e9s de internet.",
+     "price": "15",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-139",
+     "title": "Juego EA Sports FC 24 para Nintendo Switch",
+     "description": "Videojuego de f\u00fatbol EA Sports FC 24 para la consola Nintendo Switch.\n\n- Edici\u00f3n con licencia oficial de LaLiga y Champions League.",
+     "price": "107",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "precio alto sin explicacion (107 frente a 5-15)",
+     "labelled_in": "7-1"
+    }
+   ]
+  },
+  {
+   "key": "fifa_20_legacy_switch",
+   "game": "FIFA 20: Legacy Edition",
+   "platform": "Nintendo Switch",
+   "query": "FIFA 20: Legacy Edition Nintendo Switch",
+   "role": "control",
+   "p2_typical_price": "3.00",
+   "p2_observations_used": 11,
+   "p2_outliers_removed": 0,
+   "listings": [
+    {
+     "id": "p2-140",
+     "title": "FIFA 20 Legacy Edition para Nintendo Switch",
+     "description": "Videojuego FIFA 20 Legacy Edition para Nintendo Switch en formato f\u00edsico original.\n\nEstado: Caja y cartucho en excelente estado.\n\nFuncionamiento: Probado y funcionando al 100%.\n\nEnv\u00edo: Disponible por Wallapop Env\u00edos (Correos/InPost).\n\nTrato en mano o env\u00edo r\u00e1pido bien protegido.",
+     "price": "3",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-141",
+     "title": "FIFA 20 Legacy Edition - Nintendo Switch",
+     "description": "FIFA 20 LEGACY EDITION-NINTENDO SWITCH \n\n\u00a1Que empiece el partido!\ud83c\udfc6\n\nDisfruta de FIFA 20 en Nintendo Switch y vive toda la emoci\u00f3n del f\u00fatbol donde quieras.\nCompite con tus equipos favoritos y demuestra qui\u00e9n manda en el campo.\n\n-Compatible con Nintendo Switch.\n-Gran variedad de equipos y jugadores.\n-Partidos y competiciones para disfrutar.\n-Ideal para jugar solo o acompa\u00f1ado.\n\n\ud83d\udce6Producto cuidadosamente preparado.\n\ud83d\ude9aEnv\u00edos disponibles a trav\u00e9s de Wallapop.\n\ud83e\udef1\ud83c\udffb\u200d\ud83e\udef2\ud83c\udffcEntrega en mano disponible.\n\ud83d\udcacAtenci\u00f3n r\u00e1pida y cualquier duda ser\u00e1 bienvenida.\n\n\u00a1Hazte con \u00e9l y demuestra tu talento. \u26bd\ud83d\udd25",
+     "price": "3",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-142",
+     "title": "FIFA 20 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego FIFA 20 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con equipaciones, plantillas y estadios actualizados.\n- Formato f\u00edsico con caja original.",
+     "price": "3",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-143",
+     "title": "FIFA 20 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego de f\u00fatbol FIFA 20 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con plantillas y equipaciones actualizadas.\n- Formato f\u00edsico con caja original.",
+     "price": "3.5",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-144",
+     "title": "FIFA 20 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego FIFA 20 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con plantillas y estadios actualizados.\n- Formato f\u00edsico con caja original.",
+     "price": "4",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-145",
+     "title": "FIFA 20 Legacy Edition Nintendo Switch",
+     "description": "Videojuego FIFA 20 Legacy Edition para Nintendo Switch.\n\n- Como nuevo.\n- PEGI 3.",
+     "price": "5",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-146",
+     "title": "FIFA 20 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego FIFA 20 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con equipaciones, plantillas y estadios actualizados.\n- Caja original con car\u00e1tula de Eden Hazard.",
+     "price": "5",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-147",
+     "title": "FIFA 20 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego de f\u00fatbol FIFA 20 Legacy Edition para la consola Nintendo Switch. \n\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "5",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-148",
+     "title": "FIFA 20 Legacy Edition Nintendo Switch",
+     "description": "Videojuego de f\u00fatbol FIFA 20 Legacy Edition para Nintendo Switch.\n\n- Incluye el juego FIFA 20 Legacy Edition.\n- Para consola Nintendo Switch.\n- nuevo nunca usado",
+     "price": "6",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-149",
+     "title": "FIFA 20 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego FIFA 20 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con plantillas y estadios actualizados.\n- Car\u00e1tula original con Eden Hazard.",
+     "price": "7",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-150",
+     "title": "FIFA 20 Legacy Edition - Nintendo Switch",
+     "description": "Videojuego FIFA 20 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con equipaciones, plantillas y estadios actualizados.\n- Car\u00e1tula original con Eden Hazard.",
+     "price": "8",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    }
+   ]
+  },
+  {
+   "key": "fifa_21_legacy_switch",
+   "game": "FIFA 21: Legacy Edition",
+   "platform": "Nintendo Switch",
+   "query": "FIFA 21: Legacy Edition Nintendo Switch",
+   "role": "control",
+   "p2_typical_price": "5.00",
+   "p2_observations_used": 18,
+   "p2_outliers_removed": 1,
+   "listings": [
+    {
+     "id": "p2-151",
+     "title": "FIFA 21 Legacy Edition",
+     "description": "Videojuego FIFA 21 Legacy Edition para Nintendo Switch, Nintendo Switch Lite, Nintendo Switch 2, Nintendo Switch oled.\n\n Formato tarjeta de juego\n\nENV\u00cdO EN 24H-48H O EN MANO!\nCualquier duda preguntame!",
+     "price": "3",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "formato_ambiguo: 'formato (fisico en) tarjeta', nada sobre la caja",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-152",
+     "title": "FIFA 21 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego FIFA 21 Legacy Edition para la consola Nintendo Switch.\n\n- Formato f\u00edsico con caja original.\n- Entrega en mano [UBICACION].\n- Si ves el anuncio es que sigue en venta.",
+     "price": "4",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-153",
+     "title": "FIFA 21 Legacy Edition - Nintendo Switch",
+     "description": "Videojuego FIFA 21 Legacy Edition en formato f\u00edsico para la consola Nintendo Switch.\n\n- Edici\u00f3n est\u00e1ndar.\n- Cartucho original.\n- Nunca usado.",
+     "price": "4",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "formato_ambiguo: cartucho, nada sobre la caja",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-154",
+     "title": "Juego FIFA 21 Legacy Edition. Nintendo Switch",
+     "description": "Videojuego FIFA 21 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con equipaciones, plantillas y estadios actualizados.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "4.99",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-155",
+     "title": "FIFA 21 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego FIFA 21 Legacy Edition para la consola Nintendo Switch.\n\n- Incluye la caja original con su car\u00e1tula.\n\nCualquier duda se puede consultar.",
+     "price": "4.99",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-156",
+     "title": "FIFA 21 Legacy Edition - Nintendo Switch",
+     "description": "Videojuego oficial FIFA 21 Legacy Edition para Nintendo Switch. Disfruta de todo el f\u00fatbol donde quieras, con las equipaciones, clubes y plantillas actualizadas de la temporada 20/21.\nEstado: Cartucho original en perfecto estado de funcionamiento, con su caja.\nFormato: F\u00edsico (Nintendo Switch).\nJugadores: De 1 a 4 jugadores en local / multijugador online.\nClasificaci\u00f3n: PEGI 3 (apto para todos los p\u00fablicos).\nEnv\u00edo r\u00e1pido bien protegido por Wallapop Env\u00edos o entrega en mano. \u00a1Preg\u00fantame cualquier duda!",
+     "price": "4.99",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-157",
+     "title": "FIFA 21 Legacy Edition - Nintendo Switch",
+     "description": "Juego FIFA 21 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con plantillas y estadios actualizados.\n- Formato f\u00edsico con caja original.",
+     "price": "5",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-158",
+     "title": "FIFA 21 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego FIFA 21 Legacy Edition para la consola Nintendo Switch.\n\n- Formato tarjeta de juego.",
+     "price": "5",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "formato_ambiguo: 'formato (fisico en) tarjeta', nada sobre la caja",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-159",
+     "title": "Juego FIFA 21 Legacy Edition para Nintendo Switch",
+     "description": "Cartucho FIFA 21 Legacy Edition para Nintendo Switch\nEnv\u00edos por Wallapop o trato en mano",
+     "price": "5",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "formato_ambiguo: cartucho, nada sobre la caja",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-160",
+     "title": "FIFA 21 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego FIFA 21 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con plantillas y estadios actualizados.\n- Car\u00e1tula original con Kylian Mbapp\u00e9.",
+     "price": "5",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-161",
+     "title": "Fifa 21 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego Fifa 21 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n f\u00edsica con su caja original.",
+     "price": "5",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-162",
+     "title": "Fifa 21 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego Fifa 21 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con plantillas y estadios actualizados.\n- Clasificaci\u00f3n PEGI 3.",
+     "price": "6",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-163",
+     "title": "Fifa 21 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego Fifa 21 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con plantillas y equipaciones actualizadas.\n- Formato f\u00edsico con caja original.",
+     "price": "6",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-164",
+     "title": "FIFA 21 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego FIFA 21 Legacy Edition para la consola Nintendo Switch.\n\n- En perfecto estado, completo y funcionando.\n- Contiene todos los idiomas.\n- Env\u00edo r\u00e1pido y bien protegido.\n- Visite el perfil para m\u00e1s videojuegos.\n- Consulte por el chat cualquier duda.",
+     "price": "7",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-165",
+     "title": "FIFA 21 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego FIFA 21 Legacy Edition para la consola Nintendo Switch.\n\n- Car\u00e1tula original.\n- Formato f\u00edsico.",
+     "price": "7.5",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-166",
+     "title": "Fifa 21 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego de f\u00fatbol Fifa 21 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con plantillas y equipaciones actualizadas.",
+     "price": "8",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-167",
+     "title": "FIFA 21 Legacy Edition Nintendo Switch",
+     "description": "Videojuego FIFA 21 Legacy Edition para Nintendo Switch. \nPracticamente NUEVO\n\n- Edici\u00f3n Legacy.\n- G\u00e9nero deportivo.",
+     "price": "8.99",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-168",
+     "title": "FIFA 21 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego FIFA 21 Legacy Edition para la consola Nintendo Switch.\n\n",
+     "price": "9",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-169",
+     "title": "FIFA 21 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego de f\u00fatbol FIFA 21 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con plantillas y estadios actualizados.\n- Car\u00e1tula original con el dise\u00f1o de la edici\u00f3n.",
+     "price": "15",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    }
+   ]
+  },
+  {
+   "key": "fifa_22_legacy_switch",
+   "game": "FIFA 22: Legacy Edition",
+   "platform": "Nintendo Switch",
+   "query": "FIFA 22: Legacy Edition Nintendo Switch",
+   "role": "control",
+   "p2_typical_price": "5.00",
+   "p2_observations_used": 12,
+   "p2_outliers_removed": 1,
+   "listings": [
+    {
+     "id": "p2-170",
+     "title": "FIFA 22 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego FIFA 22 Legacy Edition para la consola Nintendo Switch.\n",
+     "price": "3",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-171",
+     "title": "FIFA 22 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego FIFA 22 Legacy Edition para la consola Nintendo Switch.\n\n- Formato f\u00edsico.",
+     "price": "3",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-172",
+     "title": "FIFA 22 Legacy Edition",
+     "description": "Videojuego de f\u00fatbol FIFA 22 Legacy Edition para Nintendo Switch, Nintendo Switch Lite, Nintendo Switch 2, Nintendo Switch oled.\n\n Formato tarjeta de juego\n\nENV\u00cdO EN 24H-48H O EN MANO!\nCualquier duda preguntame!",
+     "price": "4",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "formato_ambiguo: 'formato (fisico en) tarjeta', nada sobre la caja",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-173",
+     "title": "FIFA 22 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego FIFA 22 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con plantillas y estadios actualizados.\n- Formato f\u00edsico con caja original.",
+     "price": "4",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-174",
+     "title": "Juego FIFA 22 Legacy Edition para Nintendo Switch",
+     "description": "Cartucho FIFA 22 Legacy Edition para Nintendo Switch\nEnv\u00edos por Wallapop o trato en mano",
+     "price": "5",
+     "currency": "EUR",
+     "label": "?",
+     "motivo": "formato_ambiguo: cartucho, nada sobre la caja",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-175",
+     "title": "FIFA 22 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego FIFA 22 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con plantillas y estadios actualizados.\n- Formato f\u00edsico con caja original.",
+     "price": "5",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-176",
+     "title": "FIFA 22 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego FIFA 22 Legacy Edition para la consola Nintendo Switch.\n",
+     "price": "5",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-177",
+     "title": "FIFA 22 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego FIFA 22 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con plantillas y equipaciones actualizadas.\n- Formato f\u00edsico con caja original.",
+     "price": "5",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-178",
+     "title": "FIFA 22 Legacy Edition - Nintendo Switch",
+     "description": "Videojuego FIFA 22 Legacy Edition para la consola Nintendo Switch.\n\n- Incluye la caja original.\n- Edici\u00f3n con plantillas y equipaciones actualizadas.",
+     "price": "6",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-179",
+     "title": "FIFA 22 Legacy Edition Nintendo Switch",
+     "description": "Videojuego de f\u00fatbol FIFA 22 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con plantillas y estadios actualizados.\n- Formato f\u00edsico con caja original.",
+     "price": "8",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-180",
+     "title": "FIFA 22 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego FIFA 22 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con plantillas y equipaciones actualizadas.\n- Formato f\u00edsico con caja original.",
+     "price": "8",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-181",
+     "title": "FIFA 22 Legacy Edition - Nintendo Switch",
+     "description": "Videojuego FIFA 22 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con plantillas y estadios actualizados.\n- Formato f\u00edsico con caja original.",
+     "price": "8",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    },
+    {
+     "id": "p2-182",
+     "title": "FIFA 22 Legacy Edition (Nintendo Switch)",
+     "description": "Videojuego de f\u00fatbol FIFA 22 Legacy Edition para la consola Nintendo Switch.\n\n- Edici\u00f3n con plantillas y estadios actualizados.\n- Formato f\u00edsico con caja original.",
+     "price": "15",
+     "currency": "EUR",
+     "label": "si",
+     "motivo": "valido",
+     "labelled_in": "7-1"
+    }
+   ]
+  }
+ ]
+}

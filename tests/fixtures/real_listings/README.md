@@ -195,3 +195,43 @@ which are not stored, usually show it); one that says it has no box does not.
   must raise the recall: regenerate with
   `python -m tools.benchmarks.comparable_recall_benchmark --write` and review
   the diff.
+
+# P-2 price audit: comparables with ground truth and the user's references (7-1)
+
+`p2_price_audit.json` holds the comparables that the supervised P-2 run
+(2026-12-11, 1 page per query, Wallapop's default order) ACCEPTED for the 12
+games audited in 7-0: GTA V PS4, Donkey Kong Country: Tropical Freeze, Spider-Man
+PS4 and 9 Switch controls (182 listings). Used **only as test data**.
+
+## Anonymization
+Same procedure as R1, 3-0 and 3P-2: synthetic ids `p2-001` ... `p2-182` (sorted
+by game, then price), only `title`, `description`, `price` and `currency`, no
+seller data and no URLs; the id mapping stays in an ignored local folder.
+Descriptions went through `redact_contact_data` (one phone became `[TELEFONO]`),
+three meeting points became `[UBICACION]` and one shop name `[VENDEDOR]`.
+
+## Labels
+Each listing carries `label` (`si`, `no` or `?`) and `motivo`, with the r3 rules
+of the 3P-2 section above: a listing that says nothing about the box counts as
+complete; "cartucho" or "formato (fisico en) tarjeta" with nothing about the box
+is `?` (`formato_ambiguo`), because Wallapop's listing card writes it for every
+Switch cartridge. 7-0 labelled GTA V, DKC, Spider-Man, SMB Wonder, MK8 Deluxe
+and Pokemon Sword; 7-1 labelled the other six controls (`labelled_in: "7-1"`).
+The user confirmed the GTA V labels, including its two `?`
+(`confirmed_by_user: true`).
+
+## References
+`references` holds the user's prices with their source: the review sheet of 7-1
+(2026-12-13, looking at the listings) for GTA V 11.50-12.00, Splatoon 3 ~20.00,
+Pokemon Sword 22.00-23.00 and FIFA 22 Legacy 4.00; the answer to P-2 for the
+controls whose current value the user accepted. The earlier GTA V 9.00-9.50 is
+kept as `superseded` (from memory); DKC has none (the user's 24.50 was
+cartridge only, not comparable with boxed listings).
+
+## Use
+- `tests/integration/test_p2_price_audit_fixture.py`: privacy and labels; the
+  typical method reproduces the 12 P-2 prices; `undercut_cheapest` with the
+  template parameters gives the prices fixed by the 7-1 sweep, within
+  max(10 %, 1 EUR) of every reference.
+- `tools/benchmarks/price_rule_benchmark.py` writes `p2_price_rule_metrics.json`
+  (K = 2, 3, 4); `tests/unit/test_price_rule_benchmark.py` checks it.
