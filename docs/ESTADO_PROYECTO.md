@@ -1,8 +1,9 @@
 # Estado del proyecto wallapop-arbitrage
 
-Última actualización: 2026-12-11, tras P-2 (segunda prueba real supervisada:
-3 búsquedas de lotes, COMPLETE, sin bloqueo; 8 lotes valorados, todos SKIP;
-pendiente de la revisión del usuario).
+Última actualización: 2026-12-13, tras ROB-3 (presupuesto de IGDB repartido
+de forma justa y suficiente, agotarlo es un aviso con código 0, enlace y
+búsqueda de origen en todos los anuncios del JSON, pausa dormida en el log).
+Siguiente: 7-0, auditoría de precios con los datos de P-2.
 Este documento es la fuente de verdad del estado actual. Se lee al empezar
 cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 
@@ -61,7 +62,7 @@ cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 - Sin commit ni push salvo petición explícita.
 
 ## 3. Estado git
-Verificado con `git` el 2026-12-11, tras P-2.
+Verificado con `git` el 2026-12-13, tras ROB-3.
 - Rama `feat/multiplatform-support`, subida a `origin/feat/multiplatform-support`.
   `main` sin tocar (`f76897a`, igual que `origin/main`).
 - **Todo el trabajo está commiteado y subido.** Commits del sub-bloque 1C sobre
@@ -216,6 +217,20 @@ Verificado con `git` el 2026-12-11, tras P-2.
 - P-2 no cambia código: un solo commit de docs sobre `15c205a`,
   "docs: project state after second supervised live run (P-2)". Control del
   índice antes: 0 credenciales, 0 URLs o ids de wallapop, 0 rutas de `output/`.
+- Commits de ROB-3 sobre `aec8e15` (línea base en un worktree limpio de
+  `aec8e15`: 4 319, mypy 0, ruff 7), cada uno verificado en su propio worktree
+  (suite completa, mypy 0, ruff 7 `UP017`):
+  | Commit | Mensaje | Suite |
+  |---|---|---|
+  | `1d8973f` | feat(igdb,report): fair per-listing IGDB scheduling, realistic budget, budget exhaustion as a warning; url and search provenance for every listing; actual slept pause (ROB-3) | 4 341 |
+  | este commit | docs: project state after ROB-3 | 4 341 |
+  - Un solo commit de código: `schema_version` sube una vez (3 → 4) y esa
+    versión lleva a la vez el aviso y el uso de IGDB por búsqueda y la
+    `url`/`searches` de cada anuncio; el dorado y las aserciones de esquema
+    cubren las dos partes, así que por separado no quedan en verde.
+  - Antes de cada commit, sobre el índice: 0 credenciales, ningún fichero ni
+    ruta de `output/`, solo ids sintéticos (`1000000001`, `lot-1`), ningún
+    teléfono ni correo.
   - Antes de cada commit, sobre el índice: 0 credenciales, ningún fichero de
     `output/`, ninguna URL ni id real de wallapop (solo sintéticos), solo
     teléfonos y correos sintéticos.
@@ -261,6 +276,7 @@ Verificado con `git` el 2026-12-11, tras P-2.
   - `pre-ROB1` (411): árbol limpio en `8faaae2`, antes de ROB-1.
   - `pre-ROB2` (415): árbol limpio en `cdcd149`, antes de ROB-2.
   - `pre-5-1` (423): árbol limpio en `e08f303`, antes de 5-1.
+  - `pre-ROB3` (422): árbol limpio en `aec8e15`, antes de ROB-3.
 
 ## 4. Historial
 Números de suite: `pytest -m "not live"` (4 deseleccionados `live`).
@@ -1219,9 +1235,11 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
 - `run_status`: COMPLETE, 45 peticiones de 60 (3 de búsqueda + 42 de
   comparables), 0 rechazadas, 0 búsquedas sin hacer, todas OK. Sin captcha,
   403, 429 ni falta de respuesta.
-- Pausas reales (de inicio a inicio): mínima 4,22 s, media 5,97 s, máxima
-  19,15 s (44); la máxima es la espera entre la última búsqueda y el primer
-  comparable, con el trabajo de IGDB en medio. Duración por petición:
+- Pausas reales (de la respuesta anterior al inicio de la petición, con el
+  trabajo intermedio incluido; corregido en ROB-3, antes ponía "de inicio a
+  inicio"): mínima 4,22 s, media 5,97 s, máxima 19,15 s (44); la máxima es la
+  espera entre la última búsqueda y el primer comparable, con el trabajo de
+  IGDB en medio. Duración por petición:
   búsqueda 1,16 / 2,89 / 6,26 s (mín/media/máx), comparables 0,93 / 1,09 /
   1,57 s.
 - Búsquedas: 20 anuncios cada una, todos nuevos; 0 repetidos entre búsquedas.
@@ -1261,11 +1279,88 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
      salió en una sola.
   7. MENOR (3E): 6 de 20 consultas sin resultado por nombres en español o
      abreviados; en la cola esperan fragmentos que no son juegos.
-  8. MENOR (precio, bloque 7): precios de PS4 por encima de la calibración
+  8. MENOR (precio, 7-0): precios de PS4 por encima de la calibración
      (GTA V 15,00 frente a ~11,50) y juegos con apoyo bajo (6-9
      observaciones) con confianza 0,2-0,4.
-  9. MENOR (ROB): la "pausa" del log mide de inicio a inicio e incluye el
-     trabajo entre peticiones.
+  9. MENOR (ROB): la "pausa" del log mide desde la respuesta anterior hasta el
+     inicio de la petición e incluye el trabajo entre peticiones (corregido:
+     antes ponía "de inicio a inicio"; el código y el test de ROB-1 siempre
+     midieron desde la respuesta).
+- Asignación de los hallazgos (revisión de P-2, 2026-12-13): 1, 4, 6 y 9
+  resueltos en ROB-3; 2 y 5 → 3A-3; 3 → 3D; 7 → 3E; 8 → 7-0 (auditoría de
+  precios, ver sección 9).
+
+### ROB-3: presupuesto de IGDB repartido, aviso en vez de fallo y procedencia en el JSON (2026-12-13, offline, commit `1d8973f`)
+- **Presupuesto (a).** Títulos de lote: 150 por ejecución y 25 por anuncio
+  (antes 20 y 15); mínimo 1, máximos 300 y 50, y por anuncio ≤ por ejecución.
+  El repo no documenta el límite de 4 req/s de IGDB; el código espacia las
+  peticiones 0,3 s (≤ 3,33 req/s). En P-2 cada consulta costó unos 0,6-0,75 s,
+  así que 150 son unos 90-115 s y 300 unos 3-4 min. El tope del proveedor es
+  ahora `max_queries_per_scan` + `lot_titles_per_run` (20 + 150): los títulos
+  de lote ya no dejan sin consultas a los anuncios individuales.
+- **Reparto (b), determinista.**
+  1. Lo gratis no gasta cupo: sin plataforma, demasiado corto, conocido en el
+     registro o en caché; un título repetido en dos lotes cuenta una vez.
+  2. Orden: menos títulos pendientes primero; a igualdad, orden de llegada.
+  3. Turnos: una consulta por lote y turno, sin pasar del máximo por anuncio,
+     hasta repartir el presupuesto; cada lote pregunta en el orden del texto.
+  4. Remanente común: el cupo que un lote no usa vuelve, igual que el de un
+     lote planificado que nunca se pregunta; cualquier lote que agote su cupo
+     puede tirar del remanente.
+  La estimación no llama al detector: cada lote se sigue detectando en su
+  turno y aprovecha lo aprendido por los anteriores (por eso el escenario
+  "sufficient" de la simulación sale idéntico).
+- **Por búsqueda (c).** JSON (`searches[*].igdb`) y terminal: consultas,
+  aprendidos, enlazados, no encontrados y aplazados; un lote cuenta para la
+  primera búsqueda que lo encontró.
+- **Código de salida (d).** Agotar IGDB (por ejecución, por anuncio o el tope
+  del proveedor, también en anuncios individuales) es un aviso: "N titulos
+  aplazados por presupuesto de IGDB" en `warnings` del JSON y en el terminal,
+  con código 0. Credenciales rechazadas y otros errores del proveedor siguen
+  siendo fallo estructurado (1). Tabla final:
+  | Código | Cuándo |
+  |---|---|
+  | 0 | completa sin fallos estructurados (aunque se agote IGDB: aviso) |
+  | 1 | fallos estructurados (consulta, anuncio, enrutado, individual, lote, análisis) |
+  | 2 | sin `--confirm-live` |
+  | 3 | configuración |
+  | 4 | objetivo desconocido |
+  | 5 | límite del plan |
+  | 6 | fallo del marketplace |
+  | 7 | informe JSON |
+  | 8 | almacenamiento de observaciones |
+  | 9 / 10 / 11 | parada por bloqueo / por presupuesto / por error (prioridad) |
+  | 70 | error interno |
+  | 130 | interrumpido |
+- **JSON (e).** `schema_version` 4: `url` (o null) y `searches` (lista,
+  aunque sea una) en todos los anuncios (individuales, lotes, IGNORED y
+  AMBIGUOUS), `igdb` por búsqueda y `warnings`. Dorado JSON actualizado solo en
+  eso; el dorado del terminal no cambia ni un byte.
+- **Log (f).** `slept=…`: lo que el pacer durmió de verdad; el resumen de
+  pausas lo usa. Solo medida: la espera y la política de parada no cambian.
+- **Replay offline de P-2** (60 candidatos de una copia de la base de P-2,
+  IGDB falso que responde "no encontrado", sin red; solo reparto, sin
+  valoraciones). Consultas / títulos aplazados / lotes con todos sus títulos
+  preguntados:
+  | Búsqueda (lotes con títulos) | Viejo 20/15 | Nuevo 20/15 | Nuevo 150/25 |
+  |---|---|---|---|
+  | Switch (15) | 20 / 25 / 8 | 9 / 39 / 4 | 42 / 2 / 14 |
+  | PS4 (16) | 0 / 77 / 2 | 6 / 70 / 2 | 54 / 9 / 14 |
+  | PS3 (16) | 0 / 84 / 3 | 5 / 78 / 5 | 54 / 23 / 12 |
+  | Total (47) | 20 / 186 / 13 | 20 / 187 / 11 | 150 / 34 / 40 |
+- **Simulación de títulos.** "off" y "sufficient" (1000/200) idénticos; "small"
+  (20/15) cambia porque el reparto justo cambia qué títulos se preguntan con
+  20 consultas (aplazados 221 → 240, aprendidos 10 → 8, enlazados 0 → 3, lotes
+  elegibles 12 → 13, con tope MAYBE 10 → 11, limpios 2 = 2, ningún lote limpio
+  con títulos sin resolver). Regenerado con `--write` solo ese fichero, con la
+  aprobación del revisor; los otros tres benchmarks, idénticos sin `--write`.
+- Tests: 22 nuevos (reparto en 3 búsquedas, máximo por anuncio, determinismo,
+  prioridad, lo conocido y en caché a coste 0, cupo devuelto, tope del
+  proveedor como aplazamiento, agotar → 0 + aviso también en individuales,
+  credenciales rechazadas → 1, `url`/`searches` en AMBIGUOUS/IGNORED con null,
+  `slept` en log y resumen, mínimos y máximos de configuración). Aserciones
+  existentes reescritas una a una y justificadas (esquema 4, campos nuevos,
+  `slept=`, valores por defecto 150/25); ninguna borrada ni saltada.
 
 ## 5. Decisiones de producto
 - **Tipos de fragmento** (`SaleFragmentKind`): `KNOWN_ITEM`, `NOISE`,
@@ -1410,6 +1505,12 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
 
 ## 8. Deuda aplazada
 Ninguno de estos puntos produce un BUY falso salvo que se indique.
+- ROB-3, revisión (menores): (i) el aviso "Listing platform lookup failed"
+  puede salir dos veces por lote (la estimación del reparto y el turno del
+  lote consultan las plataformas del anuncio); (ii) la lógica de "títulos
+  gratis" está duplicada entre `_free` y `_resolve` del resolvedor; (iii) una
+  vez agotado el tope del proveedor, todo aplazamiento posterior de la
+  ejecución se marca con motivo "budget" hasta el final.
 - Para el 3E (de la revisión del 3B-10): (i) enlace con la semilla por numeral
   equivalente solo si IGDB tiene el nombre de la semilla como nombre
   alternativo; (ii) recall de la selección exacta de IGDB ("black ops 3" →
@@ -1642,7 +1743,24 @@ peticiones con comparables).
 **P-2 hecho** (una ejecución live: 3 búsquedas, 45 peticiones, COMPLETE, sin
 bloqueo; 8 lotes, todos SKIP; código 1 por un aplazamiento de IGDB; 9
 hallazgos).
-**Siguiente: pendiente de revisión de P-2 con las respuestas del usuario.**
+**ROB-3 TERMINADO, commiteado y subido** (150/25 repartidos de forma justa
+y determinista, agotar IGDB es un aviso con código 0, `url` y `searches` en
+todos los anuncios, `schema_version` 4, `slept` en el log; replay de P-2:
+de 20 consultas solo en Switch a 150 repartidas, 40 de 47 lotes con todos sus
+títulos preguntados).
+Hallazgos de P-2: 2 y 5 → 3A-3; 3 → 3D ("incompleto" en vez de
+"sobreprecio"/"confianza baja", con el precio mínimo de cada juego pendiente);
+7 → 3E; 8 → 7-0.
+**7-0: auditoría de precios (NUEVO, antes del 3A-3)**: sobrevalorar es el error
+que puede llevar a una compra mala. Referencias del usuario (respuestas a
+P-2):
+- GTA V PS4 se vende hoy a 9-9,50 €; el bot da 15,00.
+- DKC Tropical Freeze de Switch, 24,50 €; el bot da 30,00.
+- Spider-Man PS4, 15,00 con solo 6 anuncios (sospechoso).
+- Lotes 1 y 4 de P-2: juegos bien identificados y el resto de precios
+  "cuadran bastante".
+**Siguiente: 7-0, auditoría de precios con los datos de P-2.** Después, 3A-3
+(lectura de listas de juegos).
 
 ## 10. Correcciones al documento de contexto antiguo
 - **El clasificador con IA nunca existió.** Sin rastro de `anthropic`, LLM ni
