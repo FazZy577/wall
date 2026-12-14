@@ -1,9 +1,9 @@
 # Estado del proyecto wallapop-arbitrage
 
-Última actualización: 2026-12-13, tras 7-1 (método de precio
-"undercut_cheapest", la regla del propio usuario, validado offline con el
-fixture de P-2 y activo en los TOML de ejemplo). Siguiente: 3A-3, lectura de
-listas de juegos.
+Última actualización: 2026-12-14, tras 3A-3a (los candidatos a título de un
+lote salen también de listas sin viñeta, de líneas con varios juegos y con
+copias; fixture de textos de lote de P-2). Siguiente: 3A-3b, léxico de
+venta/ruido y filtro previo a IGDB.
 Este documento es la fuente de verdad del estado actual. Se lee al empezar
 cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 
@@ -64,7 +64,7 @@ cada sesión y se actualiza al terminar cada sub-bloque aprobado.
 - Sin commit ni push salvo petición explícita.
 
 ## 3. Estado git
-Verificado con `git` el 2026-12-13, tras 7-0.
+Verificado con `git` el 2026-12-14, tras 3A-3a.
 - Rama `feat/multiplatform-support`, subida a `origin/feat/multiplatform-support`.
   `main` sin tocar (`f76897a`, igual que `origin/main`).
 - **Todo el trabajo está commiteado y subido.** Commits del sub-bloque 1C sobre
@@ -259,6 +259,21 @@ Verificado con `git` el 2026-12-13, tras 7-0.
     del entorno, sin `Bearer`, `access_token` ni correo real, ningún fichero
     de `output/`, ninguna URL de wallapop.com con id real (solo sintéticos) y
     solo teléfonos y correos sintéticos (`example.com`) en los tests.
+- Commits de 3A-3a sobre `cb0785c` (línea base en un worktree limpio de
+  `cb0785c`: 4 513 + 1 rojo intermitente, el del "600", que es el primer
+  commit; mypy 0, ruff 7), cada uno verificado en su propio worktree (suite
+  completa, mypy 0, ruff 7 `UP017`):
+  | Commit | Mensaje | Suite |
+  |---|---|---|
+  | `88d4b5e` | test: make seller-text leak check deterministic | 4 514 |
+  | `167f2fd` | test(fixtures): P-2 lot texts with expected titles | 4 514 |
+  | `e0c448f` | feat(extraction): unbulleted list blocks, multi-title lines and copy counts (3A-3a) | 4 594 |
+  | (este) | docs: project state after 3A-3a | 4 594 |
+  - Antes de cada commit, sobre las líneas añadidas del índice: 0
+    credenciales (variables de entorno de IGDB), 0 ids reales de P-2, 0 URLs,
+    0 teléfonos ni correos, 0 lugares, 0 rutas de `output/`.
+  - El test del fixture usa `TitleCandidate.copies`, así que va en el commit
+    de feat; el fixture va solo, con su sección del README.
 - **Stash eliminado** tras el push. Era `54eeb9386f05a6f79a725348c5e4f8c7a4598173`
   (base `26bfdbb`, equivalente al contenido de `b4cb6c5` más
   `CORRECTION_PLAN.md` y el fichero basura `covery)…`). Exportado y comprobado en
@@ -297,6 +312,8 @@ Verificado con `git` el 2026-12-13, tras 7-0.
   - `pre-ROB3` (422): árbol limpio en `aec8e15`, antes de ROB-3.
   - `pre-7-1`: árbol limpio en `f8a09f3`, antes de 7-1 (restauración probada
     en un worktree desechable).
+  - `pre-3A-3a`: árbol limpio en `cb0785c`, antes de 3A-3a (SHA256SUMS y
+    restauración probada).
 
 ## 4. Historial
 Números de suite: `pytest -m "not live"` (4 deseleccionados `live`).
@@ -1556,6 +1573,80 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
   de un mismo vendedor, y la política de privacidad impide guardar el
   vendedor).
 
+### 3A-3a: listas sin viñeta, varios juegos por línea y copias (2026-12-14, offline, commits `88d4b5e`, `167f2fd` y `e0c448f`)
+- **Objetivo**: hallazgos 2 y 5 de P-2. Solo cambia el extractor de
+  candidatos a título (`title_candidates.py`) y, en `sale_terms.py`, que
+  "Juego repetido" deje la copia extra como contenido desconocido. Sin
+  cambios en economía, precio, reglas de IGDB, alias, scraping ni tachado.
+- **Fixture** `tests/fixtures/real_listings/p2_lot_texts.json`: R1 no tenía
+  casos suficientes (3 bloques sin viñeta, 1 línea con varios juegos, 0
+  copias). 54 lotes de P-2 (`p2l-NNN`), etiquetados línea a línea: 373
+  líneas de juego (376 títulos), 186 "no es juego" con motivo y 19 dudas
+  (fuera del cálculo). Tachado de contacto y "[UBICACION]"; 0 ids reales,
+  URLs, teléfonos, correos o datos de vendedor.
+- **Reglas** (el extractor solo produce candidatos; nunca decide):
+  - Viñetas nuevas: "1-"/"1 -" (con espacio: "1-2-Switch" es un título),
+    "–", "·", "|" y emojis de viñeta (✅ ✔ ☑ ▪ ► ➡ 👉 🔹 ⭐…); los pictogramas
+    que abren frases (📦 📸 ⚡ 💬 🎮 💥 🏷 ✈) no lo son. En una línea: `, + ; | · •`
+    y un guion con espacios antes de una nota; una nota bloqueante ("Village
+    - NO INCLUIDO") anula su elemento.
+  - Bloque sin viñeta: ≥ 3 líneas seguidas, ≤ 8 palabras (el 98 % de las
+    líneas de juego del fixture), sin puntuación de frase y que el texto de
+    venta lee como contenido (conocido, desconocido o conflicto de
+    identidad). Lo rompen una línea vacía, una con viñeta, ruido, venta,
+    recuento, contexto, riesgo y exclusión. Solo si el título del anuncio
+    anuncia un lote; una palabra sola en la primera línea es un encabezado.
+  - Varios juegos: prefijo + 2 o más numerales de UN tipo (árabes, años de 4
+    cifras, romanos o 2Kxx) → un título por numeral. No se separan nombres
+    ("Mario y Sonic", "Pokémon X y Y"), tipos mezclados ("Battlefield 1, 4 y
+    V") ni numerales en palabras ("Toy Story 2 y tres").
+  - Copias: "x 2", "x2", "2x", "(2 copias)", "2 unidades" → `copies` del
+    candidato, fuera del título ("Mega Man X2" no es un multiplicador). El
+    pipeline ya valora N unidades con esas formas. "repetido" sin número →
+    2 copias en el candidato, pero la copia extra queda como contenido
+    desconocido (tope MAYBE).
+  - Precedencia: EXCLUSION, CONDITION_RISK, IDENTITY_CONFLICT y
+    COUNT_CONFLICT van antes que la lectura de listas. Exclusión, riesgo y
+    conflicto de conteo nunca se leen; un conflicto de identidad sigue
+    bloqueando el lote y su texto puede dar candidato, como antes. La
+    lectura nueva nunca cambia la clase de un fragmento.
+- **Medidas** (fixture de P-2, antes → después):
+  | Grupo | Precisión | Recall |
+  |---|---|---|
+  | Total | 0,925 → 0,934 | 0,841 → 0,970 |
+  | Con viñeta | 0,925 → 0,930 | 0,945 → 0,966 |
+  | Sin viñeta (26) | — → 1,0 | 0 → 1,0 |
+  | Símbolo/emoji | — → 0,75 | 0 → 1,0 |
+  | Varios juegos (6) | — → 1,0 | 0 → 1,0 |
+  | Copias (1) | — → 1,0 | 0 → 1,0 |
+  - Benchmark de R1 (`title_candidates`): 0 textos "no es juego" como
+    título antes y después; recall de títulos reales 0,962 → 0,972 (278 →
+    281); 358 → 361 candidatos.
+  - R1, marcador de dos pasadas con las grabaciones de 3B-10: idéntico
+    (4/26/70/9 y 4/25/72/8, 203 llamadas); los 3 títulos nuevos cuentan como
+    "no consultados".
+  - Replay de P-2 con IGDB falso: lotes con candidatos 40 → 43; p2l-019 (24
+    juegos de PS4) 0 → 16 candidatos (14 correctos, 2 dudas); p2l-016 0 →
+    2, p2l-052 1 → 3, p2l-053 0 → 4; "fifa 10 x 2" → "fifa 10" con 2 copias.
+  - Coste en IGDB: sin tope 156 → 173 consultas; con 150/25, 146 → 148
+    consultas y 13 → 30 títulos aplazados. Ninguna consulta nueva viene de
+    una línea "no es juego"; 1 nota de embalaje ("carátula y folleto
+    interior") y 2 dudas.
+- **`title_resolution_simulation` regenerada, aprobada por el revisor**: su
+  "IGDB perfecto" responde a los títulos clase a de R1, así que aprende los
+  3 títulos nuevos. r1-075 pasa de 6 a 8 juegos y de 7 a 5 extras y sigue
+  ELIGIBLE con tope MAYBE; lotes al resolvedor 79 → 80, aprendidos 136 →
+  139, aplazados con el presupuesto por defecto 240 → 243. Nada más cambia.
+  `comparable_recall`, `extraction` y `price_rule`, idénticos.
+- **Test intermitente arreglado** (`88d4b5e`): el control de "sin texto del
+  vendedor" buscaba "600" y un UUID aleatorio lo contenía a veces. Ahora los
+  ids aprendidos son fijos (uno con "600" a propósito) y se busca el teléfono
+  en cualquier grafía y las palabras del vendedor; con el control antiguo y
+  ese UUID el test fallaba.
+- Revisión (code-review): 4 menores, corregidos con tests ("x 0" pegado al
+  título, copias tras un guion, coma con numerales de otro tipo, líneas
+  largas).
+
 ## 5. Decisiones de producto
 - **Precio de mercado (7-1, decisiones del usuario y del revisor del
   2026-12-13)**: la verdad la tienen los anuncios ancla y la decide el
@@ -1705,6 +1796,19 @@ comportamiento). Una sola búsqueda real ("Grand Theft Auto V PS4", 1 página,
 
 ## 8. Deuda aplazada
 Ninguno de estos puntos produce un BUY falso salvo que se indique.
+- 3A-3a → ROB (sin fecha): un error de IGDB en una sola consulta (no de
+  credenciales) hace que el planificador (`ScheduledMetadataProvider`) deje
+  IGDB "no disponible" el resto de la ejecución. Distinguir el error
+  transitorio (aplazar ese título) del de credenciales o de servicio (parar
+  IGDB). Visto en el replay de 3A-3a.
+- 3A-3a → 3A-3b: (i) una línea con varios juegos ("FIFA 20 y 23") sigue
+  bloqueando el lote aunque IGDB aprenda sus títulos (el texto de venta lee
+  el "23" sobrante como desconocido); (ii) la numeración "1-" en el texto de
+  venta sigue siendo conflicto de identidad; (iii) notas de embalaje tras
+  dos puntos ("carátula y folleto interior"); (iv) la línea de presentación
+  ("Vendo lote de…") sigue como contenido desconocido.
+- 3A-3a → 3D: "repetido" sin número deja la copia extra como contenido
+  desconocido (tope MAYBE); su multiplicidad no se valora.
 - 7-1, para P-3 (sin implementar ni llamar live): los comparables vienen
   ordenados por relevancia y de 1 página, así que el más barato real puede no
   aparecer; medir en P-3 si ordenar por precio ascendente mejora el ancla.
@@ -1977,7 +2081,12 @@ de docs): método "undercut_cheapest" con la regla del usuario (el más barato
 solo se ignora; igualo o 0,50 por debajo con 3 o más a ese precio), K = 3,
 empate 0,10, rebaja de venta rápida 0 en los ejemplos; 0 fallos frente a las
 referencias del usuario en el fixture de P-2; ningún lote pasa a BUY.
-**Siguiente: 3A-3, lectura de listas de juegos.**
+**3A-3a TERMINADO, commiteado y subido** (`88d4b5e`, `167f2fd`, `e0c448f`
+y el commit de docs): listas sin viñeta, varios juegos por línea y copias;
+fixture de P-2 con precisión 0,925 → 0,934 y recall 0,841 → 0,970; R1 sin
+cambios en el marcador; +17 consultas de IGDB sin tope en una ejecución como
+P-2; test intermitente del "600" arreglado.
+**Siguiente: 3A-3b, léxico de venta/ruido y filtro previo a IGDB.**
 
 ## 10. Correcciones al documento de contexto antiguo
 - **El clasificador con IA nunca existió.** Sin rastro de `anthropic`, LLM ni
