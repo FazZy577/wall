@@ -6,7 +6,9 @@ The single-game B09 path is not touched here; its tests stay as they were.
 """
 
 import json
+import re
 import sqlite3
+import uuid
 from contextlib import closing
 from pathlib import Path
 
@@ -28,6 +30,7 @@ from domain.entities.detected_game import DetectedGame, DetectionMethod, Platfor
 from domain.entities.game_catalog_entry import GameCatalogEntry
 from domain.entities.game_record import ReleaseIdentity
 from domain.entities.title_candidates import TitleCandidate
+from infrastructure.catalogs import title_learning
 from infrastructure.catalogs.sqlite_game_registry import SqliteGameRegistry
 from infrastructure.metadata.igdb import IgdbMetadataProvider
 from infrastructure.metadata.scheduled_provider import ScheduledMetadataProvider
@@ -37,6 +40,7 @@ pytestmark = pytest.mark.integration
 
 S = TitleResolutionStatus
 DAY = 86400
+_ID_WITH_600 = uuid.UUID("69600d2f-2e8e-469a-a5e7-4ece7c64e3d9")
 RELEASED = 1_500_000_000  # 2017-07-14: before the test clock
 
 
@@ -629,7 +633,12 @@ async def test_a_failing_provider_is_unavailable_and_retried_next_run(tmp_path: 
 
 
 @pytest.mark.asyncio
-async def test_lot_title_evidence_keeps_no_seller_text(tmp_path: Path) -> None:
+async def test_lot_title_evidence_keeps_no_seller_text(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The ids are fixed and contain "600" on purpose: the check looks for the
+    # seller's text and phone, never for a digit run a random UUID can produce.
+    monkeypatch.setattr(title_learning, "uuid4", lambda: _ID_WITH_600)
     s = Setup(tmp_path, {"sea quest": (game("25", "Sea Quest", (Platform.PS4,)),)})
     candidate = TitleCandidate("sea quest", Platform.PS4, "- Sea Quest (llamar al 600 000 000)")
     await s.resolver.resolve_titles("r1-077", (candidate,))
@@ -640,7 +649,11 @@ async def test_lot_title_evidence_keeps_no_seller_text(tmp_path: Path) -> None:
     assert title == "" and description == ""
     dump = json.dumps(s.rows("SELECT * FROM metadata_resolutions"))
     dump += json.dumps(s.rows("SELECT * FROM lot_title_resolutions"))
-    assert "600" not in dump and "llamar" not in dump
+    assert str(_ID_WITH_600) in dump
+    # The phone above in any spelling: with spaces, dots, dashes or none.
+    assert not re.search(r"600[ .-]?000", dump)
+    for seller_text in ("llamar", "Sea Quest ("):
+        assert seller_text not in dump
 
 
 @pytest.mark.asyncio
