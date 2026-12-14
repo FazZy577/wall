@@ -1,0 +1,6101 @@
+{
+ "description": "3A-3a ground truth: the item lists of the P-2 lot listings, line by line",
+ "source": "P-2 candidate lots with a title that announces a lot and at least 3 description lines",
+ "classes": {
+  "juego": "a game line; esperado holds its titles (normalized like the extractor) and copies",
+  "no_juego": "not a game: motivo says why (presentacion, venta o precio, estado, logistica...)",
+  "duda": "doubtful; left out of precision and recall"
+ },
+ "lots": [
+  {
+   "id": "p2l-001",
+   "disposicion_p2": "eligible",
+   "title": "Lote de 6 Juegos para Nintendo Switch",
+   "description": "Lote de seis videojuegos para la consola Nintendo Switch.\n\n- EA Sports FC 24\n- Pokémon Espada\n- FIFA 21 Legacy Edition\n- FIFA 22 Legacy Edition\n- Minecraft\n- FIFA 20 Legacy Edition\n\ntodos son 60 se puede comprar por suelto",
+   "price": "60",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 6 Juegos para Nintendo Switch",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Lote de seis videojuegos para la consola Nintendo Switch.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- EA Sports FC 24",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "ea sports fc 24",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Pokémon Espada",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "pokemon espada",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- FIFA 21 Legacy Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 21 legacy edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- FIFA 22 Legacy Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 22 legacy edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Minecraft",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "minecraft",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- FIFA 20 Legacy Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 20 legacy edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "todos son 60 se puede comprar por suelto",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-002",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote 7 Juegos Nintendo Switch Precintados",
+   "description": "Lote de ocho videojuegos para Nintendo Switch, todos ellos nuevos y precintados. \n\n- Hollow Knight\n- Dragon Quest Monsters: El Príncipe Oscuro\n- Lacuna\n- The Good Old Days\n- Turnip Boy Robs a Bank\n- Harvestella\n- Conscript Deluxe Edition Vendido! \n- Star Wars: Dark Forces Remaster",
+   "price": "140",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote 7 Juegos Nintendo Switch Precintados",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Lote de ocho videojuegos para Nintendo Switch, todos ellos nuevos y precintados.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Hollow Knight",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "hollow knight",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Dragon Quest Monsters: El Príncipe Oscuro",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "dragon quest monsters el principe oscuro",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Lacuna",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "lacuna",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- The Good Old Days",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "the good old days",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Turnip Boy Robs a Bank",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "turnip boy robs a bank",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- Harvestella",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "harvestella",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "- Conscript Deluxe Edition Vendido!",
+     "clase": "duda",
+     "motivo": "vendido (no forma parte de la venta)",
+     "esperado": []
+    },
+    {
+     "n": 9,
+     "texto": "- Star Wars: Dark Forces Remaster",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "star wars dark forces remaster",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-003",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 17 Juegos para PS3",
+   "description": "Colección de 17 videojuegos para la consola PlayStation 3.\n\n- F1 2011\n- Midnight Club Los Angeles\n- F1 Championship Edition\n- F1 2012\n- FIFA 12\n- Virtua Fighter 5\n- Guitar Hero World Tour\n- NBA Live 09\n- FIFA 13\n- F1 2010\n- PES 2009\n- Medal of Honor Airborne\n- MotoGP 08\n- Guitar Hero III Legends of Rock\n- MotorStorm\n- PES 2008\n- FIFA 11\n- Disco de Guitar Hero adicional\n\nSe venden por lote o separado. Preguntar sin compromiso!!!!\n\nPor separado cada juego 5€",
+   "price": "5",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 17 Juegos para PS3",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Colección de 17 videojuegos para la consola PlayStation 3.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- F1 2011",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "f1 2011",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Midnight Club Los Angeles",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "midnight club los angeles",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- F1 Championship Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "f1 championship edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- F1 2012",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "f1 2012",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- FIFA 12",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 12",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- Virtua Fighter 5",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "virtua fighter 5",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "- Guitar Hero World Tour",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "guitar hero world tour",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "texto": "- NBA Live 09",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "nba live 09",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "texto": "- FIFA 13",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 13",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "texto": "- F1 2010",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "f1 2010",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "texto": "- PES 2009",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "pes 2009",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 13,
+     "texto": "- Medal of Honor Airborne",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "medal of honor airborne",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 14,
+     "texto": "- MotoGP 08",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "motogp 08",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 15,
+     "texto": "- Guitar Hero III Legends of Rock",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "guitar hero iii legends of rock",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 16,
+     "texto": "- MotorStorm",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "motorstorm",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 17,
+     "texto": "- PES 2008",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "pes 2008",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 18,
+     "texto": "- FIFA 11",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 11",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 19,
+     "texto": "- Disco de Guitar Hero adicional",
+     "clase": "duda",
+     "motivo": "disco adicional (accesorio o juego)",
+     "esperado": []
+    },
+    {
+     "n": 20,
+     "texto": "Se venden por lote o separado. Preguntar sin compromiso!!!!",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    },
+    {
+     "n": 21,
+     "texto": "Por separado cada juego 5€",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-004",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 5 juegos para Nintendo Switch",
+   "description": "Conjunto de cinco juegos en formato físico para Nintendo Switch.\nNo incluye el estuche de transporte rojo.\n\n- LEGO Los Increíbles\n- Monopoly\n- Dragon Quest Builders\n- Super Monkey Ball: Banana Blitz\n- Sonic Forces",
+   "price": "42.95",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 5 juegos para Nintendo Switch",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Conjunto de cinco juegos en formato físico para Nintendo Switch.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "No incluye el estuche de transporte rojo.",
+     "clase": "no_juego",
+     "motivo": "exclusion de accesorio",
+     "esperado": []
+    },
+    {
+     "n": 3,
+     "texto": "- LEGO Los Increíbles",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "lego los increibles",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Monopoly",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "monopoly",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Dragon Quest Builders",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "dragon quest builders",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Super Monkey Ball: Banana Blitz",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "super monkey ball banana blitz",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- Sonic Forces",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "sonic forces",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-005",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 12 Juegos para PS3 (PlayStation 3)",
+   "description": "Colección de doce juegos para la consola PlayStation 3. 30€ la unidad. Juegos de PS2 a 35€. En perfecto estado, solo un uso (para crear la ISO). \n\n- Pro Evolution Soccer 3 (PS2)\n- Pro Evolution Soccer 2 (PS2)\n- Red Dead Redemption\n- Infamous 2\n- Assassin's Creed II\n- Just Cause 2\n- 2010 FIFA World Cup South Africa\n- NBA Live 10\n- NHL 2K8\n- Killzone 2\n- Killzone 3\n- Uncharted 2: Among Thieves\n- Batman: Arkham Asylum",
+   "price": "30",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 12 Juegos para PS3 (PlayStation 3)",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Colección de doce juegos para la consola PlayStation 3. 30€ la unidad. Juegos de PS2 a 35€. En perfecto estado, solo un uso (para crear la ISO).",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Pro Evolution Soccer 3 (PS2)",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "pro evolution soccer 3",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Pro Evolution Soccer 2 (PS2)",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "pro evolution soccer 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Red Dead Redemption",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "red dead redemption",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Infamous 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "infamous 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Assassin's Creed II",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "assassin s creed ii",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- Just Cause 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "just cause 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "- 2010 FIFA World Cup South Africa",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "2010 fifa world cup south africa",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "texto": "- NBA Live 10",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "nba live 10",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "texto": "- NHL 2K8",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "nhl 2k8",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "texto": "- Killzone 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "killzone 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "texto": "- Killzone 3",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "killzone 3",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 13,
+     "texto": "- Uncharted 2: Among Thieves",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "uncharted 2 among thieves",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 14,
+     "texto": "- Batman: Arkham Asylum",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "batman arkham asylum",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-006",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 7 Juegos para PS4",
+   "description": "Colección de siete videojuegos para la consola PlayStation 4.\n\n- PES 2017 Pro Evolution Soccer\n- FIFA 18\n- Minecraft\n- Youtubers Life OMG!\n- Just Dance 2017\n- LEGO Worlds\n- NBA 2K17\n\n10€ cada uno. Todo el lote 60€",
+   "price": "10",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 7 Juegos para PS4",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Colección de siete videojuegos para la consola PlayStation 4.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- PES 2017 Pro Evolution Soccer",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "pes 2017 pro evolution soccer",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- FIFA 18",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 18",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Minecraft",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "minecraft",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Youtubers Life OMG!",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "youtubers life omg",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Just Dance 2017",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "just dance 2017",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- LEGO Worlds",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "lego worlds",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "- NBA 2K17",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "nba 2k17",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "texto": "10€ cada uno. Todo el lote 60€",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-007",
+   "disposicion_p2": "eligible",
+   "title": "Lote 6 Juegos Shooter para PS3",
+   "description": "Lote de 6 videojuegos de acción y disparos para la consola PlayStation 3.\n\n- Battlefield 4\n- Killzone 2\n- Resistance 2\n- SOCOM Confrontation\n- Resistance: Fall of Man\n- Uncharted 2: Among Thieves\nConjunto de ocho coches de metal en diversos colores y modelos.\nTodos en buen estado en general \nHacemos envios.\n\nMás productos de figuras, juegos, coleccionismo y más en nuestro perfil.",
+   "price": "19.95",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote 6 Juegos Shooter para PS3",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Lote de 6 videojuegos de acción y disparos para la consola PlayStation 3.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Battlefield 4",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "battlefield 4",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Killzone 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "killzone 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Resistance 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "resistance 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- SOCOM Confrontation",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "socom confrontation",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Resistance: Fall of Man",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "resistance fall of man",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- Uncharted 2: Among Thieves",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "uncharted 2 among thieves",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "Conjunto de ocho coches de metal en diversos colores y modelos.",
+     "clase": "no_juego",
+     "motivo": "otro producto",
+     "esperado": []
+    },
+    {
+     "n": 9,
+     "texto": "Todos en buen estado en general",
+     "clase": "no_juego",
+     "motivo": "estado",
+     "esperado": []
+    },
+    {
+     "n": 10,
+     "texto": "Hacemos envios.",
+     "clase": "no_juego",
+     "motivo": "logistica",
+     "esperado": []
+    },
+    {
+     "n": 11,
+     "texto": "Más productos de figuras, juegos, coleccionismo y más en nuestro perfil.",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-008",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 3 nuevos juegos para Nintendo Switch",
+   "description": "Conjunto de tres videojuegos para la consola Nintendo Switch. Todo es nuevo y desempaquetado \n\n- Cyberpunk 2077 Ultimate Edition\n- Metroid Prime 4 Beyond\n- Ravenswatch Legendary Edition\n¡No Mario!\n",
+   "price": "110",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 3 nuevos juegos para Nintendo Switch",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Conjunto de tres videojuegos para la consola Nintendo Switch. Todo es nuevo y desempaquetado",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Cyberpunk 2077 Ultimate Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "cyberpunk 2077 ultimate edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Metroid Prime 4 Beyond",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "metroid prime 4 beyond",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Ravenswatch Legendary Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "ravenswatch legendary edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "¡No Mario!",
+     "clase": "no_juego",
+     "motivo": "comentario",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-009",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote juegos PS4: GoW Ragnarök, TLOU 2, CoDWW2",
+   "description": "Vendo 3 juegos de PS4 en formato físico, con caja y en buen estado:\n\n• 20€ = God of War Ragnarök (se puede actualizar a la versión de PS5)\n• 13€ = The Last of Us Parte II\n• 7€ = Call of Duty WWII (completamente en castellano)\n\nPACK = 35€\n\nSe venden juntos o por separado. También funcionan en PS5 con lector de discos.",
+   "price": "35",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote juegos PS4: GoW Ragnarök, TLOU 2, CoDWW2",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Vendo 3 juegos de PS4 en formato físico, con caja y en buen estado:",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "• 20€ = God of War Ragnarök (se puede actualizar a la versión de PS5)",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "god of war ragnarok",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "• 13€ = The Last of Us Parte II",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "the last of us parte ii",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "• 7€ = Call of Duty WWII (completamente en castellano)",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "call of duty wwii",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "PACK = 35€",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    },
+    {
+     "n": 6,
+     "texto": "Se venden juntos o por separado. También funcionan en PS5 con lector de discos.",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-010",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 7 Juegos para Nintendo Switch",
+   "description": "Colección de siete videojuegos para la consola Nintendo Switch.\n\n- LEGO DC Super-Villanos\n- Spyro Reignited Trilogy\n- Minecraft\n- LEGO Marvel Super Heroes 2\n- Bakugan: Champions of Vestroia\n- Bakugan: Champions of Vestroia (edición alternativa)\n- Marvel Ultimate Alliance 3: The Black Order",
+   "price": "85",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 7 Juegos para Nintendo Switch",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Colección de siete videojuegos para la consola Nintendo Switch.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- LEGO DC Super-Villanos",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "lego dc super villanos",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Spyro Reignited Trilogy",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "spyro reignited trilogy",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Minecraft",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "minecraft",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- LEGO Marvel Super Heroes 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "lego marvel super heroes 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Bakugan: Champions of Vestroia",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "bakugan champions of vestroia",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- Bakugan: Champions of Vestroia (edición alternativa)",
+     "clase": "duda",
+     "motivo": "segunda copia de otra edicion (duplicado)",
+     "esperado": []
+    },
+    {
+     "n": 8,
+     "texto": "- Marvel Ultimate Alliance 3: The Black Order",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "marvel ultimate alliance 3 the black order",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-011",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote 2 Juegos Nintendo Switch",
+   "description": "Lote de dos juegos para Nintendo Switch, presentados en sus cajas originales.\n\n- Pikmin 1+2 -> Vendido\n- Pokémon Púrpura -> 31€\n- Luigi Mansion 3 (sin caràtula) -> 25€\n\nLos 2 juegos restantes por 52€. \n\n",
+   "price": "52",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote 2 Juegos Nintendo Switch",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Lote de dos juegos para Nintendo Switch, presentados en sus cajas originales.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Pikmin 1+2 -> Vendido",
+     "clase": "duda",
+     "motivo": "vendido (no forma parte de la venta)",
+     "esperado": []
+    },
+    {
+     "n": 3,
+     "texto": "- Pokémon Púrpura -> 31€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "pokemon purpura",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Luigi Mansion 3 (sin caràtula) -> 25€",
+     "clase": "duda",
+     "motivo": "riesgo de estado (la linea bloquea; fuera del calculo)",
+     "esperado": []
+    },
+    {
+     "n": 5,
+     "texto": "Los 2 juegos restantes por 52€.",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-012",
+   "disposicion_p2": "ignored",
+   "title": "Lote 3 Juegos PS4 (PlayStation 4)",
+   "description": "Lote de tres videojuegos para la consola PlayStation 4.\n\n- Arcadegeddon\n- Deus Ex: Mankind Divided\n- La LEGO Película: El Videojuego",
+   "price": "23",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote 3 Juegos PS4 (PlayStation 4)",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Lote de tres videojuegos para la consola PlayStation 4.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Arcadegeddon",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "arcadegeddon",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Deus Ex: Mankind Divided",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "deus ex mankind divided",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- La LEGO Película: El Videojuego",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "la lego pelicula el videojuego",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-013",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 5 juegos para PS3 (PlayStation 3)",
+   "description": "Lote de cinco videojuegos para la consola PlayStation 3. Versiones europeas.\n\n- Call of Duty 3 - sin manual\n- Resistance: Fall of Man - sin manual\n- Metal Gear Solid 4: Guns of the Patriots-  sin manual\n- BioShock\n- Fallout 3",
+   "price": "39.99",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 5 juegos para PS3 (PlayStation 3)",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Lote de cinco videojuegos para la consola PlayStation 3. Versiones europeas.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Call of Duty 3 - sin manual",
+     "clase": "duda",
+     "motivo": "riesgo de estado (la linea bloquea; fuera del calculo)",
+     "esperado": []
+    },
+    {
+     "n": 3,
+     "texto": "- Resistance: Fall of Man - sin manual",
+     "clase": "duda",
+     "motivo": "riesgo de estado (la linea bloquea; fuera del calculo)",
+     "esperado": []
+    },
+    {
+     "n": 4,
+     "texto": "- Metal Gear Solid 4: Guns of the Patriots-  sin manual",
+     "clase": "duda",
+     "motivo": "riesgo de estado (la linea bloquea; fuera del calculo)",
+     "esperado": []
+    },
+    {
+     "n": 5,
+     "texto": "- BioShock",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "bioshock",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Fallout 3",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fallout 3",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-014",
+   "disposicion_p2": "eligible",
+   "title": "Lote de 20 juegos para PS3",
+   "description": "Conjunto de 20 videojuegos para la consola PlayStation 3.\n\n- Lost Planet: Extreme Condition\n- Guitar Hero: World Tour\n- FIFA 08\n- Naruto Ultimate Ninja Storm\n- Street Fighter IV\n- Tekken 6\n- Medal of Honor Airborne\n- Resident Evil 5\n- Resident Evil 6\n- Colin McRae: DiRT\n- Army of Two\n- Batman: Arkham City\n- Batman: Arkham Asylum\n- Final Fantasy XIII-2\n- Gran Turismo 5\n- Metal Gear Solid 4: Guns of the Patriots\n- Naruto Shippuden Ultimate Ninja Storm 3\n- Borderlands 2\n- Army of Two: The 40th Day\n- Final Fantasy XIII",
+   "price": "90",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 20 juegos para PS3",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Conjunto de 20 videojuegos para la consola PlayStation 3.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Lost Planet: Extreme Condition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "lost planet extreme condition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Guitar Hero: World Tour",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "guitar hero world tour",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- FIFA 08",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 08",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Naruto Ultimate Ninja Storm",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "naruto ultimate ninja storm",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Street Fighter IV",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "street fighter iv",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- Tekken 6",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "tekken 6",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "- Medal of Honor Airborne",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "medal of honor airborne",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "texto": "- Resident Evil 5",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "resident evil 5",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "texto": "- Resident Evil 6",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "resident evil 6",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "texto": "- Colin McRae: DiRT",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "colin mcrae dirt",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "texto": "- Army of Two",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "army of two",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 13,
+     "texto": "- Batman: Arkham City",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "batman arkham city",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 14,
+     "texto": "- Batman: Arkham Asylum",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "batman arkham asylum",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 15,
+     "texto": "- Final Fantasy XIII-2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "final fantasy xiii 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 16,
+     "texto": "- Gran Turismo 5",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "gran turismo 5",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 17,
+     "texto": "- Metal Gear Solid 4: Guns of the Patriots",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "metal gear solid 4 guns of the patriots",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 18,
+     "texto": "- Naruto Shippuden Ultimate Ninja Storm 3",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "naruto shippuden ultimate ninja storm 3",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 19,
+     "texto": "- Borderlands 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "borderlands 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 20,
+     "texto": "- Army of Two: The 40th Day",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "army of two the 40th day",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 21,
+     "texto": "- Final Fantasy XIII",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "final fantasy xiii",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-015",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 8 Juegos PS4",
+   "description": "Lote de ocho videojuegos para PlayStation 4.\n\n- NBA 2K20\n- Horizon Zero Dawn Complete Edition\n- FIFA 22\n- Watch Dogs 2\n- Uncharted 4: El Desenlace del Ladrón\n- Fallout 76\n- Red Dead Redemption 2\n- Grand Theft Auto V Premium Edition",
+   "price": "40",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 8 Juegos PS4",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Lote de ocho videojuegos para PlayStation 4.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- NBA 2K20",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "nba 2k20",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Horizon Zero Dawn Complete Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "horizon zero dawn complete edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- FIFA 22",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 22",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Watch Dogs 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "watch dogs 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Uncharted 4: El Desenlace del Ladrón",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "uncharted 4 el desenlace del ladron",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- Fallout 76",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fallout 76",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "- Red Dead Redemption 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "red dead redemption 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "texto": "- Grand Theft Auto V Premium Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "grand theft auto v premium edition",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-016",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote juegos Xenoblade Chronicles - Nintendo Switch",
+   "description": "Pack de 2 juegos físicos para Nintendo Switch. Compatibles con Nintendo Switch 1, Lite, Oled y Nintendo Switch 2.\n\n📦 Contenido y detalles:\n  - Xenoblade Chronicles X Definitive Edition - PAL ESP. NUEVO y precintado de fábrica\n  - Xenoblade Chronicles 3 -  PAL EUR. Con su caja original. Comprobado y funcionando al 100%, buen estado de conservación, pines limpios y probados.\n  - Idiomas: multi idioma.\n\n📸 Las fotos muestran el estado real y exacto del producto en venta. Grabo todo el proceso de empaquetado.\n\n⚡️ Envío rápido en 24/48 horas y bien protegido.\n💬 Si tienes cualquier duda, escríbeme sin compromiso.",
+   "price": "67.5",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote juegos Xenoblade Chronicles - Nintendo Switch",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Pack de 2 juegos físicos para Nintendo Switch. Compatibles con Nintendo Switch 1, Lite, Oled y Nintendo Switch 2.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "📦 Contenido y detalles:",
+     "clase": "no_juego",
+     "motivo": "cabecera",
+     "esperado": []
+    },
+    {
+     "n": 3,
+     "texto": "- Xenoblade Chronicles X Definitive Edition - PAL ESP. NUEVO y precintado de fábrica",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "xenoblade chronicles x definitive edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Xenoblade Chronicles 3 -  PAL EUR. Con su caja original. Comprobado y funcionando al 100%, buen estado de conservación, pines limpios y probados.",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "xenoblade chronicles 3",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Idiomas: multi idioma.",
+     "clase": "no_juego",
+     "motivo": "idioma",
+     "esperado": []
+    },
+    {
+     "n": 6,
+     "texto": "📸 Las fotos muestran el estado real y exacto del producto en venta. Grabo todo el proceso de empaquetado.",
+     "clase": "no_juego",
+     "motivo": "fotos",
+     "esperado": []
+    },
+    {
+     "n": 7,
+     "texto": "⚡️ Envío rápido en 24/48 horas y bien protegido.",
+     "clase": "no_juego",
+     "motivo": "logistica",
+     "esperado": []
+    },
+    {
+     "n": 8,
+     "texto": "💬 Si tienes cualquier duda, escríbeme sin compromiso.",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-017",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 18 juegos para PS3",
+   "description": "Colección de 18 juegos para la consola PlayStation 3. Algunos en edición UK, otros ESP. Todos funcionan en cualquier PS3. Juegos en excelente estado guardados en vitrina. Para venta individual, consultar mi perfil. PRECIO NO NEGOCIABLE. \n\n- NBA 2K13\n- NBA 2K14\n- SBK Superbike World Championship\n- Just Cause 2\n- Race Driver Grid\n- NBA 2K7\n- Brink\n- Heavy Rain Move Edition\n- Sniper Elite V2\n- Stranglehold\n- Mirror's Edge\n- FIFA 11\n- Max Payne 3\n- Kane & Lynch Dog Days\n- Uncharted 2: Among Thieves\n- Dirt Showdown\n- Vancouver 2010\n- EA Sports Active 2",
+   "price": "55",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 18 juegos para PS3",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Colección de 18 juegos para la consola PlayStation 3. Algunos en edición UK, otros ESP. Todos funcionan en cualquier PS3. Juegos en excelente estado guardados en vitrina. Para venta individual, consultar mi perfil. PRECIO NO NEGOCIABLE.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- NBA 2K13",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "nba 2k13",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- NBA 2K14",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "nba 2k14",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- SBK Superbike World Championship",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "sbk superbike world championship",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Just Cause 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "just cause 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Race Driver Grid",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "race driver grid",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- NBA 2K7",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "nba 2k7",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "- Brink",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "brink",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "texto": "- Heavy Rain Move Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "heavy rain move edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "texto": "- Sniper Elite V2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "sniper elite v2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "texto": "- Stranglehold",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "stranglehold",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "texto": "- Mirror's Edge",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "mirror s edge",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 13,
+     "texto": "- FIFA 11",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 11",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 14,
+     "texto": "- Max Payne 3",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "max payne 3",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 15,
+     "texto": "- Kane & Lynch Dog Days",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "kane lynch dog days",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 16,
+     "texto": "- Uncharted 2: Among Thieves",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "uncharted 2 among thieves",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 17,
+     "texto": "- Dirt Showdown",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "dirt showdown",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 18,
+     "texto": "- Vancouver 2010",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "vancouver 2010",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 19,
+     "texto": "- EA Sports Active 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "ea sports active 2",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-018",
+   "disposicion_p2": "ignored",
+   "title": "Lote de consola y juegos",
+   "description": "Conjunto compuesto por una consola y varios juegos.\n\n- Incluye los títulos visibles en las imágenes.\n- nintendo con mando derecho  sin cargador",
+   "price": "70",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de consola y juegos",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Conjunto compuesto por una consola y varios juegos.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Incluye los títulos visibles en las imágenes.",
+     "clase": "no_juego",
+     "motivo": "contexto de fotos",
+     "esperado": []
+    },
+    {
+     "n": 3,
+     "texto": "- nintendo con mando derecho  sin cargador",
+     "clase": "no_juego",
+     "motivo": "consola",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-019",
+   "disposicion_p2": "eligible",
+   "title": "Lote de 24 Juegos para PS4",
+   "description": "Titulos:\nDays Gone\nTeenage Mutant Ninja Turtles \nHuman Fall Flat\nNumantia\nThe last of us\nLego Marvel super heroes\nAssassin's Creed Chronicle, Syndicate y Black Flag\nGrand Theft Auto V\nFIFA 20 y 23\nUFC 3 y 4\nWWE 2K20 y 2K22\nGran Turismo Sport\nLEGO Batman 3\nSpider-Man\nUncharted 4\nMinecraft\nGod of War III\nLego DC super villanos\nBatman el enemigo dentro\n\n\n",
+   "price": "100",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 24 Juegos para PS4",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Titulos:",
+     "clase": "no_juego",
+     "motivo": "cabecera",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "Days Gone",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "days gone",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "Teenage Mutant Ninja Turtles",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "teenage mutant ninja turtles",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "Human Fall Flat",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "human fall flat",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "Numantia",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "numantia",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "The last of us",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "the last of us",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "Lego Marvel super heroes",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "lego marvel super heroes",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "Assassin's Creed Chronicle, Syndicate y Black Flag",
+     "clase": "duda",
+     "motivo": "tres titulos con un prefijo compartido sin numerales (fuera de la regla)",
+     "esperado": []
+    },
+    {
+     "n": 9,
+     "texto": "Grand Theft Auto V",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "grand theft auto v",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "texto": "FIFA 20 y 23",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 20",
+       "copias": 1
+      },
+      {
+       "titulo": "fifa 23",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "texto": "UFC 3 y 4",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "ufc 3",
+       "copias": 1
+      },
+      {
+       "titulo": "ufc 4",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "texto": "WWE 2K20 y 2K22",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "wwe 2k20",
+       "copias": 1
+      },
+      {
+       "titulo": "wwe 2k22",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 13,
+     "texto": "Gran Turismo Sport",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "gran turismo sport",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 14,
+     "texto": "LEGO Batman 3",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "lego batman 3",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 15,
+     "texto": "Spider-Man",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "spider man",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 16,
+     "texto": "Uncharted 4",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "uncharted 4",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 17,
+     "texto": "Minecraft",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "minecraft",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 18,
+     "texto": "God of War III",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "god of war iii",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 19,
+     "texto": "Lego DC super villanos",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "lego dc super villanos",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 20,
+     "texto": "Batman el enemigo dentro",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "batman el enemigo dentro",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-020",
+   "disposicion_p2": "ignored",
+   "title": "Lote de 12 Juegos para Nintendo Switch",
+   "description": "Liquidación de 12 videojuegos para Nintendo Switch, todos en su caja original.\n\nWorld of Goo 2\nMoving Out 2\nAstérix & Obélix: Heroes\nLEGO Worlds\nOverpass\nV-Rally 4\nWRC 10\nCat Rescue Story\nThe Unicorn Princess\nKeyWe\nFarmer's Dynasty\nCore Keeper\n\nConsultar precio de cada juego en anuncios independientes.\n\n📦 Producto nuevo y precintado, tal como se muestra en las fotografías.\n\n✈️ Envíos a toda España con pago y envío por Wallapop.\n\nEntrega en [UBICACION] en mano de lunes a viernes por las tardes.\n\n🏷️ HASHTAGS:\n# playmobil lego star wars bomberos juego juguete bloques regalo niños niñas policía estación O",
+   "price": "12",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 12 Juegos para Nintendo Switch",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Liquidación de 12 videojuegos para Nintendo Switch, todos en su caja original.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "World of Goo 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "world of goo 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "Moving Out 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "moving out 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "Astérix & Obélix: Heroes",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "asterix obelix heroes",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "LEGO Worlds",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "lego worlds",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "Overpass",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "overpass",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "V-Rally 4",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "v rally 4",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "WRC 10",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "wrc 10",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "texto": "Cat Rescue Story",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "cat rescue story",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "texto": "The Unicorn Princess",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "the unicorn princess",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "texto": "KeyWe",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "keywe",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "texto": "Farmer's Dynasty",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "farmer s dynasty",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 13,
+     "texto": "Core Keeper",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "core keeper",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 14,
+     "texto": "Consultar precio de cada juego en anuncios independientes.",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    },
+    {
+     "n": 15,
+     "texto": "📦 Producto nuevo y precintado, tal como se muestra en las fotografías.",
+     "clase": "no_juego",
+     "motivo": "estado",
+     "esperado": []
+    },
+    {
+     "n": 16,
+     "texto": "✈️ Envíos a toda España con pago y envío por Wallapop.",
+     "clase": "no_juego",
+     "motivo": "logistica",
+     "esperado": []
+    },
+    {
+     "n": 17,
+     "texto": "Entrega en [UBICACION] en mano de lunes a viernes por las tardes.",
+     "clase": "no_juego",
+     "motivo": "logistica",
+     "esperado": []
+    },
+    {
+     "n": 18,
+     "texto": "🏷️ HASHTAGS:",
+     "clase": "no_juego",
+     "motivo": "cabecera",
+     "esperado": []
+    },
+    {
+     "n": 19,
+     "texto": "# playmobil lego star wars bomberos juego juguete bloques regalo niños niñas policía estación O",
+     "clase": "no_juego",
+     "motivo": "etiquetas",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-021",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 12 Juegos para Nintendo Switch",
+   "description": "Colección de 12 videojuegos para Nintendo Switch, con títulos variados para diferentes gustos.\n\n- Super Mario Bros. U Deluxe\n- Mario + Rabbids Kingdom Battle\n- Minecraft\n- Sonic Forces\n- FIFA 18\n- FIFA 19\n- WRC 9\n- Rayman Legends\n- Marvel Ultimate Alliance 3\n- 30 in 1 Game Collection\n- 30 in 1 Game Collection Vol. 2",
+   "price": "210",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 12 Juegos para Nintendo Switch",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Colección de 12 videojuegos para Nintendo Switch, con títulos variados para diferentes gustos.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Super Mario Bros. U Deluxe",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "super mario bros u deluxe",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Mario + Rabbids Kingdom Battle",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "mario rabbids kingdom battle",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Minecraft",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "minecraft",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Sonic Forces",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "sonic forces",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- FIFA 18",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 18",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- FIFA 19",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 19",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "- WRC 9",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "wrc 9",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "texto": "- Rayman Legends",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "rayman legends",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "texto": "- Marvel Ultimate Alliance 3",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "marvel ultimate alliance 3",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "texto": "- 30 in 1 Game Collection",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "30 in 1 game collection",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "texto": "- 30 in 1 Game Collection Vol. 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "30 in 1 game collection vol 2",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-022",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 23 Juegos para PlayStation 3 (PS3) 🇪🇦",
+   "description": "Colección de 22 títulos variados para la consola PlayStation 3.\n\nTodos completos menos 2, leer lista.\n\n- SingStar Vol. 2\n- SingStar\n- FIFA 10 x 2\n- Gran Turismo 5\n- Formula One Championship Edition\n- ModNation Racers\n- FIFA 15\n- Grand Theft Auto IV (Con Mapa sin Manual)\n- Sports Champions\n- Ahora Tú Tienes El Control Real (Sin manual)\n- Assassin's Creed\n- Call of Duty Ghosts\n- Pro Evolution Soccer 2010\n- Need for Speed Undercover\n- FIFA 13\n- Battlefield 4\n- PlayStation All-Stars Battle Royale\n- TNA iMPACT! Total Nonstop Action Wrestling\n- SBK 09\n- WWE SmackDown vs. Raw 2009\n- James Cameron's AVATAR: El Videojuego\n\nLote barato play",
+   "price": "80",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 23 Juegos para PlayStation 3 (PS3) 🇪🇦",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Colección de 22 títulos variados para la consola PlayStation 3.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "Todos completos menos 2, leer lista.",
+     "clase": "no_juego",
+     "motivo": "estado",
+     "esperado": []
+    },
+    {
+     "n": 3,
+     "texto": "- SingStar Vol. 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "singstar vol 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- SingStar",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "singstar",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- FIFA 10 x 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 10",
+       "copias": 2
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Gran Turismo 5",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "gran turismo 5",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- Formula One Championship Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "formula one championship edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "- ModNation Racers",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "modnation racers",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "texto": "- FIFA 15",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 15",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "texto": "- Grand Theft Auto IV (Con Mapa sin Manual)",
+     "clase": "duda",
+     "motivo": "riesgo de estado (la linea bloquea; fuera del calculo)",
+     "esperado": []
+    },
+    {
+     "n": 11,
+     "texto": "- Sports Champions",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "sports champions",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "texto": "- Ahora Tú Tienes El Control Real (Sin manual)",
+     "clase": "duda",
+     "motivo": "riesgo de estado (la linea bloquea; fuera del calculo)",
+     "esperado": []
+    },
+    {
+     "n": 13,
+     "texto": "- Assassin's Creed",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "assassin s creed",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 14,
+     "texto": "- Call of Duty Ghosts",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "call of duty ghosts",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 15,
+     "texto": "- Pro Evolution Soccer 2010",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "pro evolution soccer 2010",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 16,
+     "texto": "- Need for Speed Undercover",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "need for speed undercover",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 17,
+     "texto": "- FIFA 13",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 13",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 18,
+     "texto": "- Battlefield 4",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "battlefield 4",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 19,
+     "texto": "- PlayStation All-Stars Battle Royale",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "playstation all stars battle royale",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 20,
+     "texto": "- TNA iMPACT! Total Nonstop Action Wrestling",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "tna impact total nonstop action wrestling",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 21,
+     "texto": "- SBK 09",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "sbk 09",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 22,
+     "texto": "- WWE SmackDown vs. Raw 2009",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "wwe smackdown vs raw 2009",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 23,
+     "texto": "- James Cameron's AVATAR: El Videojuego",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "james cameron s avatar el videojuego",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 24,
+     "texto": "Lote barato play",
+     "clase": "no_juego",
+     "motivo": "comentario",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-023",
+   "disposicion_p2": "ignored",
+   "title": "Lote de 4 Juegos para PS4",
+   "description": "Conjunto de cuatro videojuegos para la consola PlayStation 4.\n\n- The Outer Worlds (Precintado)\n- Intenciones Ocultas\n- Everybody's Golf (Precintado)\n- Rise of the Tomb Raider: 20º Aniversario (Precintado)",
+   "price": "40",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 4 Juegos para PS4",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Conjunto de cuatro videojuegos para la consola PlayStation 4.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- The Outer Worlds (Precintado)",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "the outer worlds",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Intenciones Ocultas",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "intenciones ocultas",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Everybody's Golf (Precintado)",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "everybody s golf",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Rise of the Tomb Raider: 20º Aniversario (Precintado)",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "rise of the tomb raider 20o aniversario",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-024",
+   "disposicion_p2": "ignored",
+   "title": "PS4 (PlayStation 4) + 8 juegos",
+   "description": "Consola PlayStation 4 en color negro, con un diseño estilizado y compacto.\n\n- Incluye 2 mandos. ( hay que limpiarlos por dentro)\n- Mando nuevo a estrenar\n- Lote de 8 juegos.",
+   "price": "180",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "PS4 (PlayStation 4) + 8 juegos",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Consola PlayStation 4 en color negro, con un diseño estilizado y compacto.",
+     "clase": "no_juego",
+     "motivo": "consola",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Incluye 2 mandos. ( hay que limpiarlos por dentro)",
+     "clase": "no_juego",
+     "motivo": "accesorio",
+     "esperado": []
+    },
+    {
+     "n": 3,
+     "texto": "- Mando nuevo a estrenar",
+     "clase": "no_juego",
+     "motivo": "accesorio",
+     "esperado": []
+    },
+    {
+     "n": 4,
+     "texto": "- Lote de 8 juegos.",
+     "clase": "no_juego",
+     "motivo": "recuento",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-025",
+   "disposicion_p2": "ignored",
+   "title": "Lote 4 juegos PS4",
+   "description": "Vendo lote de 4 videojuegos originales para PlayStation 4.\n\nIncluye:\n\n* Resident Evil 5\n* Star Wars Jedi: Fallen Order\n* ARK: Survival Evolved\n* Saints Row Day One Edition\n\nSe venden juntos, pero tambien puedo vender por separado\n\nIncluyen sus cajas originales. Presentan algunos signos normales de uso en el exterior, visibles en las fotografías.\n\nPrecio por el lote completo: 30 €.\n\n¡Cualquier duda, preguntad sin compromiso!\n",
+   "price": "30",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote 4 juegos PS4",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Vendo lote de 4 videojuegos originales para PlayStation 4.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "Incluye:",
+     "clase": "no_juego",
+     "motivo": "cabecera",
+     "esperado": []
+    },
+    {
+     "n": 3,
+     "texto": "* Resident Evil 5",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "resident evil 5",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "* Star Wars Jedi: Fallen Order",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "star wars jedi fallen order",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "* ARK: Survival Evolved",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "ark survival evolved",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "* Saints Row Day One Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "saints row day one edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "Se venden juntos, pero tambien puedo vender por separado",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    },
+    {
+     "n": 8,
+     "texto": "Incluyen sus cajas originales. Presentan algunos signos normales de uso en el exterior, visibles en las fotografías.",
+     "clase": "no_juego",
+     "motivo": "estado",
+     "esperado": []
+    },
+    {
+     "n": 9,
+     "texto": "Precio por el lote completo: 30 €.",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    },
+    {
+     "n": 10,
+     "texto": "¡Cualquier duda, preguntad sin compromiso!",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-026",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 12 Juegos para PS4",
+   "description": "Colección de doce juegos para PlayStation 4.\n\n\n- EA Sports FC 24 18€\n- Assassin's Creed Syndicate 14€\n- The Crew Wild Run Edition 12€\n- Plants vs. Zombies: Battle for Neighborville 18€\n- John Wick Hex 20€\n- LEGO Star Wars: La Saga Skywalker 18€\n- FIFA 23 8€\n- FIFA 20 5€\n- FIFA 19 5€\n- Just Dance 2019 12€\n- Call of Duty: Modern Warfare 15€",
+   "price": "120",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 12 Juegos para PS4",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Colección de doce juegos para PlayStation 4.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- EA Sports FC 24 18€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "ea sports fc 24",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Assassin's Creed Syndicate 14€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "assassin s creed syndicate",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- The Crew Wild Run Edition 12€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "the crew wild run edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Plants vs. Zombies: Battle for Neighborville 18€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "plants vs zombies battle for neighborville",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- John Wick Hex 20€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "john wick hex",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- LEGO Star Wars: La Saga Skywalker 18€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "lego star wars la saga skywalker",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "- FIFA 23 8€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 23",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "texto": "- FIFA 20 5€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 20",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "texto": "- FIFA 19 5€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 19",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "texto": "- Just Dance 2019 12€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "just dance 2019",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "texto": "- Call of Duty: Modern Warfare 15€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "call of duty modern warfare",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-027",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote 4 Juegos prensa PlayStation 3",
+   "description": "Conjunto de cuatro juegos para la consola PlayStation 3. Son versiones normales que contienen el juego completo. PRECIO NO NEGOCIABLE.\n\n- NBA 2K11\n- MotoGP 13\n- De Blob 2\n- Apache Air Assault",
+   "price": "11",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote 4 Juegos prensa PlayStation 3",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Conjunto de cuatro juegos para la consola PlayStation 3. Son versiones normales que contienen el juego completo. PRECIO NO NEGOCIABLE.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- NBA 2K11",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "nba 2k11",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- MotoGP 13",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "motogp 13",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- De Blob 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "de blob 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Apache Air Assault",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "apache air assault",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-028",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 16 Juegos para PlayStation 3 (PS3)",
+   "description": "Colección de 16 videojuegos para la consola PlayStation 3.\n\n- Transformers: La Venganza\n- Guitar Hero III: Legends of Rock\n- Cabela's Dangerous Hunts 2009\n- FIFA 09\n- Top Spin 4\n- The Shoot\n- Gran Turismo 6\n- PES 2011\n- Time Crisis 4\n- Hunter's Trophy\n- The Elder Scrolls IV: Oblivion\n- Dragon Age: Origins\n- Sports Champions\n- Killzone 2\n- Command & Conquer: Red Alert 3\n- Red Dead Redemption: Undead Nightmare",
+   "price": "80",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 16 Juegos para PlayStation 3 (PS3)",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Colección de 16 videojuegos para la consola PlayStation 3.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Transformers: La Venganza",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "transformers la venganza",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Guitar Hero III: Legends of Rock",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "guitar hero iii legends of rock",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Cabela's Dangerous Hunts 2009",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "cabela s dangerous hunts 2009",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- FIFA 09",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 09",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Top Spin 4",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "top spin 4",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- The Shoot",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "the shoot",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "- Gran Turismo 6",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "gran turismo 6",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "texto": "- PES 2011",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "pes 2011",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "texto": "- Time Crisis 4",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "time crisis 4",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "texto": "- Hunter's Trophy",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "hunter s trophy",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "texto": "- The Elder Scrolls IV: Oblivion",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "the elder scrolls iv oblivion",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 13,
+     "texto": "- Dragon Age: Origins",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "dragon age origins",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 14,
+     "texto": "- Sports Champions",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "sports champions",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 15,
+     "texto": "- Killzone 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "killzone 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 16,
+     "texto": "- Command & Conquer: Red Alert 3",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "command conquer red alert 3",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 17,
+     "texto": "- Red Dead Redemption: Undead Nightmare",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "red dead redemption undead nightmare",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-029",
+   "disposicion_p2": "eligible",
+   "title": "Lote de 5 Juegos para PS3 (PlayStation 3)",
+   "description": "Conjunto de cinco videojuegos para la consola PlayStation 3.\n\nEnvíos rápidos por Inpost o Correos y bien protegidos! Hago precio por lotes, no dudes en hablarme😁\n\n- El Señor de los Anillos: La Guerra del Norte\n- Midnight Club: Los Angeles\n- Heavy Rain \n-Final fantasy XIII ( manual)\n-Obliblion IV (mapa y manual)",
+   "price": "25",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 5 Juegos para PS3 (PlayStation 3)",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Conjunto de cinco videojuegos para la consola PlayStation 3.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "Envíos rápidos por Inpost o Correos y bien protegidos! Hago precio por lotes, no dudes en hablarme😁",
+     "clase": "no_juego",
+     "motivo": "logistica",
+     "esperado": []
+    },
+    {
+     "n": 3,
+     "texto": "- El Señor de los Anillos: La Guerra del Norte",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "el senor de los anillos la guerra del norte",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Midnight Club: Los Angeles",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "midnight club los angeles",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Heavy Rain",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "heavy rain",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "-Final fantasy XIII ( manual)",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "final fantasy xiii",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "-Obliblion IV (mapa y manual)",
+     "clase": "duda",
+     "motivo": "falta de ortografia ('Obliblion')",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-030",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote 4 juegos Nintendo Switch Variados",
+   "description": "Lote de 4 juegos originales para Nintendo Switch:\n\n- Mario + Rabbids Kingdom Battle\n- Splatoon 2\n- EA Sports FC 24\n- UglyDolls: Una aventura imperfecta\n\nSe venden sin caja, únicamente los cartuchos.\n\nPack variado de aventura, acción, estrategia y fútbol.\n\nSe realiza envío bien protegido.",
+   "price": "29.9",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote 4 juegos Nintendo Switch Variados",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Lote de 4 juegos originales para Nintendo Switch:",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Mario + Rabbids Kingdom Battle",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "mario rabbids kingdom battle",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Splatoon 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "splatoon 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- EA Sports FC 24",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "ea sports fc 24",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- UglyDolls: Una aventura imperfecta",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "uglydolls una aventura imperfecta",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "Se venden sin caja, únicamente los cartuchos.",
+     "clase": "no_juego",
+     "motivo": "riesgo (sin caja)",
+     "esperado": []
+    },
+    {
+     "n": 7,
+     "texto": "Pack variado de aventura, acción, estrategia y fútbol.",
+     "clase": "no_juego",
+     "motivo": "comentario",
+     "esperado": []
+    },
+    {
+     "n": 8,
+     "texto": "Se realiza envío bien protegido.",
+     "clase": "no_juego",
+     "motivo": "logistica",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-031",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote Nintendo Switch",
+   "description": "El lote incluye:\n\n- 4uds de soportes para Switch 1 color rojo (12juegos/ud)\n\n- 3uds de soportes para Switch 2 color rojo (12 juegos/ud)\n\n- 3ud soporte PS5 Blanco (10juegos/ud)\n\n- 1 ud soporte Arcade para Nintendo Switch 2. Color negro, laterales Rosa, letras y logo Blanco.\n\n",
+   "price": "70",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote Nintendo Switch",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "El lote incluye:",
+     "clase": "no_juego",
+     "motivo": "cabecera",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- 4uds de soportes para Switch 1 color rojo (12juegos/ud)",
+     "clase": "no_juego",
+     "motivo": "accesorio",
+     "esperado": []
+    },
+    {
+     "n": 3,
+     "texto": "- 3uds de soportes para Switch 2 color rojo (12 juegos/ud)",
+     "clase": "no_juego",
+     "motivo": "accesorio",
+     "esperado": []
+    },
+    {
+     "n": 4,
+     "texto": "- 3ud soporte PS5 Blanco (10juegos/ud)",
+     "clase": "no_juego",
+     "motivo": "accesorio",
+     "esperado": []
+    },
+    {
+     "n": 5,
+     "texto": "- 1 ud soporte Arcade para Nintendo Switch 2. Color negro, laterales Rosa, letras y logo Blanco.",
+     "clase": "no_juego",
+     "motivo": "accesorio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-032",
+   "disposicion_p2": "ignored",
+   "title": "Lote de 5 Juegos para PS4",
+   "description": "Conjunto de cinco videojuegos para la consola PlayStation 4.\n\n- Spyro Reignited Trilogy (16 euros)\n- Los Sims 4 (9 euros)\n- Call of Duty: Infinite Warfare (9 euros)\n- Plants vs. Zombies: Garden Warfare (7 euros)",
+   "price": "7",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 5 Juegos para PS4",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Conjunto de cinco videojuegos para la consola PlayStation 4.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Spyro Reignited Trilogy (16 euros)",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "spyro reignited trilogy",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Los Sims 4 (9 euros)",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "los sims 4",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Call of Duty: Infinite Warfare (9 euros)",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "call of duty infinite warfare",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Plants vs. Zombies: Garden Warfare (7 euros)",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "plants vs zombies garden warfare",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-033",
+   "disposicion_p2": "eligible",
+   "title": "Lote de 5 Juegos para Nintendo Switch",
+   "description": "Conjunto de seis videojuegos para la consola Nintendo Switch.\n\n- Super Mario Bros. Wonder\n- Mario Kart 8 Deluxe\n- Donkey Kong Country: Tropical Freeze\n- Splatoon 3\n- Kao the Kangaroo\n- LEGO Marvel Super Heroes 2",
+   "price": "100",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 5 Juegos para Nintendo Switch",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Conjunto de seis videojuegos para la consola Nintendo Switch.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Super Mario Bros. Wonder",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "super mario bros wonder",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Mario Kart 8 Deluxe",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "mario kart 8 deluxe",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Donkey Kong Country: Tropical Freeze",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "donkey kong country tropical freeze",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Splatoon 3",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "splatoon 3",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Kao the Kangaroo",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "kao the kangaroo",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- LEGO Marvel Super Heroes 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "lego marvel super heroes 2",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-034",
+   "disposicion_p2": "ignored",
+   "title": "Lote 3 Juegos PS4",
+   "description": "Conjunto de tres videojuegos para la consola PlayStation 4.\n\n- Driveclub\n- Tomb Raider: Definitive Edition\n- Call of Duty: WWII",
+   "price": "25",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote 3 Juegos PS4",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Conjunto de tres videojuegos para la consola PlayStation 4.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Driveclub",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "driveclub",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Tomb Raider: Definitive Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "tomb raider definitive edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Call of Duty: WWII",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "call of duty wwii",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-035",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 12 Juegos para PS3 (PlayStation 3)",
+   "description": "⚠️ IMPORTANTE: El precio de 6 € es orientativo por juego suelto (NO son 6 € por los 12 juntos). Pregunta por el que te interese o por varios y hacemos precio.\nTengo estos 12 videojuegos originales para PlayStation 3 (PS3) en versión PAL España disponibles para vender:\nTítulos disponibles:\n• Grand Theft Auto V (GTA 5)\n• Gran Turismo 5\n• Gran Turismo 6\n• Assassin's Creed\n• Assassin's Creed IV: Black Flag\n• Call of Duty: Modern Warfare 2\n• Battlefield 3: Premium Edition\n• Resistance: Fall of Man\n• L.A. Noire\n• Need for Speed: Hot Pursuit\n• MotorStorm\n• SingStar + Dance",
+   "price": "6",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 12 Juegos para PS3 (PlayStation 3)",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "⚠️ IMPORTANTE: El precio de 6 € es orientativo por juego suelto (NO son 6 € por los 12 juntos). Pregunta por el que te interese o por varios y hacemos precio.",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "Tengo estos 12 videojuegos originales para PlayStation 3 (PS3) en versión PAL España disponibles para vender:",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 3,
+     "texto": "Títulos disponibles:",
+     "clase": "no_juego",
+     "motivo": "cabecera",
+     "esperado": []
+    },
+    {
+     "n": 4,
+     "texto": "• Grand Theft Auto V (GTA 5)",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "grand theft auto v",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "• Gran Turismo 5",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "gran turismo 5",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "• Gran Turismo 6",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "gran turismo 6",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "• Assassin's Creed",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "assassin s creed",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "• Assassin's Creed IV: Black Flag",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "assassin s creed iv black flag",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "texto": "• Call of Duty: Modern Warfare 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "call of duty modern warfare 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "texto": "• Battlefield 3: Premium Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "battlefield 3 premium edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "texto": "• Resistance: Fall of Man",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "resistance fall of man",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "texto": "• L.A. Noire",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "l a noire",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 13,
+     "texto": "• Need for Speed: Hot Pursuit",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "need for speed hot pursuit",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 14,
+     "texto": "• MotorStorm",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "motorstorm",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 15,
+     "texto": "• SingStar + Dance",
+     "clase": "duda",
+     "motivo": "'+' dentro de un titulo o dos productos",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-036",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 8 Juegos para Nintendo Switch",
+   "description": "Conjunto de nueve videojuegos para la consola Nintendo Switch.\n- Splatoon 2 20€\n- FIFA 19 Champions Edition 15€\n- 1-2-Switch 25€\n- Just Dance 2017 15€\n- Let's Sing 11 15€\n- Bob Esponja: Battle for Bikini Bottom Rehydrated 25€\n- FIFA 22 Legacy Edition 20€\n-Minecraft 25€\nPrecio por separado",
+   "price": "120",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 8 Juegos para Nintendo Switch",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Conjunto de nueve videojuegos para la consola Nintendo Switch.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Splatoon 2 20€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "splatoon 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- FIFA 19 Champions Edition 15€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 19 champions edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- 1-2-Switch 25€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "1 2 switch",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Just Dance 2017 15€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "just dance 2017",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Let's Sing 11 15€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "let s sing 11",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- Bob Esponja: Battle for Bikini Bottom Rehydrated 25€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "bob esponja battle for bikini bottom rehydrated",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "- FIFA 22 Legacy Edition 20€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 22 legacy edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "texto": "-Minecraft 25€",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "minecraft",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "texto": "Precio por separado",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-037",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote 6 Juegos Nintendo Switch 30 cada uno",
+   "description": "Selección de seis juegos para Nintendo Switch, incluyendo un título en formato físico con su caja original.\n\n- Dark Souls Remastered\n- Mario Kart 8 Deluxe\n- Super Mario Odyssey\n- Super Mario Party\n- Mario & Luigi: Bowser's Inside Story + Bowser Jr.'s Journey\n- New Super Mario Bros. U Deluxe",
+   "price": "30",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote 6 Juegos Nintendo Switch 30 cada uno",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Selección de seis juegos para Nintendo Switch, incluyendo un título en formato físico con su caja original.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Dark Souls Remastered",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "dark souls remastered",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Mario Kart 8 Deluxe",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "mario kart 8 deluxe",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Super Mario Odyssey",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "super mario odyssey",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Super Mario Party",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "super mario party",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Mario & Luigi: Bowser's Inside Story + Bowser Jr.'s Journey",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "mario luigi bowser s inside story bowser jr s journey",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- New Super Mario Bros. U Deluxe",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "new super mario bros u deluxe",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-038",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 4 Juegos PS4 (PlayStation 4)",
+   "description": "Conjunto de cuatro videojuegos para la consola PlayStation 4.\n\n- Batman: Arkham Knight\n- Tom Clancy's Rainbow Six Siege Advanced Edition\n- Star Wars Battlefront\n- Gran Turismo Sport\nEl precio es unidad dependiendo cual",
+   "price": "10",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 4 Juegos PS4 (PlayStation 4)",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Conjunto de cuatro videojuegos para la consola PlayStation 4.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Batman: Arkham Knight",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "batman arkham knight",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Tom Clancy's Rainbow Six Siege Advanced Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "tom clancy s rainbow six siege advanced edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Star Wars Battlefront",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "star wars battlefront",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Gran Turismo Sport",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "gran turismo sport",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "El precio es unidad dependiendo cual",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-039",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote 3 juegos PlayStation move para Ps3",
+   "description": "Lote 3 videojuegos PlayStation Move para la consola PlayStation 3, en su carátula original con manual (Folleto) \n1 de ellos precintado\n\n-Start the party (precintado)\n-Heroes \n-Disque decouverte\n\nEn buen estado general. Hacemos envíos.\nPodemos hacer lotes para ahorrar en el envío.\nMás juegos, lotes, wii, nintendo, ds, dsi, 2ds, 3ds, play, xbox, coleccionables y mucho más en nuestro perfil",
+   "price": "7.95",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote 3 juegos PlayStation move para Ps3",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Lote 3 videojuegos PlayStation Move para la consola PlayStation 3, en su carátula original con manual (Folleto)",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "1 de ellos precintado",
+     "clase": "no_juego",
+     "motivo": "estado",
+     "esperado": []
+    },
+    {
+     "n": 3,
+     "texto": "-Start the party (precintado)",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "start the party",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "-Heroes",
+     "clase": "duda",
+     "motivo": "titulo incompleto ('Heroes')",
+     "esperado": []
+    },
+    {
+     "n": 5,
+     "texto": "-Disque decouverte",
+     "clase": "duda",
+     "motivo": "disco de demostracion",
+     "esperado": []
+    },
+    {
+     "n": 6,
+     "texto": "En buen estado general. Hacemos envíos.",
+     "clase": "no_juego",
+     "motivo": "estado",
+     "esperado": []
+    },
+    {
+     "n": 7,
+     "texto": "Podemos hacer lotes para ahorrar en el envío.",
+     "clase": "no_juego",
+     "motivo": "logistica",
+     "esperado": []
+    },
+    {
+     "n": 8,
+     "texto": "Más juegos, lotes, wii, nintendo, ds, dsi, 2ds, 3ds, play, xbox, coleccionables y mucho más en nuestro perfil",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-040",
+   "disposicion_p2": "ignored",
+   "title": "Lote de 10 Juegos para PS4",
+   "description": "Conjunto de diez videojuegos para la consola PlayStation 4.\n\n- Carmageddon Max Damage\n- Homefront The Revolution\n- Rainbow Six Siege\n- The Division\n- Far Cry 4\n- Need for Speed Rivals\n- The Evil Within\n- Trackmania Turbo\n- WipEout Omega Collection\n- Batman Arkham Knight\n-tambien se venden separados",
+   "price": "115",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 10 Juegos para PS4",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Conjunto de diez videojuegos para la consola PlayStation 4.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Carmageddon Max Damage",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "carmageddon max damage",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Homefront The Revolution",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "homefront the revolution",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Rainbow Six Siege",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "rainbow six siege",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- The Division",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "the division",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Far Cry 4",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "far cry 4",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- Need for Speed Rivals",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "need for speed rivals",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "- The Evil Within",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "the evil within",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "texto": "- Trackmania Turbo",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "trackmania turbo",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "texto": "- WipEout Omega Collection",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "wipeout omega collection",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "texto": "- Batman Arkham Knight",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "batman arkham knight",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "texto": "-tambien se venden separados",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-041",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 7 Juegos para PlayStation 4 (PS4)",
+   "description": "Colección de siete videojuegos para la consola PlayStation 4.\n\n- The Last Guardian\n- Battleborn\n- Just Dance 2017\n- Watch Dogs 2 (Deluxe Edition)\n- FIFA 19\n- Far Cry Primal\n- Los Sims 4",
+   "price": "39",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 7 Juegos para PlayStation 4 (PS4)",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Colección de siete videojuegos para la consola PlayStation 4.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- The Last Guardian",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "the last guardian",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Battleborn",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "battleborn",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Just Dance 2017",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "just dance 2017",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Watch Dogs 2 (Deluxe Edition)",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "watch dogs 2 deluxe edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- FIFA 19",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 19",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- Far Cry Primal",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "far cry primal",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "- Los Sims 4",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "los sims 4",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-042",
+   "disposicion_p2": "ignored",
+   "title": "Lote de Juegos para PS3",
+   "description": "Juegos en perfecto estado. Probados y funcionando.\n-Cada juego 5€ \nTodos 15€\n-Todos Pal España\nPreguntad sin compromiso, se hacen lotes",
+   "price": "15",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de Juegos para PS3",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Juegos en perfecto estado. Probados y funcionando.",
+     "clase": "no_juego",
+     "motivo": "estado",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "-Cada juego 5€",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    },
+    {
+     "n": 3,
+     "texto": "Todos 15€",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    },
+    {
+     "n": 4,
+     "texto": "-Todos Pal España",
+     "clase": "no_juego",
+     "motivo": "idioma",
+     "esperado": []
+    },
+    {
+     "n": 5,
+     "texto": "Preguntad sin compromiso, se hacen lotes",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-043",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 4 Juegos para PS3",
+   "description": "Conjunto de cuatro videojuegos para la consola PlayStation 3.\n\n- Crysis 2\n- L.A. Noire\n- MotorStorm\n- Shaun White Snowboarding",
+   "price": "12",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 4 Juegos para PS3",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Conjunto de cuatro videojuegos para la consola PlayStation 3.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Crysis 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "crysis 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- L.A. Noire",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "l a noire",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- MotorStorm",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "motorstorm",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Shaun White Snowboarding",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "shaun white snowboarding",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-044",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 4 Juegos para PS4",
+   "description": "Conjunto de cuatro juegos para la consola PlayStation 4.\n\n- Call of Duty: Modern Warfare\n- God of War Remasterizado\n- Call of Duty: Infinite Warfare\n- Spider-Man",
+   "price": "15",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 4 Juegos para PS4",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Conjunto de cuatro juegos para la consola PlayStation 4.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Call of Duty: Modern Warfare",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "call of duty modern warfare",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- God of War Remasterizado",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "god of war remasterizado",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Call of Duty: Infinite Warfare",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "call of duty infinite warfare",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Spider-Man",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "spider man",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-045",
+   "disposicion_p2": "eligible",
+   "title": "Lote de 9 Juegos para PS4 (PlayStation 4)",
+   "description": "Colección de nueve títulos para PlayStation 4 con géneros variados.\n\n- Bound by Flame\n- Dragon Age: Inquisition\n- Immortals Fenyx Rising\n- Elden Ring\n- Grand Theft Auto V\n- Uncharted: The Nathan Drake Collection\n- Star Wars Jedi: Fallen Order\n- Batman: Arkham Knight\n- The Last of Us Remastered",
+   "price": "59.99",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 9 Juegos para PS4 (PlayStation 4)",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Colección de nueve títulos para PlayStation 4 con géneros variados.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Bound by Flame",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "bound by flame",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Dragon Age: Inquisition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "dragon age inquisition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Immortals Fenyx Rising",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "immortals fenyx rising",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Elden Ring",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "elden ring",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Grand Theft Auto V",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "grand theft auto v",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- Uncharted: The Nathan Drake Collection",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "uncharted the nathan drake collection",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "- Star Wars Jedi: Fallen Order",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "star wars jedi fallen order",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "texto": "- Batman: Arkham Knight",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "batman arkham knight",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "texto": "- The Last of Us Remastered",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "the last of us remastered",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-046",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote 4 juegos switch",
+   "description": "Conjunto de cuatro juegos para Nintendo Switch.\n\n- My Universe: School Teacher\n- The Sisters: Party of the Year\n- My Universe: Cooking Star Restaurant\n- My Unicorn Princess\n- Solo cartuchos\n\nTags : xbox xboxone xbox360  series videojuego juego 360 one series  pal pack lote ps4 ps5 Nintendo switch Zelda mario bayoneta cuphead bros metroid wonder Luigi's hades persona 5",
+   "price": "30",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote 4 juegos switch",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Conjunto de cuatro juegos para Nintendo Switch.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- My Universe: School Teacher",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "my universe school teacher",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- The Sisters: Party of the Year",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "the sisters party of the year",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- My Universe: Cooking Star Restaurant",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "my universe cooking star restaurant",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- My Unicorn Princess",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "my unicorn princess",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Solo cartuchos",
+     "clase": "no_juego",
+     "motivo": "riesgo (solo cartuchos)",
+     "esperado": []
+    },
+    {
+     "n": 7,
+     "texto": "Tags : xbox xboxone xbox360  series videojuego juego 360 one series  pal pack lote ps4 ps5 Nintendo switch Zelda mario bayoneta cuphead bros metroid wonder Luigi's hades persona 5",
+     "clase": "no_juego",
+     "motivo": "etiquetas",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-047",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote 2 Resistance para Ps3",
+   "description": "Lote 2 videojuego Resistance para la consola PlayStation 3\n\n- Resistance: Fall of Man\n- Resistance 2 (Edición Platinum)\n\nEn buen estado general. Hacemos envíos.\n\nPodemos hacer lotes para ahorrar en el envío.\n\nMás juegos, lotes, wii, nintendo, ds, dsi, 2ds, 3ds, play, xbox, coleccionables y mucho más en nuestro perfil\n\n",
+   "price": "5.95",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote 2 Resistance para Ps3",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Lote 2 videojuego Resistance para la consola PlayStation 3",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Resistance: Fall of Man",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "resistance fall of man",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Resistance 2 (Edición Platinum)",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "resistance 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "En buen estado general. Hacemos envíos.",
+     "clase": "no_juego",
+     "motivo": "estado",
+     "esperado": []
+    },
+    {
+     "n": 5,
+     "texto": "Podemos hacer lotes para ahorrar en el envío.",
+     "clase": "no_juego",
+     "motivo": "logistica",
+     "esperado": []
+    },
+    {
+     "n": 6,
+     "texto": "Más juegos, lotes, wii, nintendo, ds, dsi, 2ds, 3ds, play, xbox, coleccionables y mucho más en nuestro perfil",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-048",
+   "disposicion_p2": "eligible",
+   "title": "Lote de 4 Juegos PS3",
+   "description": "Lote de cuatro videojuegos para la consola PlayStation 3.\n\n- Resistance: Fall of Man\n- Resistance 2\n- Army of Two: The 40th Day\n- Tom Clancy's Rainbow Six Vegas",
+   "price": "13",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 4 Juegos PS3",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Lote de cuatro videojuegos para la consola PlayStation 3.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Resistance: Fall of Man",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "resistance fall of man",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Resistance 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "resistance 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Army of Two: The 40th Day",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "army of two the 40th day",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Tom Clancy's Rainbow Six Vegas",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "tom clancy s rainbow six vegas",
+       "copias": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2l-049",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 24 Juegos PS3 (PlayStation 3)",
+   "description": "Colección de 24 videojuegos para la consola PlayStation 3.\n\n- Dishonored\n- Far Cry 3\n- Assassin's Creed\n- Dead Island\n- Assassin's Creed III\n- Call of Duty Modern Warfare 3\n- L.A. Noire\n- Watch Dogs\n- Final Fantasy XIII\n- Call of Duty Modern Warfare 4\n- Assassin's Creed La Hermandad\n- Dead Space\n- Assassin's Creed Revelations\n- Grand Theft Auto IV\n- Call of Duty Black Ops\n- Far Cry 2\n- Resident Evil\n- Red Dead Redemption\n- Metal Gear Solid 4\n- Mirror's Edge\n- BioShock Infinite\n- The Last of Us\n\nSe venden por lote o separado. Preguntsr sin compromiso!!!\n\nPor separado cada juego 8€",
+   "price": "8",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 24 Juegos PS3 (PlayStation 3)",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Colección de 24 videojuegos para la consola PlayStation 3.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Dishonored",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "dishonored",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Far Cry 3",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "far cry 3",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Assassin's Creed",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "assassin s creed",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Dead Island",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "dead island",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Assassin's Creed III",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "assassin s creed iii",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- Call of Duty Modern Warfare 3",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "call of duty modern warfare 3",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "- L.A. Noire",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "l a noire",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "texto": "- Watch Dogs",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "watch dogs",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "texto": "- Final Fantasy XIII",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "final fantasy xiii",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "texto": "- Call of Duty Modern Warfare 4",
+     "clase": "duda",
+     "motivo": "titulo erroneo del vendedor ('Modern Warfare 4')",
+     "esperado": []
+    },
+    {
+     "n": 12,
+     "texto": "- Assassin's Creed La Hermandad",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "assassin s creed la hermandad",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 13,
+     "texto": "- Dead Space",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "dead space",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 14,
+     "texto": "- Assassin's Creed Revelations",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "assassin s creed revelations",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 15,
+     "texto": "- Grand Theft Auto IV",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "grand theft auto iv",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 16,
+     "texto": "- Call of Duty Black Ops",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "call of duty black ops",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 17,
+     "texto": "- Far Cry 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "far cry 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 18,
+     "texto": "- Resident Evil",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "resident evil",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 19,
+     "texto": "- Red Dead Redemption",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "red dead redemption",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 20,
+     "texto": "- Metal Gear Solid 4",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "metal gear solid 4",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 21,
+     "texto": "- Mirror's Edge",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "mirror s edge",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 22,
+     "texto": "- BioShock Infinite",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "bioshock infinite",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 23,
+     "texto": "- The Last of Us",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "the last of us",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 24,
+     "texto": "Se venden por lote o separado. Preguntsr sin compromiso!!!",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    },
+    {
+     "n": 25,
+     "texto": "Por separado cada juego 8€",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-050",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote 8 Juegos PS4 (PlayStation 4)",
+   "description": "Conjunto de ocho videojuegos para PlayStation 4, incluyendo varias entregas de la saga de fútbol y un título de acción. Gran colección de fifas por muy poco dinero\nJuegalos también en tu PS5 \n\n- FIFA 16\n- FIFA 19\n- FIFA 20\n- FIFA 21\n- FIFA 22\n- FIFA 23\n- EA Sports FC 24 (sin caratula)\n- Tom Clancy's Rainbow Six Siege (Edición Gold)\n\nLas cajas pueden estar algo dañadas pero los juegos funcionan perfectamente.\n\nNo bajo precio, ya son un regalo.... Solo quedo si vienes a donde yo te diga (no me hago 30km y pierdo una mañana/tarde por esta miseria....)",
+   "price": "14.99",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote 8 Juegos PS4 (PlayStation 4)",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Conjunto de ocho videojuegos para PlayStation 4, incluyendo varias entregas de la saga de fútbol y un título de acción. Gran colección de fifas por muy poco dinero",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "Juegalos también en tu PS5",
+     "clase": "no_juego",
+     "motivo": "comentario",
+     "esperado": []
+    },
+    {
+     "n": 3,
+     "texto": "- FIFA 16",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 16",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- FIFA 19",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 19",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- FIFA 20",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 20",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- FIFA 21",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 21",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- FIFA 22",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 22",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "- FIFA 23",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 23",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "texto": "- EA Sports FC 24 (sin caratula)",
+     "clase": "duda",
+     "motivo": "riesgo de estado (la linea bloquea; fuera del calculo)",
+     "esperado": []
+    },
+    {
+     "n": 10,
+     "texto": "- Tom Clancy's Rainbow Six Siege (Edición Gold)",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "tom clancy s rainbow six siege",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "texto": "Las cajas pueden estar algo dañadas pero los juegos funcionan perfectamente.",
+     "clase": "no_juego",
+     "motivo": "estado",
+     "esperado": []
+    },
+    {
+     "n": 12,
+     "texto": "No bajo precio, ya son un regalo.... Solo quedo si vienes a donde yo te diga (no me hago 30km y pierdo una mañana/tarde por esta miseria....)",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-051",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 14 Juegos para PS4",
+   "description": "Colección de catorce videojuegos para la consola PlayStation 4.\n\n- Watch Dogs 2\n- Let's Sing 2022\n- Far Cry 5 Deluxe Edition\n- Tom Clancy's Ghost Recon Wildlands Deluxe Edition\n- Call of Duty Advanced Warfare\n- Driveclub\n- Far Cry 4 Edición Limitada\n- Uncharted 4: El Desenlace del Ladrón\n- Batman Arkham Knight\n- Until Dawn\n- FIFA 18\n- Cara de Suena\n- FIFA 16 Deluxe Edition\n- The Order 1886\n\nSe vende por lote o separado. Preguntar sin compromiso!!!\n\nPor separado 10€ juegos normales, 25€ Ediciones Especiales",
+   "price": "10",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 14 Juegos para PS4",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Colección de catorce videojuegos para la consola PlayStation 4.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- Watch Dogs 2",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "watch dogs 2",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- Let's Sing 2022",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "let s sing 2022",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Far Cry 5 Deluxe Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "far cry 5 deluxe edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Tom Clancy's Ghost Recon Wildlands Deluxe Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "tom clancy s ghost recon wildlands deluxe edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- Call of Duty Advanced Warfare",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "call of duty advanced warfare",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- Driveclub",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "driveclub",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "- Far Cry 4 Edición Limitada",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "far cry 4",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "texto": "- Uncharted 4: El Desenlace del Ladrón",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "uncharted 4 el desenlace del ladron",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "texto": "- Batman Arkham Knight",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "batman arkham knight",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "texto": "- Until Dawn",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "until dawn",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "texto": "- FIFA 18",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 18",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 13,
+     "texto": "- Cara de Suena",
+     "clase": "duda",
+     "motivo": "titulo desconocido ('Cara de Suena')",
+     "esperado": []
+    },
+    {
+     "n": 14,
+     "texto": "- FIFA 16 Deluxe Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 16 deluxe edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 15,
+     "texto": "- The Order 1886",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "the order 1886",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 16,
+     "texto": "Se vende por lote o separado. Preguntar sin compromiso!!!",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    },
+    {
+     "n": 17,
+     "texto": "Por separado 10€ juegos normales, 25€ Ediciones Especiales",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-052",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote 2 Juegos Pokemon - Nintendo Switch",
+   "description": "Pack de 2 juegos físicos para Nintendo Switch con sus cajas originales. Compatibles con Nintendo Switch 1, Lite, Oled y Nintendo Switch 2.\n\n📦 Contenido y detalles:\n  - Pokémon Púrpura - Edición PAL ESP\n  - Pokémon Escudo - Edición PAL ESP\n  - Idiomas: multi idioma.\n  - Estado: Comprobados y funcionando al 100%. Buen estado de conservación. Pines limpios y probados.\n\n📸 Las fotos muestran el estado real y exacto del producto en venta. Grabo todo el proceso de empaquetado.\n\n⚡️ Envío rápido en 24/48 horas y bien protegido.\n💬 Si tienes cualquier duda, escríbeme sin compromiso.",
+   "price": "58.5",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote 2 Juegos Pokemon - Nintendo Switch",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Pack de 2 juegos físicos para Nintendo Switch con sus cajas originales. Compatibles con Nintendo Switch 1, Lite, Oled y Nintendo Switch 2.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "📦 Contenido y detalles:",
+     "clase": "no_juego",
+     "motivo": "cabecera",
+     "esperado": []
+    },
+    {
+     "n": 3,
+     "texto": "- Pokémon Púrpura - Edición PAL ESP",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "pokemon purpura",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- Pokémon Escudo - Edición PAL ESP",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "pokemon escudo",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- Idiomas: multi idioma.",
+     "clase": "no_juego",
+     "motivo": "idioma",
+     "esperado": []
+    },
+    {
+     "n": 6,
+     "texto": "- Estado: Comprobados y funcionando al 100%. Buen estado de conservación. Pines limpios y probados.",
+     "clase": "no_juego",
+     "motivo": "estado",
+     "esperado": []
+    },
+    {
+     "n": 7,
+     "texto": "📸 Las fotos muestran el estado real y exacto del producto en venta. Grabo todo el proceso de empaquetado.",
+     "clase": "no_juego",
+     "motivo": "fotos",
+     "esperado": []
+    },
+    {
+     "n": 8,
+     "texto": "⚡️ Envío rápido en 24/48 horas y bien protegido.",
+     "clase": "no_juego",
+     "motivo": "logistica",
+     "esperado": []
+    },
+    {
+     "n": 9,
+     "texto": "💬 Si tienes cualquier duda, escríbeme sin compromiso.",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-053",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote de 4 juegos para PS4",
+   "description": "Lote de4 videojuegos para PS4 (ediciones PAL España / Europa). Todos los discos están cuidados, probados y funcionando perfectamente.\n\n✅ Sniper Elite 4: Caja y carátula.\n✅ Battlefield 1: Revolution: Caja, carátula y folleto interior incluidos.\n✅ The Elder Scrolls V: Skyrim (Special Edition): Solo disco, se entrega en caja azul original de PS4 pero sin carátula.\n✅ Ash of Gods: Redemption: Caja y carátula.\n\n💥 También se venden sueltos.\n\n🎮 Más juegos y consolas en mi perfil.",
+   "price": "30",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote de 4 juegos para PS4",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Lote de4 videojuegos para PS4 (ediciones PAL España / Europa). Todos los discos están cuidados, probados y funcionando perfectamente.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "✅ Sniper Elite 4: Caja y carátula.",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "sniper elite 4",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "✅ Battlefield 1: Revolution: Caja, carátula y folleto interior incluidos.",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "battlefield 1 revolution",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "✅ The Elder Scrolls V: Skyrim (Special Edition): Solo disco, se entrega en caja azul original de PS4 pero sin carátula.",
+     "clase": "duda",
+     "motivo": "riesgo de estado (la linea bloquea; fuera del calculo)",
+     "esperado": []
+    },
+    {
+     "n": 5,
+     "texto": "✅ Ash of Gods: Redemption: Caja y carátula.",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "ash of gods redemption",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "💥 También se venden sueltos.",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    },
+    {
+     "n": 7,
+     "texto": "🎮 Más juegos y consolas en mi perfil.",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  },
+  {
+   "id": "p2l-054",
+   "disposicion_p2": "ambiguous",
+   "title": "Lote 6 Juegos FIFA y FC para Nintendo Switch",
+   "description": "Colección de seis videojuegos de fútbol para Nintendo Switch.\n\n- FIFA 20 Legacy Edition\n- FIFA 21 Legacy Edition\n- FIFA 22\n- FIFA 23 Legacy Edition\n- EA Sports FC 24\n- EA Sports FC 25\n\nTambién se pueden vender por separado, consultar precio. ",
+   "price": "45",
+   "currency": "EUR",
+   "lineas": [
+    {
+     "n": 0,
+     "texto": "Lote 6 Juegos FIFA y FC para Nintendo Switch",
+     "clase": "no_juego",
+     "motivo": "titulo del anuncio",
+     "esperado": []
+    },
+    {
+     "n": 1,
+     "texto": "Colección de seis videojuegos de fútbol para Nintendo Switch.",
+     "clase": "no_juego",
+     "motivo": "presentacion",
+     "esperado": []
+    },
+    {
+     "n": 2,
+     "texto": "- FIFA 20 Legacy Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 20 legacy edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "texto": "- FIFA 21 Legacy Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 21 legacy edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "texto": "- FIFA 22",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 22",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "texto": "- FIFA 23 Legacy Edition",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "fifa 23 legacy edition",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "texto": "- EA Sports FC 24",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "ea sports fc 24",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "texto": "- EA Sports FC 25",
+     "clase": "juego",
+     "esperado": [
+      {
+       "titulo": "ea sports fc 25",
+       "copias": 1
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "texto": "También se pueden vender por separado, consultar precio.",
+     "clase": "no_juego",
+     "motivo": "venta o precio",
+     "esperado": []
+    }
+   ]
+  }
+ ]
+}

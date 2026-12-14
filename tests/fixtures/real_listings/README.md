@@ -235,3 +235,36 @@ cartridge only, not comparable with boxed listings).
   max(10 %, 1 EUR) of every reference.
 - `tools/benchmarks/price_rule_benchmark.py` writes `p2_price_rule_metrics.json`
   (K = 2, 3, 4); `tests/unit/test_price_rule_benchmark.py` checks it.
+
+# P-2 lot texts: expected titles line by line (3A-3a)
+
+`p2_lot_texts.json` holds the 54 P-2 candidate lots whose title announces a lot
+and whose description has at least three lines (8 ELIGIBLE, 36 AMBIGUOUS and 10
+IGNORED in the P-2 run, kept in `disposicion_p2`). It is GROUND TRUTH for the
+title candidates of a lot, not behaviour. Used **only as test data**.
+
+## Anonymization
+Same procedure as the price audit: synthetic ids `p2l-001` ... `p2l-054` (sorted
+by the real id), only `title`, `description`, `price` and `currency`, no seller
+data and no URLs; the id mapping stays in an ignored local folder. Texts went
+through `redact_contact_data` (nothing to replace) and one delivery place became
+`[UBICACION]`.
+
+## Labels
+`lineas` has one row per non-empty line (`n` 0 is the listing title):
+- `juego`: `esperado` lists its titles, normalized like the extractor, with the
+  copies the seller wrote ("FIFA 10 x 2" -> `fifa 10`, 2; "FIFA 20 y 23" -> two
+  titles). Noise the seller attached is removed with the R1 rules ("(Precintado)",
+  a price, "- PAL ESP", a Spanish "(Edición Platinum)"); an English edition the
+  seller wrote stays ("Watch Dogs 2 Deluxe Edition").
+- `no_juego` with `motivo`: presentation, sale or price, state, logistics,
+  language, header, accessory, console, tags, comment.
+- `duda` with `motivo`: a sold or duplicated copy, a typo, an unknown or wrong
+  title, a line with a risk (it blocks the lot, so it is never read). Left out of
+  precision and recall.
+373 game lines (376 titles), 186 not games and 19 doubtful.
+
+## Use
+`tests/integration/test_p2_lot_texts_fixture.py`: privacy and format, and the
+title candidates measured in 3A-3a as a gate (precision 0.934 and recall 0.970
+may rise, never fall; every unbulleted, multi-title and copy line is found).
