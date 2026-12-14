@@ -390,6 +390,7 @@ _HEADER_WORDS: Final = (
 )
 _HEADER_ANCHORS: Final = lexicon.HEADER_LOT_WORDS | lexicon.HEADER_GAME_WORDS
 _PART_SEPARATORS: Final = frozenset({"+", "y", "e", "and"})
+_REPEATED_ITEM: Final = re.compile(rf"\b{_KNOWN} repetid[oa]s?\b")
 
 
 def _name_pattern(name: str) -> re.Pattern[str]:
@@ -589,6 +590,11 @@ class _ItemListReader:
         work = lexicon.LEADING_MULTIPLIER.sub(" ", work)
         work = " ".join(lexicon.TRAILING_MULTIPLIER.sub(" ", work).split())
         unknown_parts = 0
+        # 3A-3a d): "FIFA 10 (repetido)" says there are more copies, not how many:
+        # the extra copy is unknown content, never a second valued unit.
+        if _REPEATED_ITEM.search(work):
+            kinds.append(SaleFragmentKind.UNKNOWN_EXTRA)
+            unknown_parts += 1
         if not (header or lexicon.LOT_HEADING.fullmatch(work.replace(" + ", " "))):
             for part in self._parts(work):
                 part_kind = self._part_kind(part)

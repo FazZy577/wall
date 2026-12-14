@@ -40,26 +40,26 @@
       },
       "eligible_lot_clean": 5,
       "eligible_lot_capped_maybe": 24,
-      "listings_sent_to_resolver": 79,
+      "listings_sent_to_resolver": 80,
       "clean_lots_with_unresolved_titles": [],
       "title_statuses": {
         "ambiguous": 144,
         "known": 6,
-        "learned": 136,
+        "learned": 139,
         "not_found": 46
       },
       "title_reasons": {
         "ambiguous:name_taken": 60,
         "ambiguous:no_platform": 84,
         "known:local": 6,
-        "learned:new_game": 128,
+        "learned:new_game": 131,
         "learned:new_release": 4,
         "learned:seed_link": 4,
         "not_found:not_found": 46
       },
-      "queries_used": 199,
+      "queries_used": 202,
       "query_budget": 1000,
-      "learned": 132,
+      "learned": 135,
       "linked": 4,
       "deferred": 0,
       "metadata_routing_failures": 0
@@ -72,11 +72,11 @@
       },
       "eligible_lot_clean": 2,
       "eligible_lot_capped_maybe": 11,
-      "listings_sent_to_resolver": 79,
+      "listings_sent_to_resolver": 80,
       "clean_lots_with_unresolved_titles": [],
       "title_statuses": {
         "ambiguous": 85,
-        "deferred": 240,
+        "deferred": 243,
         "known": 7,
         "learned": 11,
         "not_found": 7
@@ -84,7 +84,7 @@
       "title_reasons": {
         "ambiguous:name_taken": 4,
         "ambiguous:no_platform": 81,
-        "deferred:budget": 240,
+        "deferred:budget": 243,
         "known:local": 7,
         "learned:new_game": 8,
         "learned:seed_link": 3,
@@ -94,7 +94,7 @@
       "query_budget": 20,
       "learned": 8,
       "linked": 3,
-      "deferred": 240,
+      "deferred": 243,
       "metadata_routing_failures": 0
     }
   },
@@ -331,6 +331,20 @@
         "reason": "eligible_multi_game_lot",
         "games": 3,
         "unknown_extras": 3
+      }
+    },
+    "r1-075": {
+      "off": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 6,
+        "unknown_extras": 7
+      },
+      "on": {
+        "disposition": "eligible_lot",
+        "reason": "eligible_multi_game_lot",
+        "games": 8,
+        "unknown_extras": 5
       }
     },
     "r1-076": {

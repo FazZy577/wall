@@ -170,7 +170,13 @@ async def test_runtime_blocks_unknown_content_before_valuation(tmp_path, monkeyp
         assert classification.unresolved_items == ()
         assert classification.unknown_extras == (pending,)
     result = await orchestrator.execute(SearchPlan((SearchQuery("lots", 40.4, -3.7, 10),)))
-    provider.search.assert_not_awaited()
+    # 3A-3a: three unbulleted list lines in a lot are an item list, so with metadata
+    # on, the unknown line is LOOKED UP as a title candidate. The mocked answer is
+    # unusable, so nothing is learned and the lot keeps the reading asserted below.
+    if enabled and description == "Astro Bot\nElden Ring\nZyxqv Odyssey IX":
+        assert [call.args[0] for call in provider.search.await_args_list] == ["zyxqv odyssey ix"]
+    else:
+        provider.search.assert_not_awaited()
     assert result.individual_result is None
     if blocking:
         spy.assert_not_awaited()

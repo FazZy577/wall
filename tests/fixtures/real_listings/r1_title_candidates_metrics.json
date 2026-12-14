@@ -9,8 +9,8 @@
   },
   "recall_a": {
     "expected": 289,
-    "found": 278,
-    "recall": "0.962"
+    "found": 281,
+    "recall": "0.972"
   },
   "recall_b_informative": {
     "expected": 53,
@@ -23,11 +23,6 @@
     "returned": 16
   },
   "missed_a": [
-    [
-      "r1-001",
-      "ratchet and clank",
-      "sin marcador de lista"
-    ],
     [
       "r1-031",
       "god of war ragnarok",
@@ -47,16 +42,6 @@
       "r1-070",
       "grand theft auto v",
       "contiene un juego detectado"
-    ],
-    [
-      "r1-075",
-      "darksiders ii deathinitive edition",
-      "sin marcador de lista"
-    ],
-    [
-      "r1-075",
-      "assassin s creed iii remastered",
-      "sin marcador de lista"
     ],
     [
       "r1-103",
@@ -133,5 +118,5 @@
       "super mario bros u deluxe"
     ]
   ],
-  "candidates": 358
+  "candidates": 361
 }
